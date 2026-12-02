@@ -243,7 +243,9 @@ export function calcularDRE({ transactions = [], lancamentos = [], treatments = 
 
   periodLancs.forEach(l => {
     const cat = l.categoria || "Outros";
-    sections[l.tipo].items[cat] = (sections[l.tipo].items[cat] || 0) + (l.valor || 0);
+    // Lançamentos antigos podem vir sem tipo válido: nunca quebra o cálculo
+    const tipo = sections[l.tipo] ? l.tipo : "outra_despesa";
+    sections[tipo].items[cat] = (sections[tipo].items[cat] || 0) + (l.valor || 0);
   });
 
   Object.keys(sections).forEach(key => {
