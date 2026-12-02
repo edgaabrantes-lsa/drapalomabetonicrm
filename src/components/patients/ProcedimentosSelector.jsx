@@ -47,7 +47,7 @@ export default function ProcedimentosSelector({ procedimentos, itens, setItens, 
         style={{ backgroundColor: "#1A2030", borderColor: "#252D3E", color: "#E8EDF5" }}
       />
 
-      <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+      <div className="space-y-2">
         {isLoading ? (
           <p className="text-sm p-4 text-center" style={{ color: "#8A95AA" }}>Carregando procedimentos...</p>
         ) : filtrados.length === 0 ? (
@@ -126,7 +126,7 @@ export default function ProcedimentosSelector({ procedimentos, itens, setItens, 
                   <X style={{ width: 14, height: 14 }} />
                 </button>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div>
                   <Label className="text-xs" style={{ color: "#B0BBCF" }}>Valor (R$)</Label>
                   <Input

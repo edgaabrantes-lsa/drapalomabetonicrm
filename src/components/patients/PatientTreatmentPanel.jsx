@@ -30,9 +30,46 @@ export default function PatientTreatmentPanel({ patientId, patientName }) {
   });
 
   const createMutation = useMutation({
-    mutationFn: (records) => base44.entities.PatientTreatment.bulkCreate(records),
+    mutationFn: async ({ records, pagamento }) => {
+      const criados = await base44.entities.PatientTreatment.bulkCreate(records);
+
+      // Lança o financeiro da venda: aparece no dossiê, no DRE e no dashboard
+      const total = Number(pagamento?.valor_total) || 0;
+      if (total > 0) {
+        const pesos = records.map((r) => Number(r.valor) || 0);
+        const somaPesos = pesos.reduce((a, b) => a + b, 0);
+        const ratear = (valor) => Math.round((Number(valor) || 0) * 100) / 100;
+        const docs = records.map((r, i) => {
+          const share = somaPesos > 0 ? pesos[i] / somaPesos : 1 / records.length;
+          return {
+            patient_id: patientId,
+            patient_name: patientName,
+            procedimento: r.protocolo_nome,
+            valor_total: ratear(total * share),
+            entrada: ratear((Number(pagamento.entrada) || 0) * share),
+            num_parcelas: Number(pagamento.num_parcelas) || 1,
+            forma_pagamento: pagamento.forma_pagamento,
+            taxa_juros_pct: pagamento.taxa_juros_pct || 0,
+            absorver_juros: pagamento.absorver_juros !== false,
+            valor_juros: ratear((Number(pagamento.valor_juros) || 0) * share),
+            valor_liquido: ratear((Number(pagamento.valor_liquido) || 0) * share),
+            status_financeiro: pagamento.status_financeiro,
+            data_vencimento: pagamento.data_vencimento,
+            data_pagamento: pagamento.data_pagamento || "",
+            observacoes: pagamento.observacoes || "",
+            comprovantes: [],
+          };
+        });
+        await base44.entities.DossieFinanceiro.bulkCreate(docs);
+      }
+
+      return criados;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["patient-treatments"] });
+      queryClient.invalidateQueries({ queryKey: ["dossie-financeiro"] });
+      queryClient.invalidateQueries({ queryKey: ["dossie-financeiro-dre"] });
+      queryClient.invalidateQueries({ queryKey: ["dossie-financeiro-receber"] });
       setDialogOpen(false);
     },
   });
@@ -91,14 +128,17 @@ export default function PatientTreatmentPanel({ patientId, patientName }) {
               <Plus className="w-4 h-4" /> Indicar Tratamento
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" style={{ backgroundColor: "#171D29", borderColor: "#252D3E", color: "#E8EDF5" }}>
-            <DialogHeader>
+          <DialogContent
+            className="max-w-2xl w-[95vw] max-h-[92vh] flex flex-col gap-3 p-5 overflow-hidden"
+            style={{ backgroundColor: "#171D29", borderColor: "#252D3E", color: "#E8EDF5" }}
+          >
+            <DialogHeader className="shrink-0">
               <DialogTitle style={{ color: "#F0F4FA" }}>Indicar Novo Tratamento</DialogTitle>
             </DialogHeader>
             <TreatmentIndicarForm
               patientId={patientId}
               patientName={patientName}
-              onSubmit={(records) => createMutation.mutate(records)}
+              onSubmit={(payload) => createMutation.mutate(payload)}
               onCancel={() => setDialogOpen(false)}
             />
           </DialogContent>

@@ -163,7 +163,7 @@ function passesSecondaryFilters(item, filters) {
 
 // ─── DossieFinanceiro → DRE mapping ───────────────────────────
 const DOSSIE_PAID_STATUS = ["pago_integral", "pago_parcial", "entrada_paga", "conferido"];
-const DOSSIE_PENDING_STATUS = ["pendente", "em_atraso", "aguardando_conferencia"];
+const DOSSIE_PENDING_STATUS = ["pendente", "em_atraso", "aguardando_conferencia", "parcelado_nao_quitado"];
 
 function dossieToDreItem(d) {
   return {

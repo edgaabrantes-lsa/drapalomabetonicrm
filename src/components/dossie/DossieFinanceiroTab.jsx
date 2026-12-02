@@ -29,6 +29,7 @@ const STATUS_FIN = {
   pendente: { label: "Pendente", color: "bg-yellow-500/20 text-yellow-400" },
   entrada_paga: { label: "Entrada Paga", color: "bg-blue-500/20 text-blue-400" },
   pago_parcial: { label: "Pago Parcial", color: "bg-orange-500/20 text-orange-400" },
+  parcelado_nao_quitado: { label: "Parcelado não quitado", color: "bg-purple-500/20 text-purple-400" },
   pago_integral: { label: "Pago Integral", color: "bg-green-500/20 text-green-400" },
   aguardando_conferencia: { label: "Aguard. Conferência", color: "bg-purple-500/20 text-purple-400" },
   conferido: { label: "Conferido", color: "bg-emerald-500/20 text-emerald-400" },

@@ -62,12 +62,25 @@
         "pendente",
         "entrada_paga",
         "pago_parcial",
+        "parcelado_nao_quitado",
         "pago_integral",
         "aguardando_conferencia",
         "conferido",
         "em_atraso",
         "cancelado",
         "reembolsado"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "purple",
+        "purple",
+        "green",
+        "blue",
+        "green",
+        "red",
+        "gray",
+        "pink"
       ],
       "default": "pendente"
     },
