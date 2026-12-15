@@ -11,9 +11,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus, CheckCircle, Clock, XCircle, Calendar, DollarSign } from "lucide-react";
+import { Plus, CheckCircle, Clock, XCircle, Calendar, DollarSign, Pencil } from "lucide-react";
 import ProdutosUtilizados from "@/components/estoque/ProdutosUtilizados";
 import TreatmentIndicarForm from "@/components/patients/TreatmentIndicarForm";
+import TreatmentEditarForm from "@/components/patients/TreatmentEditarForm";
 import { usePermissions } from "@/lib/PermissionsContext";
 
 export default function PatientTreatmentPanel({ patientId, patientName }) {
@@ -21,6 +22,7 @@ export default function PatientTreatmentPanel({ patientId, patientName }) {
   const podeRegistrarConsumo = user?.role === "admin" || hasAction("assinar");
   const podeCorrigirConsumo = user?.role === "admin";
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editando, setEditando] = useState(null);
   const queryClient = useQueryClient();
 
   const { data: tratamentos } = useQuery({
@@ -78,6 +80,14 @@ export default function PatientTreatmentPanel({ patientId, patientName }) {
     mutationFn: ({ id, status }) => base44.entities.PatientTreatment.update(id, { status }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["patient-treatments"] });
+    },
+  });
+
+  const editarMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.PatientTreatment.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["patient-treatments"] });
+      setEditando(null);
     },
   });
 
@@ -143,6 +153,26 @@ export default function PatientTreatmentPanel({ patientId, patientName }) {
             />
           </DialogContent>
         </Dialog>
+
+        <Dialog open={!!editando} onOpenChange={(v) => { if (!v) setEditando(null); }}>
+          <DialogContent
+            className="max-w-xl w-[95vw] max-h-[92vh] flex flex-col gap-3 p-5 overflow-hidden"
+            style={{ backgroundColor: "#171D29", borderColor: "#252D3E", color: "#E8EDF5" }}
+          >
+            <DialogHeader className="shrink-0">
+              <DialogTitle style={{ color: "#F0F4FA" }}>Editar Tratamento</DialogTitle>
+            </DialogHeader>
+            {editando && (
+              <TreatmentEditarForm
+                key={editando.id}
+                tratamento={editando}
+                saving={editarMutation.isPending}
+                onSubmit={(data) => editarMutation.mutate({ id: editando.id, data })}
+                onCancel={() => setEditando(null)}
+              />
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
 
       {tratamentos?.length === 0 ? (
@@ -186,7 +216,15 @@ export default function PatientTreatmentPanel({ patientId, patientName }) {
                       podeCorrigir={podeCorrigirConsumo}
                     />
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2 justify-end">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setEditando(tratamento)}
+                      style={{ borderColor: "#252D3E", color: "#C5A059" }}
+                    >
+                      <Pencil className="w-3 h-3 mr-1" /> Editar
+                    </Button>
                     {tratamento.status === "indicado" && (
                       <>
                         <Button

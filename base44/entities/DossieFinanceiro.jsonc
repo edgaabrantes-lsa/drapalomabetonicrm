@@ -118,8 +118,13 @@
           "observacao": {
             "type": "string"
           },
+          "file_uri": {
+            "type": "string",
+            "description": "URI privada do arquivo (usar CreateFileSignedUrl para abrir)"
+          },
           "file_url": {
-            "type": "string"
+            "type": "string",
+            "description": "URL p\u00fablica legada de comprovantes antigos"
           },
           "data_upload": {
             "type": "string"

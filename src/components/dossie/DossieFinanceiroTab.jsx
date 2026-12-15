@@ -47,6 +47,7 @@ export default function DossieFinanceiroTab({ patient, currentUser }) {
   const [editingId, setEditingId] = useState(null);
   const [showComprovante, setShowComprovante] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [comprErro, setComprErro] = useState("");
   const [comprForm, setComprForm] = useState({ nome: "", tipo_pagamento: "pix", valor: "", data_pagamento: "", procedimento: "", observacao: "", file: null });
 
   const [form, setForm] = useState({
@@ -147,8 +148,9 @@ export default function DossieFinanceiroTab({ patient, currentUser }) {
   const handleAddComprovante = async (registro) => {
     if (!comprForm.file) return;
     setUploading(true);
+    setComprErro("");
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file: comprForm.file });
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file: comprForm.file });
       const novoCompr = {
         nome: comprForm.nome || comprForm.file.name,
         tipo_pagamento: comprForm.tipo_pagamento,
@@ -156,7 +158,7 @@ export default function DossieFinanceiroTab({ patient, currentUser }) {
         data_pagamento: comprForm.data_pagamento,
         procedimento: comprForm.procedimento || registro.procedimento,
         observacao: comprForm.observacao,
-        file_url,
+        file_uri,
         data_upload: new Date().toISOString(),
         usuario: currentUser?.full_name || currentUser?.email || "Sistema"
       };
@@ -164,8 +166,19 @@ export default function DossieFinanceiroTab({ patient, currentUser }) {
       await updateMutation.mutateAsync({ id: registro.id, data: { comprovantes: updated } });
       setShowComprovante(null);
       setComprForm({ nome: "", tipo_pagamento: "pix", valor: "", data_pagamento: "", procedimento: "", observacao: "", file: null });
+    } catch (err) {
+      setComprErro(err?.message || "Não foi possível enviar o comprovante. Tente novamente.");
     } finally {
       setUploading(false);
+    }
+  };
+
+  const abrirComprovante = async (compr) => {
+    if (compr.file_uri) {
+      const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: compr.file_uri, expires_in: 300 });
+      window.open(signed_url, "_blank");
+    } else if (compr.file_url) {
+      window.open(compr.file_url, "_blank");
     }
   };
 
@@ -320,9 +333,9 @@ export default function DossieFinanceiroTab({ patient, currentUser }) {
                         <span className="text-xs text-white">{c.nome}</span>
                         <span className="text-xs text-[#8A95AA] ml-2">{PAG_LABELS[c.tipo_pagamento]} · {fmtMoney(c.valor)}</span>
                       </div>
-                      <a href={c.file_url} target="_blank" rel="noreferrer">
-                        <Button size="sm" variant="ghost" className="text-xs text-[#C5A059] h-6 px-2">Ver</Button>
-                      </a>
+                      <Button onClick={() => abrirComprovante(c)} size="sm" variant="ghost" className="text-xs text-[#C5A059] h-6 px-2">
+                        Ver
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -330,7 +343,7 @@ export default function DossieFinanceiroTab({ patient, currentUser }) {
             )}
 
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button onClick={() => setShowComprovante(reg.id)} size="sm" variant="outline" className="border-[#252D3E] text-[#8A95AA] text-xs h-7">
+              <Button onClick={() => { setShowComprovante(reg.id); setComprErro(""); }} size="sm" variant="outline" className="border-[#252D3E] text-[#8A95AA] text-xs h-7">
                 Anexar Comprovante
               </Button>
               {canManage && (
@@ -375,6 +388,7 @@ export default function DossieFinanceiroTab({ patient, currentUser }) {
                     <Input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setComprForm(p => ({ ...p, file: e.target.files[0] }))} className="mt-1 bg-[#1A2030] border-[#252D3E] text-white text-xs h-8" />
                   </div>
                 </div>
+                {comprErro && <p className="text-xs text-red-400">{comprErro}</p>}
                 <div className="flex justify-end gap-2">
                   <Button onClick={() => setShowComprovante(null)} variant="ghost" size="sm" className="text-gray-400 text-xs">Cancelar</Button>
                   <Button onClick={() => handleAddComprovante(reg)} size="sm" className="bg-[#C5A059] hover:bg-[#a17f3f] text-black text-xs" disabled={!comprForm.file || uploading}>
