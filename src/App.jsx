@@ -1,3 +1,5 @@
+import {CentralPrivacidade} from '@/Privacidade'
+import {demo} from '@/lib/svDemo'
 import Privacidade from "./Privacidade";
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -99,6 +101,7 @@ const AppRoutes = () => {
       <Route path="*" element={<PageNotFound />} />
       
       {/* Nova rota de Protocolos Premium */}
+      <Route path="/CentralPrivacidade" element={<LayoutWrapper currentPageName="CentralPrivacidade"><CentralPrivacidade/></LayoutWrapper>}/>
       <Route path="/ProtocolosPremium" element={
         <LayoutWrapper currentPageName="ProtocolosPremium">
           <ProtocolosPremium />
@@ -248,7 +251,8 @@ function AppRouter() {
   const location = useLocation();
   const path = location.pathname.replace(/\/+$/, "").toLowerCase();
 
-  if (path === "/privacidade" || path === "/excluir-conta") return <Privacidade/>;
+  if(path==='/demonstracao'&&demo)return <Navigate replace to="/Agenda"/>
+  if (["/privacidade","/excluir-conta","/termos","/suporte"].includes(path)) return <Privacidade key={path} path={path}/>;
   if (path === "/sensorflow") {
     return (
       <Routes>
