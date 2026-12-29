@@ -26,6 +26,9 @@ function buildEventBody(appt) {
 
 Deno.serve(async (req) => {
   try {
+    // Sanvirel: não consultar ou enviar eventos à conta da clínica anterior.
+    const bloqueado = true;
+    if (bloqueado) return Response.json({connected:false,configured:false,success:false,suspended:true,message:"Sincronização suspensa até a troca da conta Google."});
     const base44 = createClientFromRequest(req);
     const body = await req.json().catch(() => ({}));
 
