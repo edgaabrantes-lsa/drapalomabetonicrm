@@ -230,7 +230,8 @@ export default async function(req) {
 
       // ── ENVIO DE E-MAIL AUTOMÁTICO VIA GMAIL ──
       try {
-        const DESTINATARIO = 'drapalomabetonipasta@gmail.com';
+        const DESTINATARIO = Deno.env.get('SENSORFLOW_DESTINATARIO_AUTORIZADO');
+        if (!DESTINATARIO || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(DESTINATARIO)) throw new Error('Notificação clínica desativada');
         const nomePaciente = paciente?.full_name || c.patient_name || 'Paciente';
 
         const fmtArr = (arr) => Array.isArray(arr) && arr.length > 0 ? arr.join(', ') : '—';
