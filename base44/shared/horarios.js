@@ -35,3 +35,34 @@ export function plan(a,yes){
  const active=yes===true&&['scheduled','confirmed'].includes(a.status||'scheduled')&&Date.parse(a.start_time)>Date.now()
  return {email_opt_in:yes===true,reminder_sent:false,reminder_state:active?'pendente':'inativo',reminder_key:crypto.randomUUID(),reminder_due:new Date(Math.max(Date.now(),Date.parse(a.start_time)-86400000)).toISOString(),reminder_attempts:0}
 }
+// Uma única trava por instalação, com expiração para tolerar interrupções.
+export async function reserve(db,a,portal,save){
+ const M=db.AgendaGuard
+ let [guard]=rows(await M.list('id',1))
+ if(!guard){await M.create({until_ms:0,nonce:'init'});[guard]=rows(await M.list('id',1))}
+ const now=Date.now(),nonce=crypto.randomUUID()
+ const held=await M.updateMany({id:guard.id,until_ms:{$lte:now}},{$set:{until_ms:now+45000,nonce}})
+ if(held.updated!==1)return {error:'Agenda sendo atualizada. Tente novamente em instantes.'}
+ try{
+ const error=await check(db,a,portal)
+ if(error)return {error}
+ if(Date.now()>=now+40000)return {error:'Atualize a disponibilidade antes de salvar.'}
+ return {item:await save()}
+ }finally{await M.updateMany({id:guard.id,nonce},{$set:{until_ms:0}}).catch(()=>{})}
+}
+export async function receipt(svc,a){
+ if(!a?.email_opt_in||!['scheduled','confirmed'].includes(a.status)||Date.parse(a.start_time)<=Date.now())return 'inativo'
+ let state='revisar'
+ try{
+ const p=await svc.entities.Patient.get(a.patient_id)
+ const to=p.email?.trim()
+ const {date,time}=local(a.start_time)
+ if(!to||!/^\S+@[^\s@]+\.\S+$/.test(to))state='sem_email'
+ else{
+ const response=await svc.integrations.Core.SendEmail({to,subject:'Horário reservado',body:'Seu agendamento foi registrado para '+date.split('-').reverse().join('/')+' às '+time+' (Brasília). Anote no seu calendário. Se precisar alterar o horário, fale com a recepção.'})
+ if(response?.success!==false)state='aceito'
+ }
+ }catch{}
+ await svc.entities.Appointment.updateMany({id:a.id,reminder_key:a.reminder_key},{$set:{receipt_state:state,confirmation_sent:state==='aceito',...(state==='aceito'&&Date.parse(a.start_time)-Date.now()<=86400000?{reminder_state:'aceito',reminder_sent:true}:{})}}).catch(()=>{})
+ return state
+}

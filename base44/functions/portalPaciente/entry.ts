@@ -1,5 +1,5 @@
-import {check,plan,rows,blocked} from '../../shared/horarios.js';
-import { createClientFromRequest } from "npm:@base44/sdk@0.8.31";
+import {plan,reserve,receipt,rows,blocked} from '../../shared/horarios.js';
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.74";
 
 Deno.serve(async (req) => {
   try {
@@ -183,36 +183,12 @@ Deno.serve(async (req) => {
       const { procedure_name, start_time, duration_minutes, notes, procedure_id, tipo } = body;
       if (!procedure_name || !start_time) return Response.json({ error: "Procedimento e horário são obrigatórios." }, { status: 400 });
       const candidate={patient_id:pid,start_time,duration_minutes:duration_minutes||60};
-      const erroHorario=await check(base44.asServiceRole.entities,candidate,true)
-      if(erroHorario)return Response.json({error:erroHorario},{status:409});
-      const start = new Date(start_time);
-      const dur = duration_minutes || 60;
-      const end = new Date(start.getTime() + dur * 60000);
-      // Conflito de horário (capacidade clínica — qualquer agendamento ativo sobreposto)
-      const conflict = await base44.asServiceRole.entities.Appointment.filter({
-        status: { $in: ["scheduled", "confirmed", "in_progress"] },
-        start_time: { $lt: end.toISOString() },
-        end_time: { $gt: start.toISOString() },
-      });
-      if (conflict && conflict.length > 0) {
-        return Response.json({ error: "Horário indisponível. Escolha outro horário." }, { status: 409 });
-      }
-      const appt = await base44.asServiceRole.entities.Appointment.create({
-        ...plan(candidate,body.email_opt_in),
-        patient_id: pid,
-        patient_name: patient.full_name,
-        procedure_id: procedure_id || null,
-        procedure_name,
-        start_time: start.toISOString(),
-        end_time: end.toISOString(),
-        duration_minutes: dur,
-        status: "scheduled",
-        notes: notes || `Agendado via Portal da Paciente${tipo ? ` (${tipo})` : ""}`,
-      });
-      // Sincroniza com Google Agenda (ignora erro — não bloqueia o agendamento)
-      try {
-        await base44.asServiceRole.functions.invoke("syncGoogleAgenda", { op: "create", appointment_id: appt.id });
-      } catch (_) {}
+      const saved=await reserve(base44.asServiceRole.entities,candidate,true,()=>base44.asServiceRole.entities.Appointment.create({
+        ...candidate, ...plan(candidate,body.email_opt_in),patient_name:patient.full_name,procedure_id:procedure_id||null,procedure_name,status:"scheduled",notes:notes||"Agendado via portal"
+      }))
+      if(saved.error)return Response.json({error:saved.error},{status:409})
+      const appt=saved.item,start=new Date(appt.start_time)
+      appt.receipt_state=await receipt(base44.asServiceRole,appt)
       await logEvent(patient, "solicitacao_agendamento", "documento", `Novo agendamento: ${procedure_name} em ${start.toLocaleString("pt-BR")}.`);
       return Response.json({ appointment: appt });
     }

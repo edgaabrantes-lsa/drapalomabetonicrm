@@ -94,6 +94,9 @@
     },
     "reminder_attempts": {
       "type": "number"
+    },
+    "receipt_state": {
+      "type": "string"
     }
   },
   "required": [

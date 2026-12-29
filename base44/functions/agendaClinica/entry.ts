@@ -1,5 +1,5 @@
-import {check,plan,rows,blocked} from '../../shared/horarios.js';
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import {plan,reserve,receipt} from '../../shared/horarios.js';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.74';
 
 /**
  * Autorização da agenda da clínica.
@@ -135,7 +135,7 @@ export default async function (req) {
 
       const items = resultado.items.map((registro) => {
         const item = extrair(registro, CAMPOS_AGENDAMENTO);
-        item.id = registro.id; item.email_opt_in=!!registro.email_opt_in; item.reminder_state=registro.reminder_state;
+        item.id = registro.id; item.receipt_state=registro.receipt_state; item.email_opt_in=!!registro.email_opt_in; item.reminder_state=registro.reminder_state;
         item.created_by_id = registro.created_by_id;
         item.patient_name = registro.patient_name || nomes[registro.patient_id] || '';
         return item;
@@ -161,10 +161,10 @@ export default async function (req) {
       }
 
       delete dados.reminder_sent;
-      const erroHorario = await check(base44.asServiceRole.entities,dados);
-      if (erroHorario) return Response.json({error:erroHorario},{status:409});
-      Object.assign(dados,plan(dados,body.data.email_opt_in));
-      const criado = await base44.asServiceRole.entities.Appointment.create(dados);
+      const saved=await reserve(base44.asServiceRole.entities,dados,false,()=>base44.asServiceRole.entities.Appointment.create({...dados,...plan(dados,body.data.email_opt_in)}))
+      if(saved.error)return Response.json({error:saved.error},{status:409})
+      const criado=saved.item
+      criado.receipt_state=await receipt(base44.asServiceRole,criado)
       return Response.json({ item: criado });
     }
 
@@ -185,14 +185,17 @@ export default async function (req) {
       const next={...existente,...dados}
       const moved=Date.parse(next.start_time)!==Date.parse(existente.start_time)||next.duration_minutes!==existente.duration_minutes||next.professional_id!==existente.professional_id||next.patient_id!==existente.patient_id||next.room_id!==existente.room_id;
       const active=s=>['scheduled','confirmed'].includes(s);
-      if(active(next.status)&&(moved||!active(existente.status))){
-        const erroHorario=await check(base44.asServiceRole.entities,next);
-        if(erroHorario)return Response.json({error:erroHorario},{status:409});
-        Object.assign(dados,{start_time:next.start_time,end_time:next.end_time,duration_minutes:next.duration_minutes})
-      }
       const opt=body.data?.email_opt_in??existente.email_opt_in
-      if(moved||active(next.status)!==active(existente.status)||opt!==existente.email_opt_in)Object.assign(dados,plan(next,opt))
-      const atualizado = await base44.asServiceRole.entities.Appointment.update(body.id, dados);
+      const rebook=active(next.status)&&(moved||!active(existente.status))
+      const commit=async()=>{
+        if(rebook)Object.assign(dados,{start_time:next.start_time,end_time:next.end_time,duration_minutes:next.duration_minutes})
+        if(moved||active(next.status)!==active(existente.status)||opt!==existente.email_opt_in)Object.assign(dados,plan(next,opt))
+        return await base44.asServiceRole.entities.Appointment.update(body.id,dados)
+      }
+      const saved=rebook?await reserve(base44.asServiceRole.entities,next,false,commit):{item:await commit(),error:null}
+      if(saved.error)return Response.json({error:saved.error},{status:409})
+      const atualizado=saved.item
+      if(rebook||opt&&!existente.email_opt_in)atualizado.receipt_state=await receipt(base44.asServiceRole,atualizado)
       return Response.json({ item: atualizado });
     }
 
