@@ -14,13 +14,13 @@ export default function AnamnesePacientes() {
 
   const { data: pacientesResp, isLoading } = useQuery({
     queryKey: ["patients", "anamnese"],
-    queryFn: () => base44.entities.Patient.list({ sort: "full_name", limit: 500 }),
+    queryFn: () => base44.entities.Patient.list("full_name", 500),
   });
   const pacientes = pacientesResp?.items || pacientesResp || [];
 
   const { data: anamnesesResp } = useQuery({
     queryKey: ["anamneses", "todas"],
-    queryFn: () => base44.entities.Anamnese.list({ sort: "-data_avaliacao", limit: 500 }),
+    queryFn: () => base44.entities.Anamnese.list("-data_avaliacao", 500),
   });
   const anamneses = anamnesesResp?.items || anamnesesResp || [];
 
@@ -92,7 +92,7 @@ export default function AnamnesePacientes() {
       </div>
 
       <Dialog open={!!paciente} onOpenChange={(o) => { if (!o) setPaciente(null); }}>
-        <DialogContent className="text-white w-[calc(100vw-16px)] max-w-5xl max-h-[92vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6" style={{ backgroundColor: "#1A1A1A", borderColor: "#2B2B2B" }}>
+        <DialogContent className="svClinical text-white w-[calc(100vw-16px)] max-w-5xl max-h-[92vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6" style={{ backgroundColor: "#1A1A1A", borderColor: "#2B2B2B" }}>
           <DialogHeader>
             <DialogTitle style={{ fontSize: 16, fontWeight: 600, color: "#FFFFFF" }}>
               Anamnese — {paciente?.full_name}
