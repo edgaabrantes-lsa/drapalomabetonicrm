@@ -1,0 +1,16 @@
+{
+  "name": "Sanvirel HOF Premium",
+  "short_name": "Sanvirel",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#111522",
+  "background_color": "#111522",
+  "icons": [
+    {
+      "src": "/sanvirel.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

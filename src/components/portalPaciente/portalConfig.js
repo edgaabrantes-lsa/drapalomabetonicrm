@@ -3,23 +3,23 @@ import { base44 } from "@/api/base44Client";
 // ── Identidade visual exclusiva · Jornada da Beleza Natural ──
 // Paleta premium: bege/off-white + vinho/bordô + marsala
 export const T = {
-  bg: "#FAF8F3",          // fundo principal — off-white sofisticado
-  surface: "#F2EDE3",     // seções / inputs — bege suave
-  card: "#FFFFFF",        // cards limpos
-  cardAlt: "#E9E2D4",     // bege card alternativo
-  border: "#E7DFD1",      // borda sutil bege
-  borderStrong: "#D8CFBE",
-  text: "#2E2E2E",        // texto principal — grafite
-  muted: "#6F6F6F",       // texto secundário — cinza elegante
-  dim: "#9A8F80",         // cinza beje discreto
-  wine: "#8F2D3A",        // vinho/bordô — cor principal
-  marsala: "#6F1F2A",    // marsala escuro — secundária
-  wineSoft: "rgba(143,45,58,0.10)",
-  offWhite: "#FAF8F3",
-  whiteSoft: "#FFFFFF",
+  bg: "#DCE3EF",          // fundo principal — off-white sofisticado
+  surface: "#DCE3EF",     // seções / inputs — bege suave
+  card: "#DCE3EF",        // cards limpos
+  cardAlt: "#DCE3EF",     // bege card alternativo
+  border: "#98A9C4",      // borda sutil bege
+  borderStrong: "#98A9C4",
+  text: "#1E263B",        // texto principal — grafite
+  muted: "#303D59",       // texto secundário — cinza elegante
+  dim: "#303D59",         // cinza beje discreto
+  wine: "#1E263B",        // vinho/bordô — cor principal
+  marsala: "#1E263B",    // marsala escuro — secundária
+  wineSoft: "rgba(48,61,89,0.10)",
+  offWhite: "#DCE3EF",
+  whiteSoft: "#DCE3EF",
   // aliases de compatibilidade (mantêm referências antigas funcionando)
-  gold: "#8F2D3A",
-  goldSoft: "rgba(143,45,58,0.10)",
+  gold: "#1E263B",
+  goldSoft: "rgba(48,61,89,0.10)",
 };
 
 // Link oficial do WhatsApp da clínica (fixo para toda a Jornada)

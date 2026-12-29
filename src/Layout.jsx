@@ -1,20 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { usePermissions } from "@/lib/PermissionsContext";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import BuscaPacientes from "@/components/layout/BuscaPacientes";
-import ThemeToggle from "@/components/layout/ThemeToggle";
 
 const navigation = [
   // Clínico
@@ -51,388 +40,52 @@ const navigation = [
   { name: "Portal da Paciente",  href: "PortalAdmin",        group: "admin" },
 ];
 
-const SIDEBAR_W_OPEN   = 240;
-const SIDEBAR_W_CLOSED = 60;
-const TOPBAR_H         = 56;
+import {House,CalendarDays,Users,Wallet,ChartNoAxesCombined,Menu,X,LogOut,Search} from 'lucide-react'
+import {useTheme} from '@/lib/theme'
+import './sanvirel.css'
+function lens(ctx,v){
+let c=ctx,x=27+64*v,pi=Math.PI
+c.save()
+function rect(a,b,w,h,r,f,s){c.beginPath();c.roundRect(a,b,w,h,r);c.fillStyle=f;c.fill();if(s){c.lineWidth=.8;c.strokeStyle=s;c.stroke()}}
+function dot(a,b,r,f){c.beginPath();c.arc(a,b,r,0,2*pi);c.fillStyle=f;c.fill()}
+c.shadowColor='#11152255';c.shadowBlur=9;c.shadowOffsetY=4
+rect(7,18,104,38,20,'rgba(30,38,59,'+(.23+.21*v)+')','#DCE3EF85')
+c.shadowBlur=c.shadowOffsetY=0;c.globalAlpha=Math.max(0,1-4*Math.min(v,1-v));c.fillStyle='#DCE3EF';c.font='15px Inter, sans-serif';c.textAlign='center';c.fillText(v<.5?'Claro':'Escuro',v<.5?82:35,42);c.globalAlpha=1
+let a=c.createLinearGradient(x-27,3,x+20,69)
+;['#DCE3EF85','#DCE3EF18','#5366842a','#DCE3EF45'].forEach((q,i)=>a.addColorStop(i/3,q))
+c.shadowColor='#11152280';c.shadowBlur=12;c.shadowOffsetY=5
+rect(x-26,4,52,66,26,a,'#DCE3EFb5');c.shadowBlur=c.shadowOffsetY=0
+let sheen=c.createRadialGradient(x-13,14,0,x-11,17,48);sheen.addColorStop(0,'#DCE3EF69');sheen.addColorStop(.45,'#DCE3EF06');sheen.addColorStop(.84,'#DCE3EF01');sheen.addColorStop(1,'#DCE3EF39');rect(x-24,6,48,62,24,sheen,'#DCE3EF24');rect(x-9,6,18,1,1,'#DCE3EFaa')
+let k=Math.max(0,1-Math.abs(v-.5)*5)
+c.shadowColor=k?'#DCE3EF':'#DCE3EF';c.shadowBlur=k?17:9;dot(x,37,8.4,k?'#DCE3EF':'#DCE3EF')
+if(v<.32){c.globalAlpha=1-v/.32;for(let i=0;i<8;i++){c.save();c.translate(x,37);c.rotate(i*pi/4);rect(-.85,-13,1.7,3,1,'#DCE3EF');c.restore()}c.globalAlpha=1}
+c.shadowBlur=0
+if(v>0){c.beginPath();c.arc(x,37,8,0,pi*2);c.clip();let off=Math.max(0,1-v/.41)*14-Math.max(0,(v-.63)/.37)*3.8;dot(x+off,37-Math.abs(off),7.65,k?'#111522':'#1E263B')}
+c.restore()
+}
 
-const SIDEBAR_LINE = "rgba(255,255,255,0.12)";
 
-
-export default function Layout({ children, currentPageName }) {
-  const [collapsed, setCollapsed]   = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [user, setUser]             = useState(null);
-  const [isLgScreen, setIsLgScreen] = useState(window.innerWidth >= 1024);
-  const { hasMenu } = usePermissions();
-
-  useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    const handler = () => setIsLgScreen(window.innerWidth >= 1024);
-    window.addEventListener("resize", handler);
-    return () => window.removeEventListener("resize", handler);
-  }, []);
-
-  const sidebarWidth = collapsed ? SIDEBAR_W_CLOSED : SIDEBAR_W_OPEN;
-
-  return (
-    <div className="min-h-screen" style={{ backgroundColor: "var(--color-bg-primary)", color: "var(--color-text-primary)", overflowX: "hidden" }}>
-
-      {/* ── Mobile top bar ── */}
-      <div
-        className="lg:hidden fixed top-0 left-0 right-0 z-50 glass-topbar"
-        style={{ borderBottom: "1px solid var(--color-border)" }}
-      >
-        <div className="flex items-center justify-between px-4" style={{ height: 52 }}>
-          <button
-            onClick={() => setMobileOpen(true)}
-            className="flex items-center justify-center rounded-md transition-colors"
-            style={{ color: "var(--color-text-secondary)", padding: "6px 10px", fontSize: 13, fontWeight: 500, border: "none", background: "transparent", cursor: "pointer" }}
-          >
-            Menu
-          </button>
-
-          <div style={{ backgroundColor: "var(--sidebar-bg)", borderRadius: 6, padding: "2px 10px" }}>
-            <img
-              src="https://media.base44.com/images/public/699dbefdfbf6a591f90b6e3b/87c946eb1_ChatGPT_Image_8_de_mai_de_2026__14_52_26-removebg-preview.png"
-              alt="Paloma Betoni"
-              style={{ height: 32, objectFit: "contain", display: "block" }}
-            />
-          </div>
-
-          <Avatar className="h-8 w-8" style={{ border: "1px solid var(--color-border)" }}>
-            <AvatarFallback
-              style={{ backgroundColor: "var(--color-accent-subtle)", color: "var(--color-brand)", fontSize: 12, fontWeight: 600 }}
-            >
-              {user?.full_name?.[0] || "P"}
-            </AvatarFallback>
-          </Avatar>
-        </div>
-
-        {/* Busca de pacientes — mobile */}
-        <div style={{ padding: "0 12px 10px" }}>
-          <BuscaPacientes variant="mobile" />
-        </div>
-      </div>
-
-      {/* ── Mobile overlay ── */}
-      {mobileOpen && (
-        <div
-          className="lg:hidden fixed inset-0 z-40"
-          style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-
-      {/* ══ SIDEBAR ══ */}
-      <aside
-        className={cn(
-          "fixed top-0 left-0 z-50 h-full flex flex-col transition-[width,transform] duration-200 ease-in-out",
-          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        )}
-        style={{
-          width: mobileOpen ? "min(240px, 85vw)" : (isLgScreen ? sidebarWidth : SIDEBAR_W_OPEN),
-          backgroundColor: "var(--sidebar-bg)",
-          borderRight: "1px solid rgba(255,255,255,0.10)",
-        }}
-      >
-        {/* Logo / Brand */}
-        <div
-          className="flex items-center flex-shrink-0 relative"
-          style={{
-            height: 100,
-            borderBottom: `1px solid ${SIDEBAR_LINE}`,
-            padding: "0 16px",
-            overflow: "visible",
-          }}
-        >
-          {(!collapsed || !isLgScreen) ? (
-            <img
-              src="https://media.base44.com/images/public/699dbefdfbf6a591f90b6e3b/409f9cb09_ChatGPT_Image_8_de_mai_de_2026__14_52_21-removebg-preview.png"
-              alt="Paloma Betoni"
-              style={{ height: 90, objectFit: "contain", width: "100%", maxWidth: 200 }}
-            />
-          ) : (
-            <span style={{
-              fontFamily: "'Inter', system-ui, sans-serif",
-              fontSize: 15,
-              fontWeight: 600,
-              letterSpacing: "0.08em",
-              color: "rgba(255,255,255,0.92)",
-            }}>
-              PB
-            </span>
-          )}
-
-          {/* Botão fechar — mobile */}
-          <button
-            onClick={() => setMobileOpen(false)}
-            className="lg:hidden flex items-center justify-center rounded-md transition-colors"
-            style={{ width: 28, height: 28, color: "rgba(255,255,255,0.6)", fontSize: 18, fontWeight: 300, border: "none", background: "transparent", cursor: "pointer", flexShrink: 0 }}
-          >
-            ×
-          </button>
-        </div>
-
-        {/* Botão recolher / expandir — desktop */}
-        <button
-          onClick={() => { setCollapsed(!collapsed); setMobileOpen(false); }}
-          className="hidden lg:flex items-center transition-colors flex-shrink-0"
-          title={collapsed ? "Expandir menu" : "Recolher menu"}
-          aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
-          style={{
-            width: "100%",
-            padding: collapsed ? "10px 0" : "10px 16px",
-            justifyContent: collapsed ? "center" : "flex-start",
-            gap: 8,
-            background: "transparent",
-            border: "none",
-            borderBottom: `1px solid ${SIDEBAR_LINE}`,
-            color: "rgba(255,255,255,0.7)",
-            fontFamily: "'Inter', system-ui, sans-serif",
-            fontSize: 12,
-            fontWeight: 500,
-            cursor: "pointer",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.color = "#FFFFFF";
-            e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.07)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.color = "rgba(255,255,255,0.7)";
-            e.currentTarget.style.backgroundColor = "transparent";
-          }}
-        >
-          <span style={{ fontSize: 14, lineHeight: 1 }}>{collapsed ? "›" : "‹"}</span>
-          {!collapsed && <span>Recolher menu</span>}
-        </button>
-
-        {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto" style={{ padding: "8px 0" }}>
-          {(() => {
-            const groups = [
-              { key: "clinico",   label: "Clínico" },
-              { key: "comercial", label: "Comercial" },
-              { key: "admin",     label: "Administrativo" },
-            ];
-            return groups.map((group) => {
-              const items = navigation.filter(n => n.group === group.key && hasMenu(n.href));
-              return (
-                <div key={group.key}>
-                  {!collapsed && (
-                    <p style={{
-                      fontSize: 10,
-                      fontWeight: 600,
-                      letterSpacing: "0.09em",
-                      textTransform: "uppercase",
-                      color: "rgba(255,255,255,0.42)",
-                      padding: "12px 24px 4px",
-                    }}>
-                      {group.label}
-                    </p>
-                  )}
-                  {items.map((item) => {
-                    const isActive = currentPageName === item.href;
-                    return (
-                      <Link
-                        key={item.name}
-                        to={createPageUrl(item.href)}
-                        onClick={() => setMobileOpen(false)}
-                        title={collapsed ? item.name : undefined}
-                        className="flex items-center transition-colors duration-150 relative group"
-                        style={{
-                          padding: collapsed ? "10px 0" : "9px 16px",
-                          justifyContent: collapsed ? "center" : "flex-start",
-                          gap: collapsed ? 0 : 10,
-                          margin: "1px 8px",
-                          borderRadius: 6,
-                          backgroundColor: isActive ? "rgba(255,255,255,0.16)" : "transparent",
-                          color: isActive ? "#FFFFFF" : "rgba(255,255,255,0.74)",
-                          textDecoration: "none",
-                        }}
-                        onMouseEnter={(e) => {
-                          if (!isActive) {
-                            e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)";
-                            e.currentTarget.style.color = "#FFFFFF";
-                          }
-                        }}
-                        onMouseLeave={(e) => {
-                          if (!isActive) {
-                            e.currentTarget.style.backgroundColor = "transparent";
-                            e.currentTarget.style.color = "rgba(255,255,255,0.74)";
-                          }
-                        }}
-                      >
-                        {!collapsed && (
-                          <span style={{
-                            fontSize: 13,
-                            fontWeight: isActive ? 600 : 400,
-                            letterSpacing: 0,
-                            whiteSpace: "nowrap",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                          }}>
-                            {item.name}
-                          </span>
-                        )}
-                        {collapsed && (
-                          <span
-                            className="absolute left-full ml-2 px-2 py-1 text-xs rounded-md pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap z-50"
-                            style={{ backgroundColor: "#4A0A18", border: "1px solid rgba(255,255,255,0.2)", color: "#FFFFFF", fontSize: 12 }}
-                          >
-                            {item.name}
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-              );
-            });
-          })()}
-        </nav>
-
-        {/* Alternador de tema — modo diurno / noturno */}
-        <div style={{ borderTop: `1px solid ${SIDEBAR_LINE}`, flexShrink: 0 }}>
-          <ThemeToggle compact={collapsed && isLgScreen} />
-        </div>
-
-        {/* User section */}
-        <div style={{ borderTop: `1px solid ${SIDEBAR_LINE}`, padding: 8, flexShrink: 0 }}>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                className="w-full flex items-center rounded-md transition-colors"
-                style={{
-                  padding: collapsed ? "8px 0" : "8px 10px",
-                  justifyContent: collapsed ? "center" : "flex-start",
-                  gap: 10,
-                  cursor: "pointer",
-                  border: "none",
-                  background: "transparent",
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
-              >
-                <Avatar
-                  className="flex-shrink-0"
-                  style={{ width: 28, height: 28, border: "1px solid rgba(255,255,255,0.3)" }}
-                >
-                  <AvatarFallback
-                    style={{
-                      backgroundColor: "rgba(255,255,255,0.16)",
-                      color: "#FFFFFF",
-                      fontSize: 11,
-                      fontWeight: 600,
-                    }}
-                  >
-                    {user?.full_name?.[0] || "P"}
-                  </AvatarFallback>
-                </Avatar>
-                {!collapsed && (
-                  <div className="text-left min-w-0">
-                    <p style={{ fontSize: 13, fontWeight: 500, color: "#FFFFFF", truncate: true }}>
-                      {user?.full_name || "Dra. Paloma"}
-                    </p>
-                    <p style={{ fontSize: 11, color: "rgba(255,255,255,0.6)", letterSpacing: "0.04em" }}>
-                      {user?.role === "admin" ? "Administrador" : (user?.role || "Usuário")}
-                    </p>
-                  </div>
-                )}
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="w-48"
-              style={{
-                backgroundColor: "var(--color-card)",
-                borderColor: "var(--color-border)",
-                borderRadius: 8,
-              }}
-            >
-              <DropdownMenuItem
-                className="cursor-pointer"
-                style={{ color: "var(--color-text-secondary)", fontSize: 13 }}
-              >
-                Meu Perfil
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="cursor-pointer"
-                style={{ color: "var(--color-text-secondary)", fontSize: 13 }}
-              >
-                Configurações
-              </DropdownMenuItem>
-              <DropdownMenuSeparator style={{ backgroundColor: "var(--color-border)" }} />
-              <DropdownMenuItem
-                onClick={() => base44.auth.logout()}
-                className="cursor-pointer"
-                style={{ color: "#EF4444", fontSize: 13 }}
-              >
-                Sair
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </aside>
-
-      {/* ══ MAIN CONTENT ══ */}
-      <main
-        className="min-h-screen transition-[margin-left,width] duration-200 ease-in-out hidden-lg-override"
-        style={isLgScreen ? {
-          marginLeft: sidebarWidth,
-          width: `calc(100vw - ${sidebarWidth}px)`,
-          minWidth: 0,
-          maxWidth: `calc(100vw - ${sidebarWidth}px)`,
-        } : {
-          marginLeft: 0,
-          width: "100%",
-          minWidth: 0,
-        }}
-      >
-        {/* ── Top bar — desktop ── */}
-        <header
-          className="hidden lg:flex items-center justify-between sticky top-0 z-40 glass-topbar"
-          style={{
-            height: TOPBAR_H,
-            borderBottom: "1px solid var(--color-border)",
-            padding: "0 32px",
-          }}
-        >
-          {/* Busca de pacientes */}
-          <BuscaPacientes />
-
-          {/* Right side */}
-          <div className="flex items-center" style={{ gap: 16 }}>
-            <div style={{ width: 1, height: 20, backgroundColor: "var(--color-border)" }} />
-
-            <div className="text-right">
-              <p style={{ fontSize: 11, color: "var(--color-text-muted)", letterSpacing: "0.07em", textTransform: "uppercase" }}>
-                Bem-vinda
-              </p>
-              <p style={{ fontSize: 13, fontWeight: 500, color: "var(--color-text-primary)" }}>
-                {user?.full_name || "Dra. Paloma Betoni"}
-              </p>
-            </div>
-          </div>
-        </header>
-
-        {/* ── Page content ── */}
-        <div
-          className="min-h-[calc(100vh-56px)] w-full overflow-x-auto overflow-y-auto"
-          style={{
-            backgroundColor: "var(--color-bg-primary)",
-            padding: "max(16px, 2vw)",
-          }}
-        >
-          {/* Mobile top-bar spacer */}
-          <div className="lg:hidden" style={{ height: 96 }} />
-          <div className="min-w-0" style={{ minWidth: 0 }}>
-            {children}
-          </div>
-        </div>
-      </main>
-    </div>
-  );
+function Eclipse(){
+const {theme,setTheme}=useTheme(),ref=React.useRef(),v=React.useRef(theme==='light'?0:1),drag=React.useRef(null),skip=React.useRef(false),frame=React.useRef()
+function draw(x){v.current=x;const c=ref.current.getContext('2d');c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,118,74);lens(c,x)}
+function move(to){cancelAnimationFrame(frame.current);const from=v.current,t=performance.now();function tick(now){const z=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,Math.max(0,(now-t)/950));draw(from+(to-from)*(.5-.5*Math.cos(z*Math.PI)));if(z<1)frame.current=requestAnimationFrame(tick)}frame.current=requestAnimationFrame(tick)}
+useEffect(()=>{move(theme==='light'?0:1);return ()=>cancelAnimationFrame(frame.current)},[theme])
+return <button className="svSwitch" aria-label="Alternar tema" onPointerDown={e=>{drag.current=[e.clientX,v.current];skip.current=false;e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={e=>{if(!drag.current)return;let dx=e.clientX-drag.current[0];if(Math.abs(dx)>4){skip.current=true;cancelAnimationFrame(frame.current);draw(Math.max(0,Math.min(1,drag.current[1]+dx/52)))}}} onPointerCancel={()=>{drag.current=null;move(theme==='light'?0:1)}} onPointerUp={()=>{if(skip.current){const t=Math.round(v.current);setTheme(t?'dark':'light');move(t)}drag.current=null}} onClick={e=>{if(!skip.current||!e.detail)setTheme(theme==='light'?'dark':'light');skip.current=false}}><canvas width="354" height="222" ref={ref}/></button>
+}
+const shortcuts=[['Dashboard','Início',House],['Agenda','Agenda',CalendarDays],['Patients','Pacientes',Users],['Financial','Financeiro',Wallet],['AnalyticsAgenda','Análises',ChartNoAxesCombined]]
+export default function Layout({children,currentPageName}){
+const {hasMenu}=usePermissions(),[open,set]=useState(false),[search,find]=useState(false),dialog=React.useRef()
+const links=shortcuts.filter(([k])=>hasMenu(k)),index=links.findIndex(([k])=>k===currentPageName)
+useEffect(()=>{if(open)dialog.current.showModal();else dialog.current.close()},[open])
+useEffect(()=>{set(false);find(false)},[currentPageName])
+function reflect(e){const card=e.target.closest('.svPlate,nav,.bg-card,[data-sv],.rounded-xl,.rounded-2xl,button');if(!card)return;const b=card.getBoundingClientRect();card.style.setProperty('--mx',e.clientX-b.left+'px');card.style.setProperty('--my',e.clientY-b.top+'px')}
+return <div className="svShell" onPointerDown={reflect} onPointerMove={reflect}>
+<header className="svTop"><button aria-label="Todos os módulos" onClick={()=>set(true)}><Menu size={21}/></button><strong>Sanvirel</strong>
+<nav className="svDock" style={{'--n':links.length||1,'--i':Math.max(index,0)}}>{index>=0&&<i/>}{links.map(([k,name,Icon])=><Link key={k} to={createPageUrl(k)} aria-current={k===currentPageName?'page':undefined}><Icon size={19}/>{name}</Link>)}</nav>
+<button aria-label="Buscar paciente" className="svSearch" onClick={()=>find(!search)}><Search size={19}/></button><Eclipse/></header>
+{search&&<div className="svPlate svLookup"><BuscaPacientes/></div>}
+<dialog ref={dialog} className="svDrawer" onClose={()=>set(false)} onClick={e=>{if(e.target===dialog.current)set(false)}}><div><button onClick={()=>set(false)} aria-label="Fechar menu"><X/></button><b>Sanvirel · HOF Premium</b>
+{['clinico','comercial','admin'].map((g,i)=><section key={g}><h3>{['Clínica','Comercial','Administração'][i]}</h3>{navigation.filter(n=>n.group===g&&hasMenu(n.href)).map(n=><Link key={n.href} aria-current={n.href===currentPageName?'page':undefined} onClick={()=>set(false)} to={createPageUrl(n.href)}>{n.name}</Link>)}</section>)}
+<Link to="/privacidade">Privacidade e conta</Link><button onClick={()=>base44.auth.logout()}><LogOut size={18}/> Sair</button></div></dialog>
+<main key={currentPageName} className="svPage">{children}</main></div>
 }

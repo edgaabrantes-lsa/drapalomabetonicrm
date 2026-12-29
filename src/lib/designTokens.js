@@ -32,14 +32,14 @@ export const T = {
   brand:       "var(--color-brand)",
   brandHover:  "var(--color-brand-hover)",
   onBrand:     "#FFFFFF",
-  chartAccent: "#8E2B44",
+  chartAccent: "var(--color-accent)",
 
   // Semântico
   danger:      "#EF4444",
   dangerSubtle:"rgba(239,68,68,0.08)",
-  success:     "#4ADE80",
+  success:     "#98A9C4",
   successSubtle:"rgba(74,222,128,0.08)",
-  warning:     "#FBBF24",
+  warning:     "#98A9C4",
   warningSubtle:"rgba(251,191,36,0.08)",
 
   // Fonte

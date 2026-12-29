@@ -1,10 +1,10 @@
 // Tokens visuais compartilhados da Agenda (paleta LSA Dark)
 export const T = {
-  pearl: "#111620",
-  white: "#171D29",
-  onyx: "#E8EDF5",
-  charcoal: "#8A95AA",
-  subtle: "#252D3E",
+  pearl: "var(--color-bg-primary)",
+  white: "var(--color-bg-secondary)",
+  onyx: "var(--color-text-primary)",
+  charcoal: "var(--color-text-secondary)",
+  subtle: "var(--color-border)",
   gold: "var(--color-accent)",
 };
 

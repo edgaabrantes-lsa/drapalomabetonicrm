@@ -16,20 +16,20 @@ import { usePermissions } from "@/lib/PermissionsContext";
 
 /* ── KPI Card ── */
 const KpiCard = ({ title, value, subtitle, accent = false }) => (
-  <div className="w-full min-w-0" style={{
+  <div className="svPlate w-full min-w-0" style={{
     ...S.card,
     borderLeft: accent ? `2px solid ${T.gold}` : `1px solid ${T.border}`,
     borderRadius: 8,
   }}>
     <p className="text-[11px]" style={S.label}>{title}</p>
-    <p className="text-[20px] md:text-[24px] font-semibold text-white mt-2">{value}</p>
+    <p className="text-[20px] md:text-[24px] font-semibold text-[var(--color-text-primary)] mt-2">{value}</p>
     {subtitle && <p style={{ ...S.pageSubtitle, marginTop: 4 }}>{subtitle}</p>}
   </div>
 );
 
 /* ── Section block ── */
 const Section = ({ title, children, action }) => (
-  <div className="w-full min-w-0" style={S.card}>
+  <div className="svPlate w-full min-w-0" style={S.card}>
     <div className="flex justify-between items-center mb-4">
       <p style={S.sectionTitle}>{title}</p>
       {action}
@@ -50,7 +50,7 @@ const AppRow = ({ apt }) => {
         {time}
       </span>
       <div className="flex-1 min-w-0">
-        <p className="text-[13px] font-medium text-white truncate">
+        <p className="text-[13px] font-medium text-[var(--color-text-primary)] truncate">
           {apt.patient_name}
         </p>
         <p className="text-[11px] uppercase mt-0.5" style={{ ...S.label, marginTop: 2 }}>
@@ -58,7 +58,7 @@ const AppRow = ({ apt }) => {
         </p>
       </div>
       {apt.price > 0 && (
-        <span className="text-[12px] md:text-[13px] font-medium text-white flex-shrink-0">
+        <span className="text-[12px] md:text-[13px] font-medium text-[var(--color-text-primary)] flex-shrink-0">
           R$ {apt.price.toLocaleString("pt-BR")}
         </span>
       )}
@@ -112,11 +112,11 @@ export default function Dashboard() {
   const convertedLeads = patients.filter(p => p.source !== undefined).length;
   const taxaConversao = Math.min(100, Math.round((convertedLeads / totalLeads) * 100));
 
-  const indicators = [
+  const indicators = podeVerFinanceiro ? [
     { label: "Taxa de Conversão",  value: taxaConversao },
     { label: "Taxa de Recebimento", value: Math.round(taxaRecebimento) },
     { label: "Meta Mensal",         value: Math.round(metaPct) },
-  ];
+  ] : [{label:"Taxa de Conversão",value:taxaConversao}];
 
   return (
     <div className="w-full min-w-0" style={S.pageWrapper}>
@@ -124,7 +124,7 @@ export default function Dashboard() {
       {/* ── Cabeçalho ── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6" style={{ marginBottom: 20 }}>
         <div className="min-w-0">
-          <h1 className="text-2xl md:text-[24px] font-semibold tracking-tight text-white m-0">Dashboard</h1>
+          <h1 className="text-2xl md:text-[24px] font-semibold tracking-tight text-[var(--color-text-primary)] m-0">Visão geral</h1>
           <p style={{ ...S.pageSubtitle, marginTop: 4 }}>Visão geral de desempenho clínico e financeiro</p>
         </div>
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
@@ -199,7 +199,7 @@ export default function Dashboard() {
           </div>
 
           {/* Procedimentos */}
-          <div className="w-full min-w-0" style={S.card}>
+          <div className="svPlate w-full min-w-0" style={S.card}>
             <p style={S.sectionTitle}>Procedimentos</p>
             <p style={{ ...S.pageSubtitle, marginBottom: 12 }}>Recebimentos do mês</p>
             <div className="h-[160px]">
@@ -225,7 +225,7 @@ export default function Dashboard() {
                     <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: PIE_COLORS[i] }} />
                     <span className="text-[12px] text-[#B0B0B0]">{item.name}</span>
                   </div>
-                  <span className="text-[12px] font-medium text-white whitespace-nowrap">
+                  <span className="text-[12px] font-medium text-[var(--color-text-primary)] whitespace-nowrap">
                     {fmtBRL(item.valor)} <span className="text-[#666666]">{item.value}%</span>
                   </span>
                 </div>
@@ -280,7 +280,7 @@ export default function Dashboard() {
             {leads.slice(0, 4).map(lead => (
               <div key={lead.id} className="flex items-center gap-3 py-2.5 border-b" style={{ borderBottom: `1px solid ${T.borderLight}` }}>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-medium text-white truncate">{lead.name}</p>
+                  <p className="text-[13px] font-medium text-[var(--color-text-primary)] truncate">{lead.name}</p>
                   <p className="text-[12px] text-[#666666] mt-0.5">
                     {lead.interest?.slice(0, 2).join(", ") || "Interesse a definir"}
                   </p>
@@ -297,14 +297,14 @@ export default function Dashboard() {
 
       {/* ── Indicadores ── */}
       {podeVerFinanceiro && (
-        <div className="w-full min-w-0" style={S.card}>
+        <div className="svPlate w-full min-w-0" style={S.card}>
           <p style={{ ...S.sectionTitle, marginBottom: 20 }}>Indicadores de Performance</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {indicators.map(item => (
               <div key={item.label} className="w-full min-w-0">
                 <div className="flex justify-between mb-2.5">
                   <span className="text-[11px] font-semibold uppercase tracking-wide text-[#666666]">{item.label}</span>
-                  <span className="text-[13px] font-medium text-white">{item.value}%</span>
+                  <span className="text-[13px] font-medium text-[var(--color-text-primary)]">{item.value}%</span>
                 </div>
                 <div className="h-0.5 bg-[#1E1E1E] rounded-full">
                   <div className="h-0.5 rounded-full transition-all duration-500" style={{
