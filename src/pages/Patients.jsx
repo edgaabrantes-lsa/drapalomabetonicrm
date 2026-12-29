@@ -97,6 +97,11 @@ const PatientForm = ({ patient, onSave, onClose, isSaving }) => {
 
   const handleSubmit = () => {
     setError("");
+    if((formData.document_type||'cpf')==='cpf'&&formData.document_number&&formData.document_number!==patient?.document_number){
+      const digits=String(formData.document_number).replace(/[. -]/g,'')
+      const valid=/^\d{11}$/.test(digits)&&new Set(digits).size>1&&[9,10].every(n=>((digits.slice(0,n).split('').reduce((z,c,i)=>z+Number(c)*(n+1-i),0)*10)%11)%10===Number(digits[n]))
+      if(!valid){setError('Confira os dígitos do CPF informado.');return}
+    }
     const validationError = validate(formData);
     if (validationError) { setError(validationError); return; }
     if (!patient) {

@@ -18,7 +18,9 @@ import DossieReceitas                 from "@/components/receitas/DossieReceitas
 import PatientTreatmentPanel          from "@/components/patients/PatientTreatmentPanel";
 import DossieTabBar                   from "@/components/dossie/DossieTabBar";
 
+import SessaoHof from "@/components/dossie/SessaoHof";
 const ABAS = [
+ {id:"hof",label:"HOF • Aplicações e 360°"},
   { id: "cadastro",         label: "Cadastro" },
   { id: "prontuario",       label: "Prontuário" },
   { id: "anamnese",         label: "Anamnese" },
@@ -304,6 +306,7 @@ export default function DossiePatient() {
                       {selectedPatient.full_name}
                     </p>
                   </div>
+                  {activeTab==="hof"&&<SessaoHof key={selectedPatient.id} patient={selectedPatient}/>}
                   {activeTab === "cadastro"      && <DossieCadastro patient={selectedPatient} onPatientUpdate={() => {}} />}
                   {activeTab === "prontuario"    && <DossieProntuario patient={selectedPatient} currentUser={currentUser} />}
                   {activeTab === "anamnese"      && <DossieAnamnese patient={selectedPatient} currentUser={currentUser} />}
