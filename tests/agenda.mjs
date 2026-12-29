@@ -24,3 +24,19 @@ const handler=Function('createClientFromRequest','local','rows',job+';return han
 await Promise.all([handler({}),handler({})])
 assert.equal(sent,1);assert.equal(record.reminder_state,'aceito')
 console.log('OK regras e disputa simulada entre dois envios')
+const {reserve,receipt}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
+let guard={id:'1',until_ms:0},savedCount=0,emails=0
+const database={AgendaGuard:{list:async()=>[guard],updateMany:async(q,v)=>{
+if(q.until_ms&&guard.until_ms>q.until_ms.$lte||q.nonce&&guard.nonce!==q.nonce)return {updated:0}
+Object.assign(guard,v.$set);return {updated:1}}},Appointment:{filter:async()=>[],updateMany:async()=>({updated:1})},BloqueioAgenda:{filter:async()=>[]},Patient:{get:async()=>({email:'paciente@example.invalid'})}}
+const book=()=>reserve(database,{...a},true,async()=>{savedCount++;return {...a}})
+const result=await Promise.all([book(),book()])
+assert.equal(savedCount,1);assert.equal(result.filter(r=>r.error).length,1);assert.equal(guard.until_ms,0)
+const provider={entities:database,integrations:{Core:{SendEmail:async msg=>{emails++;assert.ok(msg.body.includes('09:00'));return {success:true}}}}}
+const meeting={...a,...plan(a,true),id:'teste',status:'scheduled'}
+assert.equal(await receipt(provider,{...meeting,email_opt_in:false}),'inativo')
+assert.equal(await receipt(provider,meeting),'aceito')
+database.Patient.get=async()=>({email:''})
+assert.equal(await receipt(provider,meeting),'sem_email')
+assert.equal(emails,1)
+console.log('OK concorrência de reservas, consentimento, confirmação e contato ausente (simulação)')
