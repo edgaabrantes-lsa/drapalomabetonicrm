@@ -232,7 +232,8 @@ Deno.serve(async (req) => {
 
     // ── ENVIO DE E-MAIL AUTOMÁTICO VIA GMAIL ──
     try {
-      const DESTINATARIO = 'drapalomabetonipasta@gmail.com';
+      const DESTINATARIO = Deno.env.get('SENSORFLOW_DESTINATARIO_AUTORIZADO');
+        if (!DESTINATARIO || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(DESTINATARIO)) throw new Error('Notificação clínica desativada');
 
       const fmtArr = (arr) => Array.isArray(arr) && arr.length > 0 ? arr.join(', ') : (arr || '—');
       const fmtBool = (v) => v ? 'Sim' : 'Não';
