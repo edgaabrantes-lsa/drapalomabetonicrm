@@ -21,17 +21,9 @@ export default function BuscaPacientes({ variant = "desktop" }) {
     const timer = setTimeout(async () => {
       try {
         const page = await base44.entities.Patient.filter(
-          {
-            $or: [
-              { full_name: { $regex: q, $options: "i" } },
-              { phone: { $regex: q } },
-              { whatsapp: { $regex: q } },
-              { document_number: { $regex: q } },
-            ],
-          },
-          { limit: 8, sort: "full_name" }
+          {}, "full_name", 1000
         );
-        setResults(page.items || []);
+        setResults((page.items || page || []).filter(p=>[p.full_name,p.phone,p.whatsapp,p.document_number].some(v=>v&&String(v).toLowerCase().includes(q.toLowerCase()))).slice(0,8));
       } catch (error) {
         setResults([]);
       }

@@ -1,3 +1,4 @@
+import Consentimento from './Consentimento'
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -24,7 +25,7 @@ export default function AnamnesePainel({ patient, currentUser, compacto = false 
 
   const { data: anamneses = [], isLoading } = useQuery({
     queryKey: ["anamneses", patient?.id],
-    queryFn: () => base44.entities.Anamnese.filter({ patient_id: patient.id }, { sort: "-data_avaliacao", limit: 100 }),
+    queryFn: () => base44.entities.Anamnese.filter({ patient_id: patient.id }, "-data_avaliacao", 100),
     enabled: !!patient?.id,
   });
 
@@ -32,7 +33,7 @@ export default function AnamnesePainel({ patient, currentUser, compacto = false 
   const fechar = () => { setAberta(null); setNova(false); };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3"><Consentimento patient={patient}/>
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <p style={{ fontSize: 12, color: "#B0B0B0" }}>
           {lista.length} avaliação(ões) registrada(s) para {patient?.full_name}

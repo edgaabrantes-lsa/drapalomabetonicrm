@@ -1,0 +1,46 @@
+{
+  "name": "AutorizacaoAtendimento",
+  "type": "object",
+  "properties": {
+    "patient_id": {
+      "type": "string"
+    },
+    "declarante": {
+      "type": "string"
+    },
+    "versao": {
+      "type": "string"
+    },
+    "vinculo": {
+      "type": "string"
+    },
+    "fotos": {
+      "type": "boolean"
+    },
+    "lembretes": {
+      "type": "boolean"
+    },
+    "ciencia": {
+      "type": "boolean"
+    },
+    "registrado_por": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "patient_id",
+    "versao",
+    "declarante",
+    "vinculo",
+    "fotos",
+    "lembretes",
+    "ciencia",
+    "registrado_por"
+  ],
+  "rls": {
+    "create": false,
+    "read": false,
+    "update": false,
+    "delete": false
+  }
+}
