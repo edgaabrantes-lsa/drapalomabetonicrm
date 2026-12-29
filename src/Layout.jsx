@@ -1,3 +1,6 @@
+import {demo} from '@/lib/svDemo'
+import {ClipboardList} from 'lucide-react'
+import {Navigate,useNavigate} from 'react-router-dom'
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -28,6 +31,9 @@ const navigation = [
   { name: "CRM",                 href: "CRM",                group: "comercial" },
   { name: "Bate-papo",           href: "Chat",               group: "comercial" },
   { name: "Triagem IA",          href: "Intake",             group: "comercial" },
+  { name: "Simulações Full Face", href:"FullFaceSimulations", group:"clinico" },
+  { name: "Preços", href:"Pricing", group:"comercial" },
+  { name: "Pedidos de privacidade", href:"CentralPrivacidade", group:"admin" },
   // Administrativo
   { name: "GitHub Monitor",      href: "GitHubMonitor",      group: "admin" },
   { name: "Mesclar Pacientes",   href: "MesclarPacientes",   group: "admin" },
@@ -72,20 +78,33 @@ function move(to){cancelAnimationFrame(frame.current);const from=v.current,t=per
 useEffect(()=>{move(theme==='light'?0:1);return ()=>cancelAnimationFrame(frame.current)},[theme])
 return <button className="svSwitch" aria-label="Alternar tema" onPointerDown={e=>{drag.current=[e.clientX,v.current];skip.current=false;e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={e=>{if(!drag.current)return;let dx=e.clientX-drag.current[0];if(Math.abs(dx)>4){skip.current=true;cancelAnimationFrame(frame.current);draw(Math.max(0,Math.min(1,drag.current[1]+dx/52)))}}} onPointerCancel={()=>{drag.current=null;move(theme==='light'?0:1)}} onPointerUp={()=>{if(skip.current){const t=Math.round(v.current);setTheme(t?'dark':'light');move(t)}drag.current=null}} onClick={e=>{if(!skip.current||!e.detail)setTheme(theme==='light'?'dark':'light');skip.current=false}}><canvas width="354" height="222" ref={ref}/></button>
 }
-const shortcuts=[['Dashboard','Início',House],['Agenda','Agenda',CalendarDays],['Patients','Pacientes',Users],['Financial','Financeiro',Wallet],['AnalyticsAgenda','Análises',ChartNoAxesCombined]]
+const shortcuts=[['Dashboard','Início',House],['Agenda','Agenda',CalendarDays],['Patients','Pacientes',Users],['Financial','Financeiro',Wallet],['AnamnesePacientes','Anamnese',ClipboardList]]
 export default function Layout({children,currentPageName}){
-const {hasMenu}=usePermissions(),[open,set]=useState(false),[search,find]=useState(false),dialog=React.useRef()
+const navigate=useNavigate()
+const [term,filter]=useState('')
+const clean=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const {hasMenu,loading,perfil}=usePermissions(),[open,set]=useState(false),[search,find]=useState(false),dialog=React.useRef()
 const links=shortcuts.filter(([k])=>hasMenu(k)),index=links.findIndex(([k])=>k===currentPageName)
 useEffect(()=>{if(open)dialog.current.showModal();else dialog.current.close()},[open])
-useEffect(()=>{set(false);find(false)},[currentPageName])
+useEffect(()=>{set(false);find(false);filter("")},[currentPageName])
 function reflect(e){const card=e.target.closest('.svPlate,nav,.bg-card,[data-sv],.rounded-xl,.rounded-2xl,button');if(!card)return;const b=card.getBoundingClientRect();card.style.setProperty('--mx',e.clientX-b.left+'px');card.style.setProperty('--my',e.clientY-b.top+'px')}
-return <div className="svShell" onPointerDown={reflect} onPointerMove={reflect}>
-<header className="svTop"><button aria-label="Todos os módulos" onClick={()=>set(true)}><Menu size={21}/></button><strong>Sanvirel</strong>
+if(loading)return <p role="status">Carregando módulos…</p>
+if(perfil==='visualizacao')return <div className="svPlate svTools"><h2>Acesso da equipe</h2>Peça à administração que confira seu vínculo e perfil. <a href="/privacidade">Privacidade e conta</a><button onClick={()=>base44.auth.logout()}>Sair</button></div>
+if(!hasMenu(currentPageName))return <Navigate replace to={createPageUrl(navigation.find(n=>hasMenu(n.href))?.href||'login')}/>
+function transition(e){
+ const a=e.target.closest('a[href^="/"]')
+ if(!a||a.target||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ e.preventDefault();dialog.current?.close();document.startViewTransition(()=>navigate(a.getAttribute('href')))
+}
+return <div onClickCapture={transition} className="svShell" onPointerDown={reflect} onPointerMove={reflect}>
+<header className="svTop"><button aria-label="Todos os módulos" onClick={()=>set(true)}><Menu size={19}/><span className="svMenuLabel">Módulos</span></button><strong>Sanvirel</strong>
 <nav className="svDock" style={{'--n':links.length||1,'--i':Math.max(index,0)}}>{index>=0&&<i/>}{links.map(([k,name,Icon])=><Link key={k} to={createPageUrl(k)} aria-current={k===currentPageName?'page':undefined}><Icon size={19}/>{name}</Link>)}</nav>
-<button aria-label="Buscar paciente" className="svSearch" onClick={()=>find(!search)}><Search size={19}/></button><Eclipse/></header>
+{hasMenu("Patients")&&<button aria-label="Buscar paciente" className="svSearch" onClick={()=>find(!search)}><Search size={19}/></button>}<Eclipse/></header>
+{demo&&<p className="svDemo">Demonstração · Use apenas dados fictícios. Recarregar limpa as alterações.</p>}
+<nav aria-label="Acesso clínico" className="svRibbon">{navigation.filter(n=>['AnamnesePacientes','DossiePatient','MedicalRecords','FacialAnalysis','BeforeAfterIA','Protocols','ProtocolosPremium','Inventory','DREClinica','AnalyticsAgenda'].includes(n.href)&&hasMenu(n.href)).map(n=><Link key={n.href} aria-current={n.href===currentPageName?'page':undefined} to={createPageUrl(n.href)}>{n.name.replace(' de Pacientes','').replace(' da Paciente','')}</Link>)}</nav>
 {search&&<div className="svPlate svLookup"><BuscaPacientes/></div>}
-<dialog ref={dialog} className="svDrawer" onClose={()=>set(false)} onClick={e=>{if(e.target===dialog.current)set(false)}}><div><button onClick={()=>set(false)} aria-label="Fechar menu"><X/></button><b>Sanvirel · HOF Premium</b>
-{['clinico','comercial','admin'].map((g,i)=><section key={g}><h3>{['Clínica','Comercial','Administração'][i]}</h3>{navigation.filter(n=>n.group===g&&hasMenu(n.href)).map(n=><Link key={n.href} aria-current={n.href===currentPageName?'page':undefined} onClick={()=>set(false)} to={createPageUrl(n.href)}>{n.name}</Link>)}</section>)}
-<Link to="/privacidade">Privacidade e conta</Link><button onClick={()=>base44.auth.logout()}><LogOut size={18}/> Sair</button></div></dialog>
-<main key={currentPageName} className="svPage">{children}</main></div>
+<dialog ref={dialog} className="svDrawer" onClose={()=>set(false)} onClick={e=>{if(e.target===dialog.current)set(false)}}><div><button onClick={()=>set(false)} aria-label="Fechar menu"><X/></button><b>Todos os módulos</b><input type="search" className="svFind" placeholder="Buscar módulo" aria-label="Buscar módulo" value={term} onChange={e=>filter(e.target.value)}/>
+{['clinico','comercial','admin'].map((g,i)=><section key={g}><h3>{['Clínica','Comercial','Administração'][i]}</h3>{navigation.filter(n=>n.group===g&&hasMenu(n.href)&&clean(n.name).includes(clean(term))).map(n=><Link key={n.href} aria-current={n.href===currentPageName?'page':undefined} onClick={()=>set(false)} to={createPageUrl(n.href)}>{n.name}</Link>)}</section>)}
+<Link to="/termos">Termos de uso</Link><Link to="/privacidade">Privacidade e conta</Link><button onClick={()=>base44.auth.logout()}><LogOut size={18}/> Sair</button></div></dialog>
+<main key={currentPageName} className="svPage" data-module={currentPageName}>{children}</main></div>
 }
