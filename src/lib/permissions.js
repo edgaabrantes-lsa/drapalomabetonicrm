@@ -49,13 +49,13 @@ export const PERFIS = {
 export const MENU_PERMISSIONS = {
   super_admin: [
     "Dashboard", "Patients", "AnamnesePacientes", "DossiePatient", "Agenda", "MedicalRecords",
-    "FacialAnalysis", "BeforeAfterIA", "Protocols", "ProtocolosPremium",
+    "FacialAnalysis", "FullFaceSimulations", "BeforeAfterIA", "Protocols", "ProtocolosPremium",
     "PlanosAssinatura",
     "Financial", "Inventory", "CRM", "Chat", "Intake",
     "Governanca", "VigilanciaPage", "ClinicSettingsPage", "Settings",
     "UsuariosPermissoes", "GitHubMonitor", "DREClinica", "MesclarPacientes",
     "AuditoriaDuplicidades", "PortalAdmin",
-    "GestaoFinanceira", "AnalyticsAgenda", "SearchConsoleAgenda",
+    "CentralPrivacidade", "Pricing", "GestaoFinanceira", "AnalyticsAgenda", "SearchConsoleAgenda",
   ],
   gestor: [
     "Dashboard", "Patients", "AnamnesePacientes", "DossiePatient", "Agenda", "MedicalRecords",
@@ -68,12 +68,12 @@ export const MENU_PERMISSIONS = {
   ],
   profissional_clinico_premium: [
     "Patients", "AnamnesePacientes", "DossiePatient", "Agenda", "MedicalRecords",
-    "FacialAnalysis", "BeforeAfterIA", "Protocols", "ProtocolosPremium",
+    "FacialAnalysis", "FullFaceSimulations", "BeforeAfterIA", "Protocols", "ProtocolosPremium",
     "PlanosAssinatura",
   ],
   profissional: [
     "Dashboard", "Patients", "AnamnesePacientes", "DossiePatient", "Agenda", "MedicalRecords",
-    "FacialAnalysis", "BeforeAfterIA", "Protocols", "ProtocolosPremium",
+    "FacialAnalysis", "FullFaceSimulations", "BeforeAfterIA", "Protocols", "ProtocolosPremium",
     "PlanosAssinatura",
   ],
   financeiro: [
@@ -139,6 +139,7 @@ export const ACTION_PERMISSIONS = {
  */
 export function getPerfilEfetivo(user, clinicUser) {
   if (!user) return "visualizacao";
+  if (clinicUser?.status && clinicUser.status !== "ativo") return "visualizacao";
   if (user.role === "admin") return "super_admin";
   if (clinicUser?.perfil) return clinicUser.perfil;
   return "visualizacao";
@@ -154,19 +155,6 @@ export function canDo(perfil, action) {
   return !!perms[action];
 }
 
-/**
- * Permissão exclusiva — Excluir Kit Documental.
- * Não é concedida por perfil: apenas as contas da Dra. Paloma possuem esta função,
- * mesmo que outro usuário seja super_admin/admin.
- */
-export const EMAILS_EXCLUSAO_KIT = [
-  "drapalomabetonipasta@gmail.com",
-  "palomabetoni@hotmail.com",
-  "clinicapalomacampobelo@gmail.com",
-];
 
-export function podeExcluirKitDocumental(user) {
-  const email = (user?.email || "").toLowerCase();
-  if (!email || user?.role !== "admin") return false;
-  return EMAILS_EXCLUSAO_KIT.includes(email);
-}
+// Exclusão definitiva suspensa até verificação de guarda e autorização no servidor.
+export function podeExcluirKitDocumental(){return false}
