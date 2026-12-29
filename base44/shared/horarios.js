@@ -33,7 +33,7 @@ export async function check(db,a,portal=false){
 }
 export function plan(a,yes){
  const active=yes===true&&['scheduled','confirmed'].includes(a.status||'scheduled')&&Date.parse(a.start_time)>Date.now()
- return {email_opt_in:yes===true,reminder_sent:false,reminder_state:active?'pendente':'inativo',reminder_key:crypto.randomUUID(),reminder_due:new Date(Math.max(Date.now(),Date.parse(a.start_time)-86400000)).toISOString(),reminder_attempts:0}
+ return {email_opt_in:yes===true,reminder_sent:false,reminder_state:active?'pendente':'inativo',reminder_key:crypto.randomUUID(),reminder_due:new Date(Math.max(Date.now()+120000,Date.parse(a.start_time)-86400000)).toISOString(),reminder_attempts:0}
 }
 // Uma única trava por instalação, com expiração para tolerar interrupções.
 export async function reserve(db,a,portal,save){

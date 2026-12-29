@@ -97,6 +97,9 @@
     },
     "receipt_state": {
       "type": "string"
+    },
+    "meeting_url": {
+      "type": "string"
     }
   },
   "required": [

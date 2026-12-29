@@ -145,7 +145,7 @@ export default function MeusAgendamentos({ token, whatsappNumber }) {
                       <Calendar className="h-3.5 w-3.5" />
                       {format(parseISO(a.start_time), "dd 'de' MMMM', às' HH:mm", { locale: ptBR })}
                     </div>
-                    {a.email_opt_in&&<small role="status">{a.receipt_state==='aceito'?'Aviso aceito para envio por e-mail.':'Envio por e-mail não confirmado. Salve o horário na sua agenda.'}</small>}
+                    {['confirmed','scheduled'].includes(a.status)&&Date.parse(a.end_time)>Date.now()&&/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(a.meeting_url||'')&&<a className="block p-3 underline" href={a.meeting_url} target="_blank" rel="noopener noreferrer">Entrar na teleconsulta</a>}{a.email_opt_in&&<small role="status">{a.receipt_state==='aceito'?'Aviso aceito para envio por e-mail.':'Envio por e-mail não confirmado. Salve o horário na sua agenda.'}</small>}
                     {a.duration_minutes && (
                       <div className="flex items-center gap-2 mt-1 text-xs" style={{ color: T.dim }}>
                         <Clock className="h-3 w-3" /> {a.duration_minutes} min

@@ -32,7 +32,7 @@ const CAMPOS_AGENDAMENTO = [
   'confirmation_sent',
   'confirmation_date',
   'reminder_sent',
-  'google_event_id',
+  'meeting_url',
 ];
 
 const CAMPOS_BLOQUEIO = [
@@ -104,6 +104,7 @@ export default async function (req) {
 
     const body = await req.json().catch(() => ({}));
     const { action } = body;
+    if(body.data?.meeting_url&&!/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(body.data.meeting_url))return Response.json({error:'Use o link direto da sala do Google Meet.'},{status:400})
     if (!action) return Response.json({ error: 'action é obrigatório' }, { status: 400 });
 
     const acesso = await resolverAcesso(base44, user);
@@ -185,7 +186,7 @@ export default async function (req) {
       const next={...existente,...dados}
       const moved=Date.parse(next.start_time)!==Date.parse(existente.start_time)||next.duration_minutes!==existente.duration_minutes||next.professional_id!==existente.professional_id||next.patient_id!==existente.patient_id||next.room_id!==existente.room_id;
       const active=s=>['scheduled','confirmed'].includes(s);
-      const opt=body.data?.email_opt_in??existente.email_opt_in
+      const opt=body.data?.email_opt_in??(next.patient_id===existente.patient_id&&existente.email_opt_in)
       const rebook=active(next.status)&&(moved||!active(existente.status))
       const commit=async()=>{
         if(rebook)Object.assign(dados,{start_time:next.start_time,end_time:next.end_time,duration_minutes:next.duration_minutes})

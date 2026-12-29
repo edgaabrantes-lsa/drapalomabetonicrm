@@ -48,6 +48,9 @@
     },
     "observacoes": {
       "type": "string"
+    },
+    "appointment_id": {
+      "type": "string"
     }
   },
   "required": [

@@ -90,13 +90,13 @@ const AppointmentForm = ({ appointment, patients, procedures = [], protocols = [
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!formData.email_opt_in} onChange={e=>setFormData({...formData,email_opt_in:e.target.checked})}/>Paciente autorizou aviso por e-mail ao reservar. Lembrete de 24 h depende da ativação das automações.</label>
-{appointment?.email_opt_in&&<small className="block">Aviso da reserva • {appointment.receipt_state==="aceito"?"Aceito para envio":"Envio não confirmado"}</small>}{appointment?.reminder_state && <small role="status">Lembrete • {({aceito:"Aceito para envio",sem_email:"Confira o e-mail e reative",revisar:"Revisar envio",pendente:"Aguardando ativação da automação",inativo:"Desligado",processando:"Em processamento"})[appointment.reminder_state]}</small>}
+<label className="block text-sm">Teleconsulta • link opcional de uma sala exclusiva do Google Meet<input className="block w-full bg-transparent border rounded-xl p-3" type="url" placeholder="https://meet.google.com/abc-defg-hij" value={formData.meeting_url||""} onChange={e=>setFormData({...formData,meeting_url:e.target.value.trim()})}/></label>{appointment?.email_opt_in&&<small className="block">Aviso da reserva • {appointment.receipt_state==="aceito"?"Aceito para envio":"Envio não confirmado"}</small>}{appointment?.reminder_state && <small role="status">Lembrete • {({aceito:"Aceito para envio",sem_email:"Confira o e-mail e reative",revisar:"Revisar envio",pendente:"Aguardando ativação da automação",inativo:"Desligado",processando:"Em processamento"})[appointment.reminder_state]}</small>}
       <div className="grid grid-cols-2 gap-4">
         <div className="col-span-2">
           <label style={labelStyle}>Paciente *</label>
           <Select value={formData.patient_id} onValueChange={v => {
             const p = patients.find(x => x.id === v);
-            setFormData(prev => ({ ...prev, patient_id: v, email_opt_in:false, patient_name: p?.full_name || "" }));
+            setFormData(prev => ({ ...prev, patient_id: v, meeting_url:"", email_opt_in:false, patient_name: p?.full_name || "" }));
           }}>
             <SelectTrigger style={{ ...inputStyle, height: 38 }}>
               <SelectValue placeholder="Selecione o paciente" />
@@ -1036,7 +1036,7 @@ export default function Agenda() {
 
   return (
     <div style={{ fontFamily: "Inter, sans-serif", maxWidth: 1400, position: "relative", minHeight: "80vh" }}>
-<Espera patients={patients} agenda={appointments} day={currentDate} blocks={d=>!!conflitoBloqueio(bloqueios,d,60,"")} pick={data=>{setEditingAppointment(null);setPrefilledTime(null);setWait(data);setIsFormOpen(true)}}/>
+<aside className="svPlate p-3 mb-3 text-sm">Google Agenda suspenso. Lembretes de 24 h desligados. Confirme os horários manualmente.</aside><Espera patients={patients} agenda={appointments} day={currentDate} blocks={d=>!!conflitoBloqueio(bloqueios,d,60,"")} pick={data=>{setEditingAppointment(null);setPrefilledTime(null);setWait(data);setIsFormOpen(true)}}/>
 
       {/* ── Header ───────────────────────────────────────── */}
       <div style={{ marginBottom: isMobile ? 20 : 32, display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 16 }}>

@@ -169,14 +169,7 @@ Deno.serve(async (req) => {
         const start=new Date(ms).toISOString(),end=new Date(ms+3600000).toISOString()
         if(blocks.some(b=>blocked(b,{start_time:start,end_time:end})))busy.push({start,end,professional_id:null})
       }
-      let google_configured = false;
-      let google_busy = [];
-      try {
-        const g = await base44.asServiceRole.functions.invoke("syncGoogleAgenda", { op: "busy", timeMin: start_date, timeMax: end_date });
-        const b = g?.busy || g?.data?.busy;
-        if (Array.isArray(b)) { google_configured = true; google_busy = b; }
-      } catch (_) {}
-      return Response.json({ busy, google_configured, google_busy });
+      return Response.json({busy,google_configured:false,google_busy:[]});
     }
 
     if (action === "agendar") {
@@ -195,8 +188,10 @@ Deno.serve(async (req) => {
 
     if (action === "remarcar" || action === "cancelar") {
       const { appointment_id, motivo, procedimento_vinculado } = body;
+      const A=base44.asServiceRole.entities.Appointment; const alvo=appointment_id?await A.get(appointment_id).catch(()=>null):null; if(!alvo||alvo.patient_id!==pid)return Response.json({error:"Agendamento não encontrado."},{status:404});
       const tipo = action === "remarcar" ? "remarcacao" : "cancelamento";
       await base44.asServiceRole.entities.SolicitacaoCancelamento.create({
+        appointment_id,
         patient_id: pid,
         patient_name: patient.full_name,
         tipo,
@@ -204,8 +199,9 @@ Deno.serve(async (req) => {
         status: "pendente",
         solicitado_por: "paciente",
         procedimento_vinculado: procedimento_vinculado || null,
-        observacoes: "Origem: Portal da Paciente",
+        observacoes: "Portal • Reserva "+appointment_id,
       });
+      await A.updateMany({id:appointment_id,patient_id:pid,start_time:alvo.start_time},{$set:{reminder_state:"inativo",email_opt_in:false,reminder_key:crypto.randomUUID()}});
       await base44.asServiceRole.entities.DossieObservacao.create({
         patient_id: pid,
         patient_name: patient.full_name,
