@@ -1,3 +1,4 @@
+import {PedidosConta} from "@/components/SanTools";
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -408,6 +409,7 @@ export default function Settings() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-serif text-white">Configurações</h1>
+<PedidosConta/>
         <p className="text-gray-400">Gerencie procedimentos, salas e equipe</p>
       </div>
 

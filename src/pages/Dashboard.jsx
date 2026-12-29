@@ -1,3 +1,4 @@
+import {Gestor} from "@/components/SanTools";
 import React from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -120,6 +121,7 @@ export default function Dashboard() {
 
   return (
     <div className="w-full min-w-0" style={S.pageWrapper}>
+<Gestor agenda={todayApts} leads={leads} low={lowStock.length}/>
 
       {/* ── Cabeçalho ── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6" style={{ marginBottom: 20 }}>

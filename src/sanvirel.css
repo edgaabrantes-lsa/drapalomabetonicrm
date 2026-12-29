@@ -17,3 +17,5 @@
 @media(prefers-reduced-motion:reduce){.svShell *{animation:none!important;transition:none!important}}
 .svTools :is(input:not([type=checkbox]),select,textarea,button){max-width:100%;margin:6px 3px;border-radius:16px;border:1px solid var(--color-border);color:var(--color-text-primary);background:var(--color-card);padding:10px 14px;min-height:44px}
 .svTools button{background:var(--sv-face);color:var(--sv-ink)}.svTools h2{font-size:19px;font-weight:600;margin:14px 0 8px}.svTools p{overflow-wrap:anywhere}.svTools label{display:block}
+
+.svTools{padding:16px}.svTools summary{cursor:pointer;font-weight:600}.svTools form{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}.svTools :is(select,input,button){max-width:100%;min-height:44px;background:#dce3ef;color:#111522;border-radius:16px;padding:8px}.svTools button{background:linear-gradient(125deg,#536684,#303d59);color:white;padding:8px 15px;margin:3px}.svTools h2{margin-top:20px;font-weight:700}.svTools p{overflow-wrap:anywhere}

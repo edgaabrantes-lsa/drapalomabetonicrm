@@ -1,0 +1,47 @@
+{
+  "name": "PedidoConta",
+  "type": "object",
+  "properties": {
+    "titular": {
+      "type": "string"
+    },
+    "tipo": {
+      "type": "string"
+    },
+    "estado": {
+      "type": "string",
+      "default": "Recebido"
+    }
+  },
+  "required": [
+    "titular",
+    "tipo"
+  ],
+  "rls": {
+    "create": {
+      "data.titular": "{{user.id}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

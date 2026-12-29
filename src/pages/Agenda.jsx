@@ -1,3 +1,4 @@
+import {Espera} from "@/components/SanTools";
 import React, { useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -868,7 +869,7 @@ export default function Agenda() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingAppointment, setEditingAppointment] = useState(null);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
-  const [prefilledTime, setPrefilledTime] = useState(null);
+  const [wait,setWait]=useState(null); React.useEffect(()=>{if(!isFormOpen)setWait(null)},[isFormOpen]); const [prefilledTime, setPrefilledTime] = useState(null);
   const [isBloqueiosOpen, setIsBloqueiosOpen] = useState(false);
 
   // Sincronização ao vivo entre todos os logins (Edgard, Dra. Paloma, Amanda...)
@@ -1001,7 +1002,7 @@ export default function Agenda() {
       updateMutation.mutate({ id: editingAppointment.id, data });
       return;
     }
-    createMutation.mutate(data, { onSuccess: () => registrarTratamentoIndicado(data) });
+    const {waiting_id,...payload}=data;createMutation.mutate(payload,{onSuccess:async()=>{registrarTratamentoIndicado(payload);if(wait?.waiting_id&&wait.patient_id===data.patient_id)try{await base44.entities.WaitingList.update(wait.waiting_id,{status:"scheduled"})}catch{setErroTela("Agendado. Revise a lista de espera.")}}});
   };
 
   const handleClickSlot = (date, hour) => {
@@ -1035,6 +1036,7 @@ export default function Agenda() {
 
   return (
     <div style={{ fontFamily: "Inter, sans-serif", maxWidth: 1400, position: "relative", minHeight: "80vh" }}>
+<Espera patients={patients} agenda={appointments} day={currentDate} blocks={d=>!!conflitoBloqueio(bloqueios,d,60,"")} pick={data=>{setEditingAppointment(null);setPrefilledTime(null);setWait(data);setIsFormOpen(true)}}/>
 
       {/* ── Header ───────────────────────────────────────── */}
       <div style={{ marginBottom: isMobile ? 20 : 32, display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 16 }}>
@@ -1224,7 +1226,7 @@ export default function Agenda() {
             </DialogTitle>
           </DialogHeader>
           <AppointmentForm
-            appointment={editingAppointment || (prefilledTime ? { start_time: prefilledTime.toISOString() } : null)}
+            appointment={editingAppointment || wait || (prefilledTime ? { start_time: prefilledTime.toISOString() } : null)}
             patients={patients} procedures={procedures} protocols={protocols}
             professionals={professionals} rooms={rooms} bloqueios={bloqueios}
             onSave={handleSave}

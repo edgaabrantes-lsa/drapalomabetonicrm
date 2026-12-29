@@ -1,3 +1,4 @@
+import Privacidade from "./Privacidade";
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -247,6 +248,7 @@ function AppRouter() {
   const location = useLocation();
   const path = location.pathname.replace(/\/+$/, "").toLowerCase();
 
+  if (path === "/privacidade" || path === "/excluir-conta") return <Privacidade/>;
   if (path === "/sensorflow") {
     return (
       <Routes>
@@ -259,7 +261,7 @@ function AppRouter() {
   return (
     <AuthProvider>
       <PermissionsProvider>
-        {isPortal ? <PortalRoutes /> : <AppRoutes />}
+        {isPortal ? <><PortalRoutes /><footer className="text-center p-3"><a href="/privacidade">Privacidade e exclusão da conta</a></footer></> : <AppRoutes />}
       </PermissionsProvider>
     </AuthProvider>
   );
