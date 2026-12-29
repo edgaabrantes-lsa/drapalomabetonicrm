@@ -1,3 +1,4 @@
+import {demo} from '@/lib/svDemo'
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { appParams } from "@/lib/app-params";
@@ -26,6 +27,7 @@ async function uploadPdfToStorage(pdfBlob, fileName) {
   const token = appParams.token;
   const headers = {};
   if (token) headers["Authorization"] = `Bearer ${token}`;
+  if(demo) throw Error("Upload desativado em demonstração");
   const resp = await fetch(uploadUrl, {
     method: "POST",
     headers,

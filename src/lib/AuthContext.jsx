@@ -1,3 +1,4 @@
+import {demo} from '@/lib/svDemo'
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { appParams } from '@/lib/app-params';
@@ -18,6 +19,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const checkAppState = async () => {
+    if(demo){setUser(await base44.auth.me());setIsAuthenticated(true);setIsLoadingAuth(false);setIsLoadingPublicSettings(false);return}
     try {
       setIsLoadingPublicSettings(true);
       setAuthError(null);

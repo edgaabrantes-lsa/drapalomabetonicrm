@@ -1,3 +1,4 @@
+import {demo} from '@/lib/svDemo'
 import { appParams } from "@/lib/app-params";
 
 // Converte base64 (PDF) em Blob
@@ -21,6 +22,7 @@ export async function uploadFileToStorage(blob, fileName, mime = "application/pd
   const headers = {};
   if (appParams.token) headers["Authorization"] = `Bearer ${appParams.token}`;
 
+  if(demo) throw Error("Upload desativado em demonstração");
   const resp = await fetch(`${baseUrl}/api/integrations/Core/UploadFile`, {
     method: "POST",
     headers,
