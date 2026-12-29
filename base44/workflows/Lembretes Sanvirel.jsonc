@@ -1,0 +1,31 @@
+{
+  "name": "Lembretes Sanvirel",
+  "description": "Lembrete transacional para consultas com autorização, até 24 horas antes.",
+  "trigger": {
+    "config": {
+      "trigger_type": "scheduled",
+      "cron_expression": "*/10 * * * *",
+      "timezone": "America/Sao_Paulo"
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "lembretes_sanvirel",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_function": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "lembretesSanvirel",
+            "args": {}
+          },
+          "then": "end"
+        }
+      }
+    ]
+  }
+}
