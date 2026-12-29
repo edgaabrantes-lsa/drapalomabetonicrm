@@ -17,11 +17,12 @@ export function PermissionsProvider({ children }) {
         setUser(u);
         if (u?.email) {
           const found = await base44.entities.ClinicUser.filter({ email: u.email });
+          if (found?.length > 1) { setPerfil("visualizacao"); return; }
           const cu = found?.[0] || null;
           setClinicUser(cu);
           setPerfil(getPerfilEfetivo(u, cu));
           // Registrar último acesso
-          if (cu) {
+          if (cu && cu.status === "ativo") {
             base44.entities.ClinicUser.update(cu.id, { ultimo_acesso: new Date().toISOString() }).catch(() => {});
           }
         }
