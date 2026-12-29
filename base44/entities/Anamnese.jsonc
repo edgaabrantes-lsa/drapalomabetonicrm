@@ -105,7 +105,7 @@
     },
     "mapa_facial": {
       "type": "object",
-      "description": "Mapa facial edit\u00e1vel em JSON (objetos com coordenadas normalizadas)",
+      "description": "Mapa facial editável em JSON (objetos com coordenadas normalizadas)",
       "properties": {
         "imagem_file_uri": {
           "type": "string"
@@ -198,45 +198,20 @@
     "status"
   ],
   "rls": {
-    "create": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
-    },
     "read": {
-      "$or": [
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        },
-        {
-          "user_condition": {
-            "role": "user"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "update": {
-      "$or": [
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        },
-        {
-          "user_condition": {
-            "role": "user"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
       "user_condition": {

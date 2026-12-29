@@ -68,7 +68,7 @@ async function resolverAcesso(base44, user) {
   const clinicUser = registro[0] || null;
 
   // Cadastro explicitamente bloqueado não acessa a agenda, mesmo sendo admin.
-  if (clinicUser?.status === 'bloqueado') return null;
+  if (registro.length > 1 || (clinicUser && clinicUser.status !== 'ativo')) return null;
 
   if (user.role === 'admin') return { perfil: 'super_admin', clinicUser };
 

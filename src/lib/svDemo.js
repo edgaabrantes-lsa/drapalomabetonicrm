@@ -1,5 +1,6 @@
 import { conflitoBloqueio } from './agendaBloqueios.js'
-export const demo=import.meta.env?.DEV===true || (typeof location!=='undefined' && /^\/demonstracao\/?$/i.test(location.pathname))
+export const demo=import.meta.env?.DEV===true || (typeof sessionStorage!=="undefined"&&sessionStorage.getItem("sv_demo")==="1") || (typeof location!=='undefined' && /^\/demonstracao\/?$/i.test(location.pathname))
+if(demo&&typeof sessionStorage!=="undefined")sessionStorage.setItem('sv_demo','1')
 export function createDemo(){
 const me={id:'demo-user',full_name:'Equipe Sanvirel',email:'equipe@example.invalid',role:'admin'}
 const Patient=['Ana Exemplo','Beatriz Modelo','Carolina Teste','Daniela Exemplo','Elisa Modelo','Flávia Teste'].map((full_name,i)=>({full_name,id:'demo-'+i,birth_date:'1990-01-10',status:'active',created_date:new Date().toISOString(),email:'paciente'+i+'@example.invalid',phone:''}))
@@ -33,5 +34,5 @@ async function invoke(name,{action,id,data,start,end}={}){
  }
  return {data:{item:id?await entity.update(id,data):await entity.create(data)}}
 }
-return {entities,functions:{invoke},integrations:{Core:new Proxy({},{get:()=>unavailable})},auth:{me:async()=>me,isAuthenticated:async()=>true,logout:()=>location.reload()},appLogs:{logUserInApp:async()=>{}}}
+return {entities,functions:{invoke},integrations:{Core:new Proxy({},{get:()=>unavailable})},auth:{me:async()=>me,isAuthenticated:async()=>true,logout:()=>{sessionStorage.removeItem("sv_demo");location.replace("/")}},appLogs:{logUserInApp:async()=>{}}}
 }
