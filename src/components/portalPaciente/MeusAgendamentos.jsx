@@ -145,6 +145,7 @@ export default function MeusAgendamentos({ token, whatsappNumber }) {
                       <Calendar className="h-3.5 w-3.5" />
                       {format(parseISO(a.start_time), "dd 'de' MMMM', às' HH:mm", { locale: ptBR })}
                     </div>
+                    {a.email_opt_in&&<small role="status">{a.receipt_state==='aceito'?'Aviso aceito para envio por e-mail.':'Envio por e-mail não confirmado. Salve o horário na sua agenda.'}</small>}
                     {a.duration_minutes && (
                       <div className="flex items-center gap-2 mt-1 text-xs" style={{ color: T.dim }}>
                         <Clock className="h-3 w-3" /> {a.duration_minutes} min
@@ -154,6 +155,7 @@ export default function MeusAgendamentos({ token, whatsappNumber }) {
                   <ApptBadge status={a.status} />
                 </div>
                 <div className="flex gap-2 mt-3 pt-3 border-t" style={{ borderColor: T.border }}>
+                  {Date.parse(a.start_time)>Date.now()&&<button className="text-sm p-2 underline" onClick={()=>lembreteLocal(a)}>Salvar na agenda</button>}
                   <button onClick={() => solicitar("remarcar", a.id, a.procedure_name, token)}
                     className="flex-1 text-center rounded-lg py-2.5 text-sm font-medium"
                     style={{ background: T.wineSoft, border: `1px solid ${T.wine}40`, color: T.wine }}>
@@ -326,7 +328,7 @@ export default function MeusAgendamentos({ token, whatsappNumber }) {
               </p>
             )}
 
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={opt} onChange={e=>setOpt(e.target.checked)}/>Quero um lembrete no meu e-mail cadastrado 24 h antes ou no próximo ciclo se faltar menos tempo.</label><button onClick={confirm} disabled={submitting}
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={opt} onChange={e=>setOpt(e.target.checked)}/>Quero avisos deste horário no meu e-mail cadastrado. Para um alerta antecipado, salve a consulta na agenda do celular.</label><button onClick={confirm} disabled={submitting}
               className="w-full flex items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold disabled:opacity-60"
               style={{ background: T.wine, color: T.offWhite, border: "none" }}>
               {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Confirmando...</> : "Confirmar agendamento"}
@@ -382,4 +384,12 @@ function ApptBadge({ status }) {
       <Icon className="h-3 w-3" /> {s.label}
     </span>
   );
+}
+function lembreteLocal(a){
+ const stamp=d=>new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z')
+ const end=a.end_time||Date.parse(a.start_time)+(a.duration_minutes||60)*60000
+ const when=Date.parse(a.start_time)-Date.now()
+ const event=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sanvirel//Agenda//PT','BEGIN:VEVENT','UID:'+String(a.id).replace(/[^a-zA-Z0-9-]/g,'')+'@sanvirel','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(a.start_time),'DTEND:'+stamp(end),'SUMMARY:Horário reservado','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Lembrete de horário','TRIGGER:'+(when>86400000?'-P1D':when>3600000?'-PT1H':'-PT0M'),'END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')
+ const url=URL.createObjectURL(new Blob([event],{type:'text/calendar;charset=utf-8'}))
+ const link=document.createElement('a');link.href=url;link.download='horario.ics';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
 }

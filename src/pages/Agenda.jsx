@@ -88,8 +88,8 @@ const AppointmentForm = ({ appointment, patients, procedures = [], protocols = [
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
-<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!formData.email_opt_in} onChange={e=>setFormData({...formData,email_opt_in:e.target.checked})}/>Paciente autorizou lembrete por e-mail 24 h antes</label>
-{appointment?.reminder_state && <small role="status">Lembrete • {({aceito:"Aceito para envio",sem_email:"Confira o e-mail e reative",revisar:"Revisar envio",pendente:"Programado",inativo:"Desligado",processando:"Em processamento"})[appointment.reminder_state]}</small>}
+<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!formData.email_opt_in} onChange={e=>setFormData({...formData,email_opt_in:e.target.checked})}/>Paciente autorizou aviso por e-mail ao reservar. Lembrete de 24 h depende da ativação das automações.</label>
+{appointment?.email_opt_in&&<small className="block">Aviso da reserva • {appointment.receipt_state==="aceito"?"Aceito para envio":"Envio não confirmado"}</small>}{appointment?.reminder_state && <small role="status">Lembrete • {({aceito:"Aceito para envio",sem_email:"Confira o e-mail e reative",revisar:"Revisar envio",pendente:"Aguardando ativação da automação",inativo:"Desligado",processando:"Em processamento"})[appointment.reminder_state]}</small>}
       <div className="grid grid-cols-2 gap-4">
         <div className="col-span-2">
           <label style={labelStyle}>Paciente *</label>
