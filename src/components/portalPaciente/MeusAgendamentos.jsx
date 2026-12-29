@@ -37,6 +37,7 @@ export default function MeusAgendamentos({ token, whatsappNumber }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }));
+  const [opt,setOpt]=useState(false);
   const [busy, setBusy] = useState([]);
   const [googleConfigured, setGoogleConfigured] = useState(false);
   const [loadingSlots, setLoadingSlots] = useState(false);
@@ -110,10 +111,10 @@ export default function MeusAgendamentos({ token, whatsappNumber }) {
         procedure_name: procName,
         tipo,
         start_time: selectedSlot.start.toISOString(),
-        duration_minutes: SLOT_DURATION,
+        duration_minutes: SLOT_DURATION,email_opt_in:opt,
       });
       if (res?.error) throw new Error(res.error);
-      setDone(true);
+      setDone(true); setOpt(false);
       setSelectedSlot(null); setSelectedDay(null); setProcedure("");
       loadAppts();
       loadBusy(weekStart);
@@ -325,7 +326,7 @@ export default function MeusAgendamentos({ token, whatsappNumber }) {
               </p>
             )}
 
-            <button onClick={confirm} disabled={submitting}
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={opt} onChange={e=>setOpt(e.target.checked)}/>Quero um lembrete no meu e-mail cadastrado 24 h antes ou no próximo ciclo se faltar menos tempo.</label><button onClick={confirm} disabled={submitting}
               className="w-full flex items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold disabled:opacity-60"
               style={{ background: T.wine, color: T.offWhite, border: "none" }}>
               {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Confirmando...</> : "Confirmar agendamento"}

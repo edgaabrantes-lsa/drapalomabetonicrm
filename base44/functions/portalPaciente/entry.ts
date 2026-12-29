@@ -1,3 +1,4 @@
+import {check,plan,rows,blocked} from '../../shared/horarios.js';
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.31";
 
 Deno.serve(async (req) => {
@@ -161,6 +162,13 @@ Deno.serve(async (req) => {
         start_time: { $gte: start_date, $lt: end_date },
       });
       const busy = (appts || []).map(a => ({ start: a.start_time, end: a.end_time, professional_id: a.professional_id || null }));
+      const mins=Date.parse(start_date),max=Date.parse(end_date);
+      if(!Number.isFinite(mins)||!Number.isFinite(max)||max<=mins||max-mins>32*86400000)return Response.json({error:"Período inválido"},{status:400})
+      const blocks=rows(await base44.asServiceRole.entities.BloqueioAgenda.list('-data_inicio',1000))
+      for(let ms=mins;ms<max;ms+=3600000){
+        const start=new Date(ms).toISOString(),end=new Date(ms+3600000).toISOString()
+        if(blocks.some(b=>blocked(b,{start_time:start,end_time:end})))busy.push({start,end,professional_id:null})
+      }
       let google_configured = false;
       let google_busy = [];
       try {
@@ -174,6 +182,9 @@ Deno.serve(async (req) => {
     if (action === "agendar") {
       const { procedure_name, start_time, duration_minutes, notes, procedure_id, tipo } = body;
       if (!procedure_name || !start_time) return Response.json({ error: "Procedimento e horário são obrigatórios." }, { status: 400 });
+      const candidate={patient_id:pid,start_time,duration_minutes:duration_minutes||60};
+      const erroHorario=await check(base44.asServiceRole.entities,candidate,true)
+      if(erroHorario)return Response.json({error:erroHorario},{status:409});
       const start = new Date(start_time);
       const dur = duration_minutes || 60;
       const end = new Date(start.getTime() + dur * 60000);
@@ -187,6 +198,7 @@ Deno.serve(async (req) => {
         return Response.json({ error: "Horário indisponível. Escolha outro horário." }, { status: 409 });
       }
       const appt = await base44.asServiceRole.entities.Appointment.create({
+        ...plan(candidate,body.email_opt_in),
         patient_id: pid,
         patient_name: patient.full_name,
         procedure_id: procedure_id || null,

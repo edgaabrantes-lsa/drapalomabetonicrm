@@ -65,6 +65,7 @@ const AppointmentForm = ({ appointment, patients, procedures = [], protocols = [
     e.preventDefault();
     const [hours, minutes] = selectedTime.split(":").map(Number);
     const startTime = setMinutes(setHours(selectedDate, hours), minutes);
+    startTime.setSeconds(0,0);
     const endTime = new Date(startTime.getTime() + (formData.duration_minutes || 60) * 60000);
     const bloqueio = conflitoBloqueio(bloqueios, startTime, formData.duration_minutes || 60, formData.professional_id);
     if (bloqueio) {
@@ -87,12 +88,14 @@ const AppointmentForm = ({ appointment, patients, procedures = [], protocols = [
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!formData.email_opt_in} onChange={e=>setFormData({...formData,email_opt_in:e.target.checked})}/>Paciente autorizou lembrete por e-mail 24 h antes</label>
+{appointment?.reminder_state && <small role="status">Lembrete • {({aceito:"Aceito para envio",sem_email:"Confira o e-mail e reative",revisar:"Revisar envio",pendente:"Programado",inativo:"Desligado",processando:"Em processamento"})[appointment.reminder_state]}</small>}
       <div className="grid grid-cols-2 gap-4">
         <div className="col-span-2">
           <label style={labelStyle}>Paciente *</label>
           <Select value={formData.patient_id} onValueChange={v => {
             const p = patients.find(x => x.id === v);
-            setFormData(prev => ({ ...prev, patient_id: v, patient_name: p?.full_name || "" }));
+            setFormData(prev => ({ ...prev, patient_id: v, email_opt_in:false, patient_name: p?.full_name || "" }));
           }}>
             <SelectTrigger style={{ ...inputStyle, height: 38 }}>
               <SelectValue placeholder="Selecione o paciente" />
