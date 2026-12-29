@@ -74,7 +74,7 @@ c.restore()
 function Eclipse(){
 const {theme,setTheme}=useTheme(),ref=React.useRef(),v=React.useRef(theme==='light'?0:1),drag=React.useRef(null),skip=React.useRef(false),frame=React.useRef()
 function draw(x){v.current=x;const c=ref.current.getContext('2d');c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,118,74);lens(c,x)}
-function move(to){cancelAnimationFrame(frame.current);const from=v.current,t=performance.now();function tick(now){const z=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,Math.max(0,(now-t)/950));draw(from+(to-from)*(.5-.5*Math.cos(z*Math.PI)));if(z<1)frame.current=requestAnimationFrame(tick)}frame.current=requestAnimationFrame(tick)}
+function move(to){cancelAnimationFrame(frame.current);const from=v.current,t=performance.now();function tick(now){const z=window.matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,Math.max(0,(now-t)/950));draw(from+(to-from)*(.5-.5*Math.cos(z*Math.PI)));if(z<1)frame.current=requestAnimationFrame(tick)}frame.current=requestAnimationFrame(tick)}
 useEffect(()=>{move(theme==='light'?0:1);return ()=>cancelAnimationFrame(frame.current)},[theme])
 return <button className="svSwitch" aria-label="Alternar tema" onPointerDown={e=>{drag.current=[e.clientX,v.current];skip.current=false;e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={e=>{if(!drag.current)return;let dx=e.clientX-drag.current[0];if(Math.abs(dx)>4){skip.current=true;cancelAnimationFrame(frame.current);draw(Math.max(0,Math.min(1,drag.current[1]+dx/52)))}}} onPointerCancel={()=>{drag.current=null;move(theme==='light'?0:1)}} onPointerUp={()=>{if(skip.current){const t=Math.round(v.current);setTheme(t?'dark':'light');move(t)}drag.current=null}} onClick={e=>{if(!skip.current||!e.detail)setTheme(theme==='light'?'dark':'light');skip.current=false}}><canvas width="354" height="222" ref={ref}/></button>
 }
@@ -83,7 +83,7 @@ export default function Layout({children,currentPageName}){
 const navigate=useNavigate()
 const [term,filter]=useState('')
 const clean=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-const {hasMenu,loading,perfil}=usePermissions(),[open,set]=useState(false),[search,find]=useState(false),dialog=React.useRef()
+const {hasMenu,loading,perfil}=usePermissions(),[open,set]=useState(false),[search,find]=useState(false),dialog=React.useRef(),vt=React.useRef(null)
 const links=shortcuts.filter(([k])=>hasMenu(k)),index=links.findIndex(([k])=>k===currentPageName)
 useEffect(()=>{if(open)dialog.current.showModal();else dialog.current.close()},[open])
 useEffect(()=>{set(false);find(false);filter("")},[currentPageName])
@@ -93,8 +93,13 @@ if(perfil==='visualizacao')return <div className="svPlate svTools"><h2>Acesso da
 if(!hasMenu(currentPageName))return <Navigate replace to={createPageUrl(navigation.find(n=>hasMenu(n.href))?.href||'login')}/>
 function transition(e){
  const a=e.target.closest('a[href^="/"]')
- if(!a||a.target||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return
- e.preventDefault();dialog.current?.close();document.startViewTransition(()=>navigate(a.getAttribute('href')))
+ if(!a||a.target||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!document.startViewTransition||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ e.preventDefault();dialog.current?.close()
+ const destino=a.getAttribute('href')
+ if(vt.current){navigate(destino);return}
+ const t=document.startViewTransition(()=>navigate(destino))
+ vt.current=t
+ t.finished.catch(()=>{}).finally(()=>{if(vt.current===t)vt.current=null})
 }
 return <div onClickCapture={transition} className="svShell" onPointerDown={reflect} onPointerMove={reflect}>
 <header className="svTop"><button aria-label="Todos os módulos" onClick={()=>set(true)}><Menu size={19}/><span className="svMenuLabel">Módulos</span></button><strong>Sanvirel</strong>
