@@ -43,7 +43,7 @@
 .svPage[data-module=AnamnesePacientes] h1{color:var(--color-text-primary)!important}.svPage[data-module=AnamnesePacientes] p{color:var(--color-text-muted)!important}
 @media(max-width:600px){.svWeek{padding:12px 9px}.svDays button{border-radius:14px}.svDays small{font-size:9px}.svMenuLabel{font-size:11px}.svTop button:first-child{padding:6px 9px}.svTop strong{font-size:18px}.svRibbon{margin-bottom:6px}.svTop .svSwitch{width:72px}.svAgenda .svMetric p:first-child{font-size:10px!important}}
 @media(max-width:370px){.svMenuLabel{display:none}}
-@keyframes svFadeOut{to{opacity:0;transform:scale(.996)}}@keyframes svFadeIn{from{opacity:0;transform:translateY(5px)}}
+@keyframes svFadeOut{to{opacity:0;scale:.996}}@keyframes svFadeIn{from{opacity:0;translate:0 5px}}
 @media(prefers-reduced-motion:no-preference){::view-transition-old(root){animation:svFadeOut .16s both}::view-transition-new(root){animation:svFadeIn .28s .09s both}
 .svPage [role=tabpanel][data-state=active],.svWait[open]>p,.svConsent[open]>div,.svLookup{animation:svFadeIn .28s both}
 [role=dialog][data-state=closed]{animation:svFadeOut .18s both}[role=dialog][data-state=open]{animation:svFadeIn .26s both}}
