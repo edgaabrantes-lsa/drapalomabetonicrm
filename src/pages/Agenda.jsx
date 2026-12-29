@@ -1018,7 +1018,7 @@ export default function Agenda() {
   };
 
   const todayAppts = hojeAppts;
-  const todayRevenue = todayAppts.reduce((sum, a) => sum + (a.price || 0), 0);
+  const todayRevenue = todayAppts.filter(a=>!["canceled","cancelled"].includes(a.status)).reduce((sum,a)=>sum+Number(a.price||0),0);
 
   const getViewTitle = () => {
     if (viewMode === "day") return format(currentDate, "d 'de' MMMM 'de' yyyy", { locale: ptBR });
@@ -1035,8 +1035,11 @@ export default function Agenda() {
   ];
 
   return (
-    <div style={{ fontFamily: "Inter, sans-serif", maxWidth: 1400, position: "relative", minHeight: "80vh" }}>
-<aside className="svPlate p-3 mb-3 text-sm">Google Agenda suspenso. Lembretes de 24 h desligados. Confirme os horários manualmente.</aside><Espera patients={patients} agenda={appointments} day={currentDate} blocks={d=>!!conflitoBloqueio(bloqueios,d,60,"")} pick={data=>{setEditingAppointment(null);setPrefilledTime(null);setWait(data);setIsFormOpen(true)}}/>
+    <div className="svAgenda" style={{ fontFamily: "Inter, sans-serif", maxWidth: 1400, position: "relative", minHeight: "80vh" }}>
+<section className="svWeek svPlate"><div><b>{format(currentDate,"MMMM yyyy",{locale:ptBR})}</b><button onClick={()=>{setViewMode("day");setCurrentDate(new Date())}}>Hoje</button></div>
+<div key={String(weekStart)} className="svDays">{weekDays.map(d=><button key={String(d)} aria-label={format(d,"EEEE, d 'de' MMMM",{locale:ptBR})} aria-pressed={format(d,'yyyyMMdd')===format(currentDate,'yyyyMMdd')} data-today={isToday(d)} onClick={()=>{setCurrentDate(d);setViewMode("day")}}><small>{format(d,'EEE',{locale:ptBR}).replace('.','')}</small><strong>{format(d,'dd')}</strong></button>)}</div>
+</section>
+<details className="svWait"><summary>Lista de espera e avisos</summary><p>Google Agenda e lembretes automáticos suspensos. Confirme os horários manualmente.</p><Espera patients={patients} agenda={appointments} day={currentDate} blocks={d=>!!conflitoBloqueio(bloqueios,d,60,"")} pick={data=>{setEditingAppointment(null);setPrefilledTime(null);setWait(data);setIsFormOpen(true)}}/></details>
 
       {/* ── Header ───────────────────────────────────────── */}
       <div style={{ marginBottom: isMobile ? 20 : 32, display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 16 }}>
@@ -1052,7 +1055,7 @@ export default function Agenda() {
           {/* View toggle */}
           <div style={{ display: "flex", border: `1px solid ${T.subtle}`, borderRadius: 8, overflow: "hidden", width: isMobile ? "100%" : "auto" }}>
             {views.map(v => (
-              <button key={v.id} onClick={() => setViewMode(v.id)}
+              <button aria-pressed={viewMode===v.id} key={v.id} onClick={() => setViewMode(v.id)}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                   flex: isMobile ? 1 : undefined,
@@ -1152,9 +1155,9 @@ export default function Agenda() {
           { label: "Consultas Hoje", value: todayAppts.length },
           { label: "Confirmadas", value: todayAppts.filter(a => a.status === "confirmed").length },
           { label: "Em Andamento", value: todayAppts.filter(a => a.status === "in_progress").length },
-          { label: "Receita Hoje", value: `R$ ${todayRevenue.toLocaleString("pt-BR")}`, gold: true },
-        ].map(stat => (
-          <div key={stat.label} style={{
+          { label: "Valor agendado", value: `R$ ${todayRevenue.toLocaleString("pt-BR")}`, gold: true },
+        ].filter(stat=>!stat.gold||hasAction("ver_financeiro")).map(stat => (
+          <div className="svPlate svMetric" key={stat.label} style={{
             background: T.white, border: `1px solid ${T.subtle}`,
             borderBottom: stat.gold ? `2px solid ${T.gold}` : `1px solid ${T.subtle}`,
             borderRadius: 4, padding: isMobile ? "12px 14px" : "16px 20px",
@@ -1191,7 +1194,7 @@ export default function Agenda() {
       )}
 
       {/* ── Calendar ──────────────────────────────────── */}
-      <div style={{ background: T.white, border: `1px solid ${T.subtle}`, borderRadius: 4, overflowX: isMobile ? "hidden" : "auto", overflowY: "hidden", WebkitOverflowScrolling: "touch", boxShadow: "0 4px 20px rgba(0,0,0,0.03)" }}>
+      <div className="svCalendar svPlate" key={viewMode+String(currentDate)} style={{ background: T.white, border: `1px solid ${T.subtle}`, borderRadius: 4, overflowX: isMobile ? "hidden" : "auto", overflowY: "hidden", WebkitOverflowScrolling: "touch", boxShadow: "0 4px 20px rgba(0,0,0,0.03)" }}>
         {viewMode === "day" && <DayView date={currentDate} appointments={appointments} bloqueios={bloqueios} onClickAppointment={setSelectedAppointment} onClickSlot={handleClickSlot} />}
         {viewMode === "week" && (isMobile
           ? <SemanaMobile weekDays={weekDays} appointments={appointments} bloqueios={bloqueios} onClickAppointment={setSelectedAppointment} onClickSlot={handleClickSlot} />
