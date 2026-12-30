@@ -36,7 +36,11 @@ export const AuthProvider = ({ children }) => {
       });
       
       try {
-        const publicSettings = await appClient.get(`/prod/public-settings/by-id/${appParams.appId}`);
+        if (!appParams.appId) throw new Error('Identificação do aplicativo indisponível.');
+        const publicSettings = await Promise.race([
+          appClient.get(`/prod/public-settings/by-id/${appParams.appId}`),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Tempo de conexão esgotado ao consultar configurações públicas.')), 12000))
+        ]);
         setAppPublicSettings(publicSettings);
         
         // If we got the app public settings successfully, check if user is authenticated

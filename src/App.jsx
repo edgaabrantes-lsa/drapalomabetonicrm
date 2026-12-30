@@ -58,7 +58,7 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
   : <>{children}</>;
 
 const AppRoutes = () => {
-  const { isLoadingPublicSettings } = useAuth();
+  const { isLoadingPublicSettings, authError, checkAppState } = useAuth();
 
   // Aguarda o carregamento das configurações públicas do app
   if (isLoadingPublicSettings) {
@@ -69,6 +69,9 @@ const AppRoutes = () => {
     );
   }
 
+  if (authError && authError.type === 'unknown') {
+    return <main role="alert" style={{minHeight:'100dvh',background:'#111522',color:'#DCE3EF',display:'flex',alignItems:'center',justifyContent:'center',padding:24,fontFamily:'Inter,system-ui,sans-serif'}}><section style={{maxWidth:420,padding:28,background:'#1E263B',border:'1px solid #536684',borderRadius:24}}><h1 style={{fontSize:24}}>HEALTHIVO</h1><p>Não conseguimos conectar ao serviço neste momento. Nenhum dado foi alterado.</p><p style={{fontSize:12,color:'#98A9C4'}}>Verifique sua conexão e tente novamente.</p><button onClick={checkAppState} style={{padding:'12px 20px',border:0,borderRadius:16,background:'#DCE3EF',color:'#111522',fontWeight:600}}>Tentar novamente</button></section></main>;
+  }
   return (
     <Routes>
       {/* Páginas de acesso */}
