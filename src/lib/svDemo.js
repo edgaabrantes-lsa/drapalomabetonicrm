@@ -1,10 +1,11 @@
 import { conflitoBloqueio } from './agendaBloqueios.js'
+import { catalogExamples } from './healthivoCatalogExamples.js'
 export const demo=import.meta.env?.DEV===true || (typeof sessionStorage!=="undefined"&&sessionStorage.getItem("sv_demo")==="1") || (typeof location!=='undefined' && /^\/demonstracao\/?$/i.test(location.pathname))
 if(demo&&typeof sessionStorage!=="undefined")sessionStorage.setItem('sv_demo','1')
 export function createDemo(){
 const me={id:'demo-user',full_name:'Equipe HEALTHIVO',email:'equipe@example.invalid',role:'admin'}
 const Patient=['Ana Exemplo','Beatriz Modelo','Carolina Teste'].map((full_name,i)=>({full_name,id:'demo-'+i,birth_date:'1990-01-10',status:'active',created_date:new Date().toISOString(),email:'paciente'+i+'@example.invalid',phone:''}))
-const db={Patient,ClinicUser:[{id:'equipe',email:me.email,perfil:'super_admin',status:'ativo',nome:me.full_name}],Professional:[{id:'prof',name:'Profissional de teste',full_name:'Profissional de teste',active:true}],Procedure:[{id:'proc',name:'Avaliação',duration_minutes:45,price:0,active:true}],Room:[{id:'sala',name:'Sala 01'}],Appointment:[],BloqueioAgenda:[]}
+const db={Patient,ClinicUser:[{id:'equipe',email:me.email,perfil:'super_admin',status:'ativo',nome:me.full_name}],Professional:[{id:'prof',name:'Profissional de teste',full_name:'Profissional de teste',active:true}],...structuredClone(catalogExamples),Room:[{id:'sala',name:'Sala 01'}],Appointment:[],BloqueioAgenda:[]}
 for(let [i,p] of Patient.entries()){
  const d=new Date();d.setDate(d.getDate()+Math.floor(i/3));d.setHours([9,11,15][i%3],0,0,0)
  db.Appointment.push({id:'hora'+i,patient_id:p.id,patient_name:p.full_name,professional_id:'prof',professional_name:'Profissional de teste',procedure_name:i%2?'Retorno':'Avaliação',duration_minutes:45,start_time:d.toISOString(),end_time:new Date(+d+2700000).toISOString(),price:0,status:i%2?'scheduled':'confirmed'})
