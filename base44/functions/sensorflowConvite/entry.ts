@@ -280,7 +280,7 @@ export default async function(req) {
           '    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">',
           ...linhas.map(l => `      <tr style="border-bottom: 1px solid #f0f0f0;"><td style="padding: 10px 0; width: 40%; color: #757575; font-weight: 500; vertical-align: top;">${escapeHtml(l.label)}</td><td style="padding: 10px 0; color: #121212; vertical-align: top;">${escapeHtml(l.value)}</td></tr>`),
           '    </table>',
-          '    <p style="font-size: 11px; color: #999; margin-top: 24px;">Este e-mail foi enviado automaticamente pelo CRM Clínico Dra. Paloma Betoni.</p>',
+          '    <p style="font-size: 11px; color: #999; margin-top: 24px;">Notificação automática HEALTHIVO. Consulte o dossiê no ambiente seguro da clínica.</p>',
           '  </div>',
           '</div>',
         ].join('\r\n');

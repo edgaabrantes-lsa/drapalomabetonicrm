@@ -232,7 +232,10 @@ Deno.serve(async (req) => {
 
     // ── ENVIO DE E-MAIL AUTOMÁTICO VIA GMAIL ──
     try {
-      const DESTINATARIO = Deno.env.get('SENSORFLOW_DESTINATARIO_AUTORIZADO');
+      // Destinatário por clínica: cada cliente usa o e-mail cadastrado em Configurações.
+      // Não existe destinatário global, evitando envio de dados de uma clínica a outra.
+      const configuracoes = await svc.entities.ClinicSettings.list('-created_date', 1);
+      const DESTINATARIO = String(configuracoes?.[0]?.email || '').trim().toLowerCase();
         if (!DESTINATARIO || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(DESTINATARIO)) throw new Error('Notificação clínica desativada');
 
       const fmtArr = (arr) => Array.isArray(arr) && arr.length > 0 ? arr.join(', ') : (arr || '—');
@@ -273,7 +276,7 @@ Deno.serve(async (req) => {
         '    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">',
         ...linhas.map(l => `      <tr style="border-bottom: 1px solid #f0f0f0;"><td style="padding: 10px 0; width: 40%; color: #757575; font-weight: 500; vertical-align: top;">${l.label}</td><td style="padding: 10px 0; color: #121212; vertical-align: top;">${l.value}</td></tr>`),
         '    </table>',
-        '    <p style="font-size: 11px; color: #999; margin-top: 24px;">Este e-mail foi enviado automaticamente pelo CRM Clínico Dra. Paloma Betoni.</p>',
+        '    <p style="font-size: 11px; color: #999; margin-top: 24px;">Notificação automática HEALTHIVO. Consulte o prontuário no ambiente seguro da clínica.</p>',
         '  </div>',
         '</div>',
       ].join('\r\n');
