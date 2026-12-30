@@ -235,7 +235,10 @@ export default async function(req) {
 
       // ── ENVIO DE E-MAIL AUTOMÁTICO VIA GMAIL ──
       try {
-        const DESTINATARIO = Deno.env.get('SENSORFLOW_DESTINATARIO_AUTORIZADO');
+        // Destinatário = e-mail oficial cadastrado em Configurações da Clínica
+        const configArr = await svc.entities.ClinicSettings.list('-created_date', 1);
+        const clinica = configArr[0] || null;
+        const DESTINATARIO = String(clinica?.email || '').trim().toLowerCase();
         if (!DESTINATARIO || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(DESTINATARIO)) throw new Error('Notificação clínica desativada');
         const nomePaciente = paciente?.full_name || c.patient_name || 'Paciente';
 
