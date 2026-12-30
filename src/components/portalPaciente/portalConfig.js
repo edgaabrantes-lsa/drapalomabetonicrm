@@ -1,6 +1,6 @@
 import { base44 } from "@/api/base44Client";
 
-// ── Identidade visual exclusiva · Jornada da Beleza Natural ──
+// ── Identidade visual exclusiva · área do paciente ──
 // Paleta premium: bege/off-white + vinho/bordô + marsala
 export const T = {
   bg: "#DCE3EF",          // fundo principal — off-white sofisticado
@@ -22,14 +22,8 @@ export const T = {
   goldSoft: "rgba(48,61,89,0.10)",
 };
 
-// Link oficial do WhatsApp da clínica (fixo para toda a Jornada)
-export const WHATSAPP_URL =
-  "https://wa.me/5511980388999?text=" +
-  encodeURIComponent("Clinica Dra Paloma Betoni, envie essa mensagem para ser atendida (o)");
-
-// Número padrão mantido por compatibilidade (não é usado pelo link oficial)
-export const DEFAULT_WHATSAPP = "5511980388999";
-
+export const DEFAULT_WHATSAPP = "";
+export const WHATSAPP_URL = "";
 // ── Helper de chamadas ao backend do portal ──
 export async function portalApi(action, payload = {}) {
   try {
@@ -41,27 +35,28 @@ export async function portalApi(action, payload = {}) {
   }
 }
 
-// ── Link de WhatsApp (sempre o oficial da Jornada) ──
-export function whatsappLink(_number, _message) {
-  return WHATSAPP_URL;
+export function whatsappLink(number,message) {
+ const raw=String(number||"").replace(/\D/g,"");
+ const n=raw.length===10||raw.length===11?"55"+raw:raw;
+ return n.length>=12&&n.length<=15?"https://wa.me/"+n+"?text="+encodeURIComponent(message||"Olá, gostaria de falar com a clínica."):"";
 }
-
-// ── Abrir WhatsApp com registro prévio em DossieObservacao ──
-export async function openWhatsapp(token, origem) {
-  try {
-    if (token) await portalApi("whatsapp_click", { token, origem: origem || "portal" });
-  } catch (_) {}
-  window.open(WHATSAPP_URL, "_blank", "noopener,noreferrer");
+export async function openWhatsapp(token,origem) {
+ try {
+   const res=await portalApi("validate",{token});
+   const link=whatsappLink(res.clinic?.whatsapp,"Olá, gostaria de falar com a equipe da clínica.");
+   if(!link){window.alert("A clínica ainda não cadastrou um WhatsApp de atendimento.");return;}
+   window.open(link,"_blank","noopener,noreferrer");
+   await portalApi("whatsapp_click",{token,origem});
+ } catch {window.alert("Não foi possível localizar o contato da clínica.");}
 }
-
 // ── Mensagens contextuais (mantidas por compatibilidade) ──
 export const WHATSAPP_MESSAGES = {
-  duvida: "Olá, equipe da Dra. Paloma. Estou acessando minha Jornada da Beleza Natural.",
-  agendar: "Olá, equipe da Dra. Paloma. Gostaria de agendar pela minha Jornada da Beleza Natural.",
-  reagendar: "Olá, equipe da Dra. Paloma. Preciso reagendar um compromisso da minha Jornada da Beleza Natural.",
-  foto: "Olá, equipe da Dra. Paloma. Vou enviar uma foto de evolução pela Jornada da Beleza Natural.",
-  plano: "Olá, equipe da Dra. Paloma. Gostaria de falar sobre meu plano na Jornada da Beleza Natural.",
-  valores: "Olá, equipe da Dra. Paloma. Gostaria de saber mais sobre valores pela Jornada da Beleza Natural.",
-  consultora: "Olá, equipe da Dra. Paloma. Gostaria de falar com a consultora pela Jornada da Beleza Natural.",
-  manutencao: "Olá, equipe da Dra. Paloma. Gostaria de agendar minha manutenção do Clube pela Jornada da Beleza Natural.",
+  duvida: "Olá, equipe da clínica. Estou acessando minha área do paciente.",
+  agendar: "Olá, equipe da clínica. Gostaria de agendar pela minha área do paciente.",
+  reagendar: "Olá, equipe da clínica. Preciso reagendar um compromisso da minha área do paciente.",
+  foto: "Olá, equipe da clínica. Vou enviar uma foto de evolução pela área do paciente.",
+  plano: "Olá, equipe da clínica. Gostaria de falar sobre meu plano na área do paciente.",
+  valores: "Olá, equipe da clínica. Gostaria de saber mais sobre valores pela área do paciente.",
+  consultora: "Olá, equipe da clínica. Gostaria de falar com a consultora pela área do paciente.",
+  manutencao: "Olá, equipe da clínica. Gostaria de agendar minha manutenção do Clube pela área do paciente.",
 };

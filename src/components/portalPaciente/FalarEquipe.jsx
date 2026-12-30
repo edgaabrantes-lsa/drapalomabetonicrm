@@ -25,7 +25,7 @@ export default function FalarEquipe({ token, whatsappNumber, onNavigate }) {
       setBusy(null);
       return;
     }
-    window.open(WHATSAPP_URL, "_blank", "noopener,noreferrer");
+    const link=whatsappLink(whatsappNumber,op.msg); if(link)window.open(link,"_blank","noopener,noreferrer"); else window.alert("WhatsApp da clínica não cadastrado.");
     setBusy(null);
   }
 

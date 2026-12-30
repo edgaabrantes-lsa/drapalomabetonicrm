@@ -15,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import PatientImport from "@/components/patients/PatientImport";
 import PatientTreatmentPanel from "@/components/patients/PatientTreatmentPanel";
 import TreatmentWizard from "@/components/patients/TreatmentWizard";
+import PortalInviteButton from "@/components/patients/PortalInviteButton";
 
 const statusConfig = {
   active:   { label: "Ativo",   color: "#4ADE80", bg: "rgba(74,222,128,0.08)",   border: "rgba(74,222,128,0.2)" },
@@ -371,6 +372,7 @@ const PatientCard = ({ patient, onStartTreatment, onViewTreatments }) => {
           style={{ flex: "1 1 auto", background: "transparent", color: "#666666", border: "1px solid #2B2B2B", borderRadius: 5, fontSize: 12, padding: "6px 12px", cursor: "pointer" }}>
           Histórico
         </button>
+        <PortalInviteButton patient={patient}/>
       </div>
     </div>
   );

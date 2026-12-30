@@ -15,14 +15,14 @@ export default function PortalLayout({ patient, section, onNavigate, children, t
       style={{ background: T.bg, color: T.text, fontFamily: "'Inter', system-ui, sans-serif" }}>
 
       <header className="sticky top-0 z-30 flex items-center justify-between px-5 py-3"
-        style={{ background: "rgba(250,248,243,0.92)", backdropFilter: "blur(16px)", borderBottom: `1px solid ${T.border}` }}>
+        style={{ background: "rgba(220,227,239,0.94)", backdropFilter: "blur(16px)", borderBottom: `1px solid ${T.border}` }}>
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex items-center justify-center rounded-full flex-shrink-0"
             style={{ width: 38, height: 38, background: T.wineSoft, border: `1px solid ${T.wine}40` }}>
-            <span className="text-sm" style={{ color: T.wine, fontWeight: 600, fontFamily: "'Playfair Display', Georgia, serif" }}>P</span>
+            <span className="text-sm" style={{ color: T.wine, fontWeight: 600, fontFamily: "'Playfair Display', Georgia, serif" }}>H</span>
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] uppercase truncate" style={{ color: T.dim, letterSpacing: "0.14em" }}>Jornada da Beleza Natural</p>
+            <p className="text-[10px] uppercase truncate" style={{ color: T.dim, letterSpacing: "0.14em" }}>HEALTHIVO Patient</p>
             <p className="text-sm truncate" style={{ color: T.text, fontWeight: 500 }}>{patient?.full_name || "Bem-vinda"}</p>
           </div>
         </div>
@@ -38,7 +38,7 @@ export default function PortalLayout({ patient, section, onNavigate, children, t
       </main>
 
       <nav className="fixed bottom-0 left-0 right-0 z-30 flex"
-        style={{ background: "rgba(250,248,243,0.96)", backdropFilter: "blur(20px)", borderTop: `1px solid ${T.border}`, maxWidth: 720, margin: "0 auto" }}>
+        style={{ background: "rgba(220,227,239,0.96)", backdropFilter: "blur(20px)", borderTop: `1px solid ${T.border}`, maxWidth: 720, margin: "0 auto" }}>
         {NAV.map(({ key, label, icon: Icon }) => {
           const active = section === key;
           return (

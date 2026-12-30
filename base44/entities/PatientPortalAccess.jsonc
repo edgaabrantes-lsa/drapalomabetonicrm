@@ -17,7 +17,7 @@
     },
     "access_token": {
       "type": "string",
-      "description": "Token \u00fanico e opaco de acesso ao portal"
+      "description": "Token único e opaco de acesso ao portal"
     },
     "status": {
       "type": "string",
@@ -38,6 +38,20 @@
     },
     "created_by": {
       "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "invitation",
+        "session"
+      ]
+    },
+    "bound_user_id": {
+      "type": "string"
+    },
+    "redeemed_at": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "required": [

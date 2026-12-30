@@ -14,6 +14,7 @@ import { DEFAULT_WHATSAPP, whatsappLink, WHATSAPP_MESSAGES } from "@/components/
 
 export default function PortalPaciente() {
   const [token, setToken] = useState(null);
+  const [invite,setInvite]=useState("");
   const [patient, setPatient] = useState(null);
   const [whatsappNumber, setWhatsappNumber] = useState(DEFAULT_WHATSAPP);
   const [section, setSection] = useState("home");
@@ -23,7 +24,7 @@ export default function PortalPaciente() {
     const url = new URLSearchParams(window.location.search);
     const t = url.get("t") || url.get("token");
     if (t) {
-      setToken(t);
+      setInvite(t);
       window.history.replaceState({}, document.title, window.location.pathname);
     } else {
       // tenta session storage (acesso já feito nesta aba)
@@ -53,13 +54,13 @@ export default function PortalPaciente() {
               setToken(null);
             }
           })
-          .catch(() => {});
+          .catch(() => { sessionStorage.removeItem("portal_token"); setToken(null); });
       });
     }
   }, [token, patient]);
 
   if (!token || !patient) {
-    return <PortalAccess onAuthenticated={handleAuthenticated} />;
+    return <PortalAccess initialToken={invite} onAuthenticated={handleAuthenticated} />;
   }
 
   const whatsappUrl = whatsappLink(whatsappNumber, WHATSAPP_MESSAGES.duvida);

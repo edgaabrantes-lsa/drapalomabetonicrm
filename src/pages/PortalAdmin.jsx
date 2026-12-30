@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2, Link2, Search, Copy, Check, Users } from "lucide-react";
+import PortalInviteButton from "@/components/patients/PortalInviteButton";
 import AdminFotosEvolucao from "@/components/portalPaciente/AdminFotosEvolucao";
 
 const ORIGIN = typeof window !== "undefined" ? window.location.origin : "";
@@ -52,7 +53,7 @@ export default function PortalAdmin() {
         <p className="text-[11px] uppercase tracking-widest mb-1" style={{ color: "#666" }}>Administrativo</p>
         <h1 className="text-2xl font-semibold" style={{ color: "#FFFFFF" }}>Portal da Paciente</h1>
         <p className="text-sm mt-1" style={{ color: "#B0B0B0" }}>
-          Gere links de acesso da Jornada da Beleza Natural e modere as fotos de evolução enviadas pelas pacientes.
+          Gere convites pessoais com validação de e-mail e modere as fotos de evolução enviadas pelas pacientes.
         </p>
       </div>
 
@@ -91,20 +92,8 @@ export default function PortalAdmin() {
                       <p className="text-sm font-medium truncate" style={{ color: "#FFFFFF" }}>{p.full_name}</p>
                       <p className="text-xs mt-0.5" style={{ color: "#666" }}>{p.phone || p.email || "—"}</p>
                     </div>
-                    <button onClick={() => gerar(p)} disabled={generating === p.id}
-                      className="flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium disabled:opacity-60 flex-shrink-0"
-                      style={{ background: "#C8A96A", color: "#0A0A0A" }}>
-                      {generating === p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <><Link2 className="h-3.5 w-3.5" /> Gerar link</>}
-                    </button>
                   </div>
-                  {links[p.id] && (
-                    <div className="mt-3 flex items-center gap-2 rounded-md p-2.5" style={{ background: "#121212", border: "1px solid #2B2B2B" }}>
-                      <input readOnly value={links[p.id]} className="flex-1 bg-transparent text-xs outline-none" style={{ color: "#C8A96A" }} />
-                      <button onClick={() => copiar(links[p.id])} className="flex-shrink-0 p-1.5 rounded" style={{ background: "#2B2B2B" }}>
-                        {copied === links[p.id] ? <Check className="h-3.5 w-3.5" style={{ color: "#34d399" }} /> : <Copy className="h-3.5 w-3.5" style={{ color: "#B0B0B0" }} />}
-                      </button>
-                    </div>
-                  )}
+                  <PortalInviteButton patient={p}/>
                 </div>
               ))}
             </div>

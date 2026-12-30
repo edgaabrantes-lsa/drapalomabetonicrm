@@ -6,32 +6,60 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const body = await req.json().catch(() => ({}));
     const action = body.action;
-    const token = (body.token || "").trim();
+    const token = typeof body.token === "string" ? body.token.trim() : "";
+    const emailNorm = v => String(v || "").trim().toLowerCase();
+    const authUser = async () => await base44.auth.me().catch(e => e.status === 401 || e.status === 403 ? null : Promise.reject(e));
+    const db = base44.asServiceRole.entities;
+    const clinicInfo = async () => {
+      const cs = await db.ClinicSettings.list("-created_date", 1);
+      return cs?.[0] ? { whatsapp: cs[0].whatsapp || cs[0].phone || "", clinic_name: cs[0].clinic_name || "" } : {};
+    };
 
-    // ── ADMIN: gerar link de acesso ──────────────────────────
+    // Convite a um paciente cadastrado. Código aleatório, expiração e login com o e-mail do cadastro.
     if (action === "gerar_link") {
-      const user = await base44.auth.me();
-      if (!user || user.role !== "admin") {
-        return Response.json({ error: "Apenas administradores podem gerar links." }, { status: 403 });
+      const user = await authUser();
+      if (!user) return Response.json({error:"Entre na plataforma."},{status:401});
+      if (user.role !== "admin") {
+        const links = await db.ClinicUser.filter({email:user.email,status:"ativo"});
+        if (links.length !== 1 || !["gestor","recepcao","profissional","profissional_clinico_premium"].includes(links[0].perfil)) return Response.json({error:"Acesso restrito à equipe autorizada."},{status:403});
       }
-      const { patient_id, expires_in_days } = body;
-      if (!patient_id) return Response.json({ error: "patient_id obrigatório." }, { status: 400 });
-      const patient = await base44.asServiceRole.entities.Patient.get(patient_id);
-      if (!patient) return Response.json({ error: "Paciente não encontrado." }, { status: 404 });
+      const patient = typeof body.patient_id === "string" ? await db.Patient.get(body.patient_id).catch(e=>e.status===404?null:Promise.reject(e)) : null;
+      if (!patient || patient.status === "inactive") return Response.json({error:"Paciente não disponível."},{status:404});
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNorm(patient.email))) return Response.json({error:"Cadastre e confira o e-mail do paciente antes de enviar o convite."},{status:400});
+      const expires = new Date(Date.now() + 72 * 3600000).toISOString();
       const accessToken = crypto.randomUUID();
-      const expires = new Date();
-      expires.setDate(expires.getDate() + (expires_in_days || 365));
-      await base44.asServiceRole.entities.PatientPortalAccess.create({
-        patient_id: patient.id,
-        patient_name: patient.full_name,
-        patient_email: patient.email,
-        patient_phone: patient.phone || patient.whatsapp,
-        access_token: accessToken,
-        status: "ativo",
-        expires_at: expires.toISOString(),
-        created_by: user.email || user.full_name,
+      const existing = await db.PatientPortalAccess.filter({patient_id:patient.id,mode:"invitation",status:"ativo"});
+      for (const old of existing) await db.PatientPortalAccess.update(old.id,{status:"revogado"});
+      await db.PatientPortalAccess.create({
+        patient_id: patient.id, patient_name:patient.full_name,
+        patient_email:emailNorm(patient.email), patient_phone:patient.whatsapp||patient.phone,
+        access_token:accessToken, mode:"invitation", status:"ativo", expires_at:expires,
       });
-      return Response.json({ access_token: accessToken, patient_name: patient.full_name });
+      return Response.json({access_token:accessToken,expires_at:expires});
+    }
+    if (action === "resgatar" || action === "retomar") {
+      const user = await authUser();
+      if (!user?.email) return Response.json({error:"Entre ou crie uma conta usando o e-mail cadastrado na clínica."},{status:401});
+      let a;
+      if (action === "retomar") {
+        const accesses=await db.PatientPortalAccess.filter({bound_user_id:user.id,mode:"session",status:"ativo"},"-created_date",10);
+        a=accesses.find(x=>Date.parse(x.expires_at)>Date.now());
+      } else {
+        if (!/^[0-9a-f-]{36}$/i.test(token)) return Response.json({error:"Código inválido."},{status:400});
+        const matches=await db.PatientPortalAccess.filter({access_token:token,status:"ativo"},"-created_date",2);
+        if(matches.length===1)a=matches[0];
+      }
+      if (!a||!a.expires_at||!(Date.parse(a.expires_at)>Date.now()))return Response.json({error:"Convite indisponível ou expirado. Solicite um novo à clínica."},{status:403});
+      const patient=await db.Patient.get(a.patient_id).catch(e=>e.status===404?null:Promise.reject(e));
+      if(!patient||patient.status==="inactive"||emailNorm(user.email)!==emailNorm(patient.email)||emailNorm(a.patient_email)!==emailNorm(user.email)||(a.bound_user_id&&a.bound_user_id!==user.id))return Response.json({error:"O convite não corresponde à sua conta cadastrada."},{status:403});
+      let sessionToken=a.access_token;
+      if(a.mode!=="session") {
+        if(action!=="resgatar")return Response.json({error:"Informe o convite."},{status:403});
+        sessionToken=crypto.randomUUID();
+        // Rotação invalida o código original; a sessão só pode ser usada pela conta vinculada.
+        await db.PatientPortalAccess.update(a.id,{access_token:sessionToken,mode:"session",bound_user_id:user.id,redeemed_at:new Date().toISOString(),expires_at:new Date(Date.now()+30*86400000).toISOString()});
+      }
+      return Response.json({access_token:sessionToken,patient:{id:patient.id,full_name:patient.full_name},clinic:await clinicInfo()});
     }
 
     // ── ADMIN: listar fotos de evolução de uma paciente ─────
@@ -87,13 +115,16 @@ Deno.serve(async (req) => {
     // ── Validar token e resolver paciente ───────────────────
     async function resolvePatient() {
       if (!token) return { error: "Token de acesso ausente.", status: 401 };
+      const user = await authUser();
+      if (!user?.email) return {error:"Entre com sua conta de paciente.",status:401};
       const access = await base44.asServiceRole.entities.PatientPortalAccess.filter({ access_token: token }, "-created_date", 1);
       if (!access || access.length === 0) return { error: "Token inválido.", status: 401 };
       const a = access[0];
+      if (a.mode !== "session" || a.bound_user_id !== user.id) return {error:"Resgate o convite com sua conta verificada.",status:403};
       if (a.status !== "ativo") return { error: "Acesso expirado ou revogado.", status: 403 };
       if (a.expires_at && new Date(a.expires_at) < new Date()) return { error: "Acesso expirado.", status: 403 };
       const patient = await base44.asServiceRole.entities.Patient.get(a.patient_id);
-      if (!patient) return { error: "Paciente não encontrado.", status: 404 };
+      if (!patient || patient.status === "inactive" || emailNorm(patient.email)!==emailNorm(user.email) || emailNorm(a.patient_email)!==emailNorm(user.email)) return { error: "Acesso não disponível para esta conta.", status: 403 };
       return { a, patient };
     }
 
@@ -121,7 +152,7 @@ Deno.serve(async (req) => {
         if (cs && cs.length > 0) clinic = { whatsapp: cs[0].whatsapp || cs[0].phone, clinic_name: cs[0].clinic_name };
       } catch (_) {}
       return Response.json({
-        patient: { id: patient.id, full_name: patient.full_name, photo_url: patient.photo_url },
+        patient: { id: patient.id, full_name: patient.full_name, photo_url: "" },
         clinic,
       });
     }
@@ -135,7 +166,7 @@ Deno.serve(async (req) => {
     // ── HOME ────────────────────────────────────────────────
     if (action === "home") {
       return Response.json({
-        patient: { id: patient.id, full_name: patient.full_name, photo_url: patient.photo_url },
+        patient: { id: patient.id, full_name: patient.full_name, photo_url: "" },
       });
     }
 
