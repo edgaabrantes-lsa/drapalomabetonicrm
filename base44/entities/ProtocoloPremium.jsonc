@@ -32,14 +32,14 @@
       "items": {
         "type": "string"
       },
-      "description": "Procedimentos inclu\u00eddos no protocolo"
+      "description": "Procedimentos incluídos no protocolo"
     },
     "beneficios": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Benef\u00edcios do protocolo"
+      "description": "Benefícios do protocolo"
     },
     "regioes": {
       "type": "array",
@@ -56,7 +56,7 @@
     },
     "valor_procedimentos": {
       "type": "number",
-      "description": "Soma dos valores individuais dos procedimentos inclu\u00eddos (refer\u00eancia)"
+      "description": "Soma dos valores individuais dos procedimentos incluídos (referência)"
     },
     "valor_por_ml": {
       "type": "boolean",
@@ -65,12 +65,12 @@
     "valor_a_partir": {
       "type": "boolean",
       "default": false,
-      "description": "Se o valor \u00e9 'a partir de' (ex: Full Face Signature)"
+      "description": "Se o valor é 'a partir de' (ex: Full Face Signature)"
     },
     "sob_avaliacao": {
       "type": "boolean",
       "default": false,
-      "description": "Se o valor \u00e9 'Sob avalia\u00e7\u00e3o' (n\u00e3o tem pre\u00e7o fixo, ex: Full Face Signature)"
+      "description": "Se o valor é 'Sob avaliação' (não tem preço fixo, ex: Full Face Signature)"
     },
     "destaque": {
       "type": "boolean",
@@ -118,7 +118,11 @@
         "role": "admin"
       }
     },
-    "read": {},
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
     "update": {
       "user_condition": {
         "role": "admin"

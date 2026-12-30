@@ -357,45 +357,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === "enviar_foto") {
-      const { base64, file_name, file_type, titulo, descricao, procedimento_vinculado, patient_note } = body;
-      if (!base64 || !file_name) return Response.json({ error: "Imagem e nome são obrigatórios." }, { status: 400 });
-      // Limite de 8 MB no base64
-      if (base64.length > 11 * 1024 * 1024) {
-        return Response.json({ error: "Arquivo muito grande. Envie uma imagem de até 8 MB." }, { status: 413 });
-      }
-      const dataUrl = base64.startsWith("data:") ? base64 : `data:${file_type || "image/jpeg"};base64,${base64}`;
-      const bin = atob(dataUrl.split(",")[1]);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const file = new File([bytes], file_name, { type: file_type || "image/jpeg" });
-      let file_url;
-      try {
-        const upload = await base44.asServiceRole.integrations.Core.UploadFile({ file });
-        file_url = upload?.file_url;
-      } catch (upErr) {
-        return Response.json({ error: "Não foi possível enviar sua foto agora. Tente novamente ou fale com a equipe pelo WhatsApp." }, { status: 500 });
-      }
-      if (!file_url) {
-        return Response.json({ error: "Não foi possível enviar sua foto agora. Tente novamente ou fale com a equipe pelo WhatsApp." }, { status: 500 });
-      }
-      const img = await base44.asServiceRole.entities.DossieImagem.create({
-        patient_id: pid,
-        patient_name: patient.full_name,
-        categoria: "evolucao",
-        titulo: titulo || "Foto de evolução enviada pela paciente",
-        descricao: descricao || "",
-        procedimento_vinculado: procedimento_vinculado || null,
-        file_url,
-        file_name,
-        file_type: file_type || "image/jpeg",
-        data_upload: new Date().toISOString(),
-        uploaded_by: "Paciente",
-        portal_visible: true,
-        portal_category: "evolucao",
-        patient_note: patient_note || "",
-      });
-      await logEvent(patient, "envio_foto_evolucao", "imagem", "Paciente enviou uma foto de evolução via Portal.");
-      return Response.json({ image: img });
+      return Response.json({error:"O envio de fotos está temporariamente indisponível enquanto o armazenamento privado é validado. Entre em contato com a clínica."},{status:503});
     }
 
     // ── TERMOS ──────────────────────────────────────────────

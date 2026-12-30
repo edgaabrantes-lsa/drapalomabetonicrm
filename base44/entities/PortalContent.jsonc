@@ -9,14 +9,14 @@
       "type": "string",
       "enum": [
         "Beleza natural",
-        "Harmoniza\u00e7\u00e3o facial",
-        "Toxina botul\u00ednica",
+        "Harmonização facial",
+        "Toxina botulínica",
         "Preenchimentos",
         "Bioestimuladores",
         "Skin Quality",
         "Cuidados antes e depois",
         "Mitos e verdades",
-        "Manuten\u00e7\u00e3o dos resultados"
+        "Manutenção dos resultados"
       ]
     },
     "description": {
@@ -24,7 +24,7 @@
     },
     "content": {
       "type": "string",
-      "description": "Conte\u00fado em markdown/HTML para exibi\u00e7\u00e3o educativa"
+      "description": "Conteúdo em markdown/HTML para exibição educativa"
     },
     "video_url": {
       "type": "string"
@@ -60,7 +60,11 @@
         "role": "admin"
       }
     },
-    "read": {},
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
     "update": {
       "user_condition": {
         "role": "admin"

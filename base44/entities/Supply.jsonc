@@ -41,7 +41,7 @@
         "cx",
         "fr"
       ],
-      "description": "Unidade usada no registro de consumo do procedimento (ex: mL para \u00e1cido hialur\u00f4nico, U para toxina)"
+      "description": "Unidade usada no registro de consumo do procedimento (ex: mL para ácido hialurônico, U para toxina)"
     },
     "conteudo_por_unidade": {
       "type": "number",
@@ -88,7 +88,11 @@
         "role": "admin"
       }
     },
-    "read": {},
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
     "update": {
       "user_condition": {
         "role": "admin"

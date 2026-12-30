@@ -10,7 +10,7 @@
     },
     "treatment_id": {
       "type": "string",
-      "description": "ID do PatientTreatment vinculado (garante baixa \u00fanica)"
+      "description": "ID do PatientTreatment vinculado (garante baixa única)"
     },
     "procedure_id": {
       "type": "string"
@@ -102,7 +102,11 @@
         "role": "admin"
       }
     },
-    "read": {},
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
     "update": {
       "user_condition": {
         "role": "admin"

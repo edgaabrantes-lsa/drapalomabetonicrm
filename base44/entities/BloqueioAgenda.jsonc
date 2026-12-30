@@ -4,7 +4,7 @@
   "properties": {
     "professional_id": {
       "type": "string",
-      "description": "Profissional bloqueado (vazio = toda a cl\u00ednica)"
+      "description": "Profissional bloqueado (vazio = toda a clínica)"
     },
     "professional_name": {
       "type": "string"
@@ -23,11 +23,11 @@
     },
     "hora_inicio": {
       "type": "string",
-      "description": "Hor\u00e1rio inicial do bloqueio (HH:mm)"
+      "description": "Horário inicial do bloqueio (HH:mm)"
     },
     "hora_fim": {
       "type": "string",
-      "description": "Hor\u00e1rio final do bloqueio (HH:mm)"
+      "description": "Horário final do bloqueio (HH:mm)"
     },
     "motivo": {
       "type": "string"
@@ -53,7 +53,11 @@
         }
       ]
     },
-    "read": {},
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
     "update": {
       "$or": [
         {
