@@ -69,9 +69,12 @@
 /* HEALTHIVO: identidade aprovada, busca visível e área de marcação clínica. */
 .svBrand{margin-right:auto;flex:0 1 186px;min-width:98px;max-width:186px;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:3px;background:#111522}
 .svBrand .svLogo{width:100%;height:auto;aspect-ratio:3.9;object-fit:contain;display:block}
-.svTop .svSearch{border:1px solid #98A9C478;color:var(--color-text-primary);background-color:var(--color-bg-secondary);border-radius:18px;flex:none}
-.svTop .svSearch svg{display:block;opacity:1;stroke:currentColor;flex:none}
-.svTop .svSearch[aria-expanded=true]{color:#111522;background-color:#B8FF36}
+.svTop .svSearch{width:46px;height:46px;min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid #98A9C478;color:#DCE3EF;background-color:#1E263B;border-radius:16px;flex:0 0 auto;cursor:pointer}
+.svTop .svSearch .svSearchIcon{display:block!important;width:24px!important;height:24px!important;min-width:24px;min-height:24px;opacity:1!important;visibility:visible!important;stroke:currentColor!important;fill:none!important;flex:none;pointer-events:none}
+.svTop .svSearch .svSearchIcon :is(circle,path,line){stroke:currentColor!important;stroke-width:2.6!important;fill:none!important}
+.light .svTop .svSearch{color:#111522;background-color:#DCE3EF;border-color:#536684}
+.svTop .svSearch[aria-expanded=true]{color:#111522;background-color:#B8FF36;border-color:#B8FF36}
+.svTop .svSearch:focus-visible{outline:2px solid #B8FF36;outline-offset:3px}
 .svLookup{max-width:540px;margin:0 auto 14px;padding:12px!important}
 .svRibbon a[aria-current],.svDock a[aria-current]{color:#B8FF36!important}
 .svDock i{background:linear-gradient(145deg,#536684,#303D59)!important}
@@ -90,7 +93,7 @@
 @media(max-width:767px){
  .svBrand{flex:0 1 142px;min-width:90px;max-width:142px;margin:0 auto}
  .svTop{justify-content:space-between}
- .svTop .svSearch{min-width:42px;min-height:42px}
+ .svTop .svSearch{width:44px;height:44px;min-width:44px;min-height:44px}
  .healthivo-map-panel{padding:6px!important}
  .healthivo-map-panel .healthivo-map-workspace{grid-template-columns:minmax(0,1fr) 40px;position:relative;gap:4px}
  .healthivo-map-stage{grid-column:1;grid-row:1}
