@@ -5,11 +5,40 @@
     <link rel="icon" type="image/svg+xml" href="/sanvirel.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="manifest" href="/manifest.json" />
-    <title>Sanvirel • HOF Premium</title>
+    <title>HEALTHIVO • Gestão Clínica</title>
     <!-- Tipografia corporativa: Inter -->
   <meta name="theme-color" content="#111522"/><meta name="apple-mobile-web-app-capable" content="yes"/><link rel="apple-touch-icon" href="/sanvirel-180.png"/></head>
   <body>
     <div id="root"></div>
+    <div id="healthivo-startup" style="position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;background:#111522;color:#DCE3EF;font-family:Inter,system-ui,sans-serif;padding:24px">
+      <section style="max-width:420px;width:100%;background:#1E263B;border:1px solid #536684;border-radius:24px;padding:28px;box-sizing:border-box">
+        <h1 style="font-size:24px;margin:0 0 12px">HEALTHIVO</h1>
+        <p id="healthivo-startup-message">O aplicativo está demorando para carregar.</p>
+        <p id="healthivo-startup-code" style="font-size:12px;color:#98A9C4">Diagnóstico: inicialização</p>
+        <button onclick="location.reload()" style="padding:12px 22px;border:0;border-radius:16px;background:#DCE3EF;color:#111522;font-weight:600">Tentar novamente</button>
+      </section>
+    </div>
+    <script>
+      (function () {
+        var finished = false;
+        function show(code, message) {
+          if (finished) return;
+          var root = document.getElementById('root');
+          if (root && root.children.length) { finished = true; return; }
+          var panel = document.getElementById('healthivo-startup');
+          if (!panel) return;
+          document.getElementById('healthivo-startup-code').textContent = 'Diagnóstico: ' + code;
+          document.getElementById('healthivo-startup-message').textContent = message;
+          panel.style.display = 'flex';
+        }
+        window.addEventListener('error', function (event) {
+          if (event.target && event.target.tagName === 'SCRIPT') show('arquivo JS', 'Não foi possível carregar um arquivo do aplicativo.');
+          else show('execução JS', 'O aplicativo encontrou um erro ao iniciar.');
+        }, true);
+        window.addEventListener('unhandledrejection', function () { show('conexão JS', 'Houve uma falha durante a inicialização.'); });
+        setTimeout(function () { show('tempo esgotado', 'O aplicativo não conseguiu iniciar. Tente novamente ou informe este código ao suporte.'); }, 10000);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
