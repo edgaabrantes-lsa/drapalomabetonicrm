@@ -65,3 +65,40 @@
 /* HEALTHIVO agenda: status semântico e cartões interativos */
 .svAgenda .svCalendar [style*="border-radius: 16px"],.svAgenda .svCalendar [style*="border-radius: 18px"]{transition:transform .38s cubic-bezier(.22,1,.36,1),box-shadow .4s ease,filter .4s ease}
 @media(hover:hover){.svAgenda .svCalendar [style*="cursor: pointer"]:hover{filter:brightness(1.14);box-shadow:0 8px 22px #11152270}}
+
+/* HEALTHIVO: identidade aprovada, busca visível e área de marcação clínica. */
+.svBrand{margin-right:auto;flex:0 1 186px;min-width:98px;max-width:186px;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:3px;background:#111522}
+.svBrand .svLogo{width:100%;height:auto;aspect-ratio:3.9;object-fit:contain;display:block}
+.svTop .svSearch{border:1px solid #98A9C478;color:var(--color-text-primary);background-color:var(--color-bg-secondary);border-radius:18px;flex:none}
+.svTop .svSearch svg{display:block;opacity:1;stroke:currentColor;flex:none}
+.svTop .svSearch[aria-expanded=true]{color:#111522;background-color:#B8FF36}
+.svLookup{max-width:540px;margin:0 auto 14px;padding:12px!important}
+.svRibbon a[aria-current],.svDock a[aria-current]{color:#B8FF36!important}
+.svDock i{background:linear-gradient(145deg,#536684,#303D59)!important}
+.svRibbon a[aria-current]{background-color:#303D59!important;border-color:#B8FF36!important}
+.healthivo-map-panel{min-width:0;color:#DCE3EF}
+.healthivo-map-panel p{color:#98A9C4!important}
+.healthivo-map-panel .healthivo-map-workspace{display:grid;grid-template-columns:minmax(140px,190px) minmax(0,1fr);gap:10px;align-items:start}
+.healthivo-map-panel .healthivo-map-stage{min-width:0}
+.healthivo-map-panel .healthivo-map-workspace:not(:has(aside)){grid-template-columns:minmax(0,1fr)}
+.healthivo-map-tools{min-width:0;background:#1E263B;border:1px solid #53668480;border-radius:16px;padding:10px}
+.healthivo-map-tools .healthivo-toolbar>div{flex-wrap:wrap!important;gap:5px!important}
+.healthivo-map-tools .healthivo-toolbar>div>div{flex-wrap:wrap!important;max-width:100%}
+.healthivo-map-tools .healthivo-toolbar button{min-height:34px;max-width:100%;white-space:normal!important}
+.healthivo-tool-toggle{display:none}
+.healthivo-map-panel .healthivo-toolbar button[aria-pressed=true]{outline:1px solid #B8FF36}
+@media(max-width:767px){
+ .svBrand{flex:0 1 142px;min-width:90px;max-width:142px;margin:0 auto}
+ .svTop{justify-content:space-between}
+ .svTop .svSearch{min-width:42px;min-height:42px}
+ .healthivo-map-panel{padding:6px!important}
+ .healthivo-map-panel .healthivo-map-workspace{grid-template-columns:minmax(0,1fr) 40px;position:relative;gap:4px}
+ .healthivo-map-stage{grid-column:1;grid-row:1}
+ .healthivo-map-tools{grid-column:2;grid-row:1;padding:3px;align-self:start}
+ .healthivo-tool-toggle{display:block;background:#303D59;color:#DCE3EF;border:1px solid #536684!important;writing-mode:vertical-rl;min-height:114px!important;width:32px;padding:8px 4px;font-size:12px}
+ .healthivo-map-tools:not(.is-open) .healthivo-toolbar{display:none}
+ .healthivo-map-tools.is-open{position:absolute;z-index:20;right:0;top:0;width:min(210px,80%);max-height:75vh;overflow:auto;box-shadow:0 14px 34px #111522a0}
+ .healthivo-map-tools.is-open .healthivo-tool-toggle{writing-mode:horizontal-tb;width:100%;min-height:36px!important;margin-bottom:10px}
+}
+@media(max-width:380px){.svBrand{max-width:118px}.svTop .svSwitch{width:59px}}
+@media(prefers-reduced-motion:no-preference){.healthivo-map-tools.is-open{animation:svFadeIn .24s cubic-bezier(.22,1,.36,1)}.svSearch:active{transform:scale(.93)}}

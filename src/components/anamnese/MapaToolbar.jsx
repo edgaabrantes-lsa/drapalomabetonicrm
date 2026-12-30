@@ -7,9 +7,9 @@ const btn = (ativo) => ({
   fontWeight: 600,
   borderRadius: 5,
   cursor: "pointer",
-  border: `1px solid ${ativo ? "#C8A96A" : "#2B2B2B"}`,
-  background: ativo ? "rgba(200,169,106,0.15)" : "transparent",
-  color: ativo ? "#C8A96A" : "#B0B0B0",
+  border: `1px solid ${ativo ? "#B8FF36" : "#2B2B2B"}`,
+  background: ativo ? "rgba(184,255,54,0.12)" : "transparent",
+  color: ativo ? "#B8FF36" : "#B0B0B0",
   whiteSpace: "nowrap",
   flex: "0 0 auto",
 });
@@ -17,8 +17,8 @@ const btn = (ativo) => ({
 const linha = {
   display: "flex",
   alignItems: "center",
-  flexWrap: "nowrap",
-  overflowX: "auto",
+  flexWrap: "wrap",
+  overflowX: "visible",
   maxWidth: "100%",
   WebkitOverflowScrolling: "touch",
   gap: 6,
@@ -31,10 +31,10 @@ export default function MapaToolbar({
 }) {
   if (readOnly) return null;
   return (
-    <div className="space-y-2" style={{ borderBottom: "1px solid #2B2B2B", paddingBottom: 10 }}>
+    <div className="space-y-2 healthivo-toolbar" style={{ borderBottom: "1px solid #2B2B2B", paddingBottom: 10 }}>
       <div style={linha}>
         {FERRAMENTAS.map((f) => (
-          <button key={f.id} type="button" onClick={() => setFerramenta(f.id)} style={btn(ferramenta === f.id)}>
+          <button key={f.id} type="button" aria-pressed={ferramenta === f.id} onClick={() => setFerramenta(f.id)} style={btn(ferramenta === f.id)}>
             {f.label}
           </button>
         ))}
@@ -76,7 +76,7 @@ export default function MapaToolbar({
 
         <div style={{ display: "flex", gap: 3, flex: "0 0 auto" }}>
           {["planejado", "realizado"].map((e) => (
-            <button key={e} type="button" onClick={() => setEtapa(e)} style={btn(etapa === e)}>
+            <button key={e} type="button" aria-pressed={etapa === e} onClick={() => setEtapa(e)} style={btn(etapa === e)}>
               {e === "planejado" ? "Planejado" : "Realizado"}
             </button>
           ))}

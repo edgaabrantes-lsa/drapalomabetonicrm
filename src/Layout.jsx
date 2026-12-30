@@ -7,6 +7,7 @@ import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { usePermissions } from "@/lib/PermissionsContext";
 import BuscaPacientes from "@/components/layout/BuscaPacientes";
+import { Image } from "@/components/ui/image";
 
 const navigation = [
   // Clínico
@@ -96,7 +97,7 @@ useEffect(() => {
 }, [open, loading, perfil, currentPageName])
 useEffect(()=>{set(false);find(false);filter("")},[currentPageName])
 function reflect(e){const card=e.target.closest('.svPlate,nav,.bg-card,[data-sv],.rounded-xl,.rounded-2xl,button');if(!card)return;const b=card.getBoundingClientRect();card.style.setProperty('--mx',e.clientX-b.left+'px');card.style.setProperty('--my',e.clientY-b.top+'px')}
-if(loading)return <p role="status">Carregando módulos…</p>
+if(loading)return <p role="status">Carregando…</p>
 if(perfil==='visualizacao')return <div className="svPlate svTools"><h2>Acesso da equipe</h2>Peça à administração que confira seu vínculo e perfil. <a href="/privacidade">Privacidade e conta</a><button onClick={()=>base44.auth.logout()}>Sair</button></div>
 if(!hasMenu(currentPageName))return <Navigate replace to={createPageUrl(navigation.find(n=>hasMenu(n.href))?.href||'login')}/>
 function transition(e){
@@ -110,13 +111,13 @@ function transition(e){
  t.finished.catch(()=>{}).finally(()=>{if(vt.current===t)vt.current=null})
 }
 return <div onClickCapture={transition} className="svShell" onPointerDown={reflect} onPointerMove={reflect}>
-<header className="svTop"><button aria-label="Todos os módulos" onClick={()=>set(true)}><Menu size={19}/><span className="svMenuLabel">Módulos</span></button><strong>Sanvirel</strong>
+<header className="svTop"><button aria-label="Abrir menu" onClick={()=>set(true)}><Menu size={19}/><span className="svMenuLabel">Menu</span></button><div className="svBrand"><Image src="https://media.base44.com/images/public/699dbefdfbf6a591f90b6e3b/1126383ba408fc4db4bd4001e05a1d03_IMG_2027.png" alt="HEALTHIVO" fittingType="fit" className="svLogo"/></div>
 <nav className="svDock" style={{'--n':links.length||1,'--i':Math.max(index,0)}}>{index>=0&&<i/>}{links.map(([k,name,Icon])=><Link key={k} to={createPageUrl(k)} aria-current={k===currentPageName?'page':undefined}><Icon size={19}/>{name}</Link>)}</nav>
-{hasMenu("Patients")&&<button aria-label="Buscar paciente" className="svSearch" onClick={()=>find(!search)}><Search size={19}/></button>}<Eclipse/></header>
+{hasMenu("Patients")&&<button aria-label="Buscar paciente" type="button" title="Buscar paciente" aria-expanded={search} className="svSearch" onClick={()=>find(v=>!v)}><Search size={20} strokeWidth={2.4}/></button>}<Eclipse/></header>
 {demo&&<p className="svDemo">Demonstração · Use apenas dados fictícios. Recarregar limpa as alterações.</p>}
 <nav aria-label="Acesso clínico" className="svRibbon">{navigation.filter(n=>['AnamnesePacientes','DossiePatient','MedicalRecords','FacialAnalysis','BeforeAfterIA','Protocols','ProtocolosPremium','Inventory','DREClinica','AnalyticsAgenda'].includes(n.href)&&hasMenu(n.href)).map(n=><Link key={n.href} aria-current={n.href===currentPageName?'page':undefined} to={createPageUrl(n.href)}>{n.name.replace(' de Pacientes','').replace(' da Paciente','')}</Link>)}</nav>
-{search&&<div className="svPlate svLookup"><BuscaPacientes/></div>}
-<dialog ref={dialog} className="svDrawer" onClose={()=>set(false)} onClick={e=>{if(e.target===dialog.current)set(false)}}><div><button onClick={()=>set(false)} aria-label="Fechar menu"><X/></button><b>Todos os módulos</b><input type="search" className="svFind" placeholder="Buscar módulo" aria-label="Buscar módulo" value={term} onChange={e=>filter(e.target.value)}/>
+{search&&<div className="svPlate svLookup"><BuscaPacientes variant="mobile"/></div>}
+<dialog ref={dialog} className="svDrawer" onClose={()=>set(false)} onClick={e=>{if(e.target===dialog.current)set(false)}}><div><button onClick={()=>set(false)} aria-label="Fechar menu"><X/></button><b>Menu</b><input type="search" className="svFind" placeholder="Buscar no menu" aria-label="Buscar no menu" value={term} onChange={e=>filter(e.target.value)}/>
 {['clinico','comercial','admin'].map((g,i)=><section key={g}><h3>{['Clínica','Comercial','Administração'][i]}</h3>{navigation.filter(n=>n.group===g&&hasMenu(n.href)&&clean(n.name).includes(clean(term))).map(n=><Link key={n.href} aria-current={n.href===currentPageName?'page':undefined} onClick={()=>set(false)} to={createPageUrl(n.href)}>{n.name}</Link>)}</section>)}
 <Link to="/termos">Termos de uso</Link><Link to="/privacidade">Privacidade e conta</Link><button onClick={()=>base44.auth.logout()}><LogOut size={18}/> Sair</button></div></dialog>
 <main key={currentPageName} className="svPage" data-module={currentPageName}>{children}</main></div>

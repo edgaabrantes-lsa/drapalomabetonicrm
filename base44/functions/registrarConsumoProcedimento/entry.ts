@@ -73,6 +73,7 @@ export default async function (req) {
 
     const conteudo = conteudoPorUnidade(supply);
     const qtyEstoque = round3(qty / conteudo);
+    if (qtyEstoque <= 0) return Response.json({ error: "Quantidade abaixo da precisão de estoque (0,001 unidade)." }, { status: 400 });
     const unidade = unidadeConsumo(supply);
 
     const lotes = (await service.entities.SupplyBatch.filter({ supply_id: supply.id })) || [];
@@ -206,31 +207,20 @@ export default async function (req) {
         status: 'confirmado',
       });
 
-      if (p.batch) {
-        const remAtual = Number(p.batch.quantity_remaining ?? p.batch.quantity ?? 0);
-        const novoRem = round3(Math.max(0, remAtual - p.qtyEstoque));
-        originais.push({
-          tipo: 'batch',
-          id: p.batch.id,
-          valor: { quantity_remaining: p.batch.quantity_remaining, status: p.batch.status },
-        });
-        await service.entities.SupplyBatch.update(p.batch.id, {
-          quantity_remaining: novoRem,
-          status: novoRem <= 0 ? 'depleted' : 'active',
-        });
-      }
+    }
 
-      const estoqueAtual = Number(p.supply.current_stock || 0);
-      const novoEstoque = round3(Math.max(0, estoqueAtual - p.qtyEstoque));
-      originais.push({
-        tipo: 'supply',
-        id: p.supply.id,
-        valor: { current_stock: p.supply.current_stock, status: p.supply.status },
-      });
-      await service.entities.Supply.update(p.supply.id, {
-        current_stock: novoEstoque,
-        status: novoEstoque <= 0 ? 'out_of_stock' : (p.supply.status === 'out_of_stock' ? 'active' : p.supply.status),
-      });
+    // Uma única atualização por produto/lote, usando a soma de todas as marcações.
+    for (const [id, total] of totaisLote) {
+      const batch = planejado.find(p => p.batch?.id === id).batch;
+      const novoRem = round3(Number(batch.quantity_remaining ?? batch.quantity ?? 0) - total);
+      originais.push({ tipo: 'batch', id, valor: { quantity_remaining: batch.quantity_remaining, status: batch.status } });
+      await service.entities.SupplyBatch.update(id, { quantity_remaining: novoRem, status: novoRem <= 0 ? 'depleted' : 'active' });
+    }
+    for (const [id, total] of totaisProduto) {
+      const supply = planejado.find(p => p.supply.id === id).supply;
+      const novoEstoque = round3(Number(supply.current_stock || 0) - total);
+      originais.push({ tipo: 'supply', id, valor: { current_stock: supply.current_stock, status: supply.status } });
+      await service.entities.Supply.update(id, { current_stock: novoEstoque, status: novoEstoque <= 0 ? 'out_of_stock' : (supply.status === 'out_of_stock' ? 'active' : supply.status) });
     }
 
     if (treatment_id) {
@@ -270,7 +260,7 @@ export default async function (req) {
   for (const p of planejado) {
     if (vistos.has(p.supply.id)) continue;
     vistos.add(p.supply.id);
-    const novo = round3(Number(p.supply.current_stock || 0) - p.qtyEstoque);
+    const novo = round3(Number(p.supply.current_stock || 0) - totaisProduto.get(p.supply.id));
     const minimo = p.supply.minimum_stock;
     if (minimo !== null && minimo !== undefined && novo <= Number(minimo)) {
       alertas.push({

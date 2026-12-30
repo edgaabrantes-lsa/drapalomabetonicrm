@@ -53,7 +53,7 @@ export const ROSTO_REFERENCIA_PADRAO = ROSTOS_REFERENCIA[0].id;
 export const acharRostoReferencia = (id) =>
   ROSTOS_REFERENCIA.find((r) => r.id === id) || ROSTOS_REFERENCIA[0];
 
-export const CORES = ["#93223F", "#4ADE80", "#38BDF8", "#A78BFA", "#F472B6", "#EF4444", "#FFFFFF"];
+export const CORES = ["#B8FF36", "#93223F", "#4ADE80", "#38BDF8", "#A78BFA", "#F472B6", "#EF4444", "#FFFFFF"];
 
 export const ESPESSURAS = [2, 3, 4, 6, 8];
 
@@ -82,6 +82,7 @@ export const NOME_TIPO = {
 export const PROCEDIMENTOS_PADRAO = [
   "Toxina botulínica",
   "Preenchimento com ácido hialurônico",
+  "Preenchimento labial",
   "Bioestimulador de colágeno",
   "Fios de sustentação",
   "Microagulhamento",

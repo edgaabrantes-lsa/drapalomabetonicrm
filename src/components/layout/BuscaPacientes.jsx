@@ -66,6 +66,7 @@ export default function BuscaPacientes({ variant = "desktop" }) {
         onKeyDown={handleKeyDown}
         placeholder="Buscar paciente por nome, telefone ou CPF"
         aria-label="Buscar paciente"
+        autoFocus
         style={{
           width: "100%",
           height: 34,

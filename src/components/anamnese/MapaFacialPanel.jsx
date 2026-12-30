@@ -13,8 +13,9 @@ import { PROCEDIMENTOS_PADRAO, migrarObjetos } from "@/lib/mapaFacial";
  * Recebe e devolve { objetos, imagem_file_uri, imagem_url } — coordenadas normalizadas.
  */
 export default function MapaFacialPanel({ valor = {}, onChange, readOnly }) {
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [ferramenta, setFerramenta] = useState("select");
-  const [cor, setCor] = useState("#C8A96A");
+  const [cor, setCor] = useState("#B8FF36");
   const [espessura, setEspessura] = useState(4);
   const [etapa, setEtapa] = useState("planejado");
   const [zoom, setZoom] = useState(1);
@@ -94,6 +95,7 @@ export default function MapaFacialPanel({ valor = {}, onChange, readOnly }) {
 
   const enviarImagem = async (file) => {
     if (!file) return;
+    if (objetos.length) { window.alert("O mapa já possui marcações. Crie uma nova avaliação para trocar a imagem de referência."); return; }
     setEnviando(true);
     try {
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
@@ -133,10 +135,13 @@ export default function MapaFacialPanel({ valor = {}, onChange, readOnly }) {
       {!readOnly && (
         <RostoReferenciaSelector
           valorId={valor.rosto_referencia}
-          onEscolher={(id) => onChange({ ...valor, rosto_referencia: id, imagem_file_uri: "", imagem_url: "" })}
+          onEscolher={(id) => { if (id === valor.rosto_referencia && !valor.imagem_file_uri) return; if (objetos.length) { window.alert("O mapa já possui marcações. Preserve a referência original para não alterar as posições registradas; crie uma nova avaliação para trocar o rosto."); return; } onChange({ ...valor, rosto_referencia: id, imagem_file_uri: "", imagem_url: "" }); }}
         />
       )}
 
+      <div className="healthivo-map-workspace">
+      {!readOnly && <aside className={"healthivo-map-tools"+(toolsOpen?" is-open":"")}>
+      <button type="button" className="healthivo-tool-toggle" aria-expanded={toolsOpen} onClick={()=>setToolsOpen(v=>!v)}>{toolsOpen?"Fechar":"Ferramentas"}</button>
       <MapaToolbar
         ferramenta={ferramenta}
         setFerramenta={setFerramenta}
@@ -154,7 +159,8 @@ export default function MapaFacialPanel({ valor = {}, onChange, readOnly }) {
         onRefazer={refazer}
         readOnly={readOnly}
       />
-
+      </aside>}
+      <div className="healthivo-map-stage">
       <MapaFacialEditor
         objetos={objetos}
         onChange={aplicar}
@@ -183,6 +189,7 @@ export default function MapaFacialPanel({ valor = {}, onChange, readOnly }) {
         ) : null}
       />
 
+      </div></div>
       <div className="flex items-center justify-between flex-wrap gap-2">
         <p style={{ fontSize: 10, color: "#555555" }}>
           {objetos.length} marcação(ões) · {comObservacao} com observação
@@ -202,7 +209,7 @@ export default function MapaFacialPanel({ valor = {}, onChange, readOnly }) {
         somenteLeitura={readOnly}
       />
 
-      {valor.imagem_file_uri && !readOnly && (
+      {valor.imagem_file_uri && !readOnly && !objetos.length && (
         <button
           type="button"
           onClick={() => onChange({ ...valor, imagem_file_uri: "", imagem_url: "" })}

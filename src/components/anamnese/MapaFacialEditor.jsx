@@ -7,7 +7,7 @@ import FundoRosto from "./FundoRosto";
 import MapaObjeto from "./MapaObjeto";
 import MapaAlcas from "./MapaAlcas";
 
-const COR_FUNDO = "#F7F4EE";
+const COR_FUNDO = "#111522";
 const LIMIAR_MOUSE = 0.005;   // ~3px em tela
 const LIMIAR_TOQUE = 0.013;
 const ESPERA_PRESSIONAR = 140; // ms — distingue toque de arraste
@@ -54,9 +54,9 @@ export default function MapaFacialEditor({
   const compacto = viewport.w < 768;
   // Área de marcação: generosa no desktop/tablet e enquadrada (cabe na tela) no celular.
   const alturaLimite = compacto
-    ? Math.max(360, Math.min(660, Math.round(viewport.h * 0.68)))
+    ? Math.max(460, Math.min(820, Math.round(viewport.h * 0.85)))
     : Math.max(440, Math.min(1200, Math.round(viewport.h - 150)));
-  const recuoLateral = compacto ? 4 : 12;
+  const recuoLateral = compacto ? 2 : 12;
 
   useEffect(() => {
     const aoRedimensionar = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
@@ -342,8 +342,8 @@ export default function MapaFacialEditor({
         style={{
           border: "1px solid #2B2B2B",
           borderRadius: 8,
-          backgroundColor: "#0F0F0F",
-          padding: 6,
+          backgroundColor: "#111522",
+          padding: compacto ? 1 : 6,
           maxHeight: alturaLimite + 12,
           overflow: zoom > 1 || conteudoH > alturaLimite ? "auto" : "hidden",
           WebkitOverflowScrolling: "touch",
