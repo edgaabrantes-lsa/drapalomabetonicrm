@@ -85,7 +85,14 @@ const [term,filter]=useState('')
 const clean=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 const {hasMenu,loading,perfil}=usePermissions(),[open,set]=useState(false),[search,find]=useState(false),dialog=React.useRef(),vt=React.useRef(null)
 const links=shortcuts.filter(([k])=>hasMenu(k)),index=links.findIndex(([k])=>k===currentPageName)
-useEffect(()=>{if(open)dialog.current.showModal();else dialog.current.close()},[open])
+useEffect(() => {
+  const element = dialog.current;
+  // Durante a checagem de permissões o <dialog> ainda não existe.
+  // Não chamar close() em ref nula nem fechar um diálogo que já está fechado.
+  if (!element) return;
+  if (open && !element.open) element.showModal();
+  if (!open && element.open) element.close();
+}, [open, loading, perfil, currentPageName])
 useEffect(()=>{set(false);find(false);filter("")},[currentPageName])
 function reflect(e){const card=e.target.closest('.svPlate,nav,.bg-card,[data-sv],.rounded-xl,.rounded-2xl,button');if(!card)return;const b=card.getBoundingClientRect();card.style.setProperty('--mx',e.clientX-b.left+'px');card.style.setProperty('--my',e.clientY-b.top+'px')}
 if(loading)return <p role="status">Carregando módulos…</p>
@@ -94,7 +101,7 @@ if(!hasMenu(currentPageName))return <Navigate replace to={createPageUrl(navigati
 function transition(e){
  const a=e.target.closest('a[href^="/"]')
  if(!a||a.target||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!document.startViewTransition||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
- e.preventDefault();dialog.current?.close()
+ e.preventDefault();if(dialog.current?.open)dialog.current.close()
  const destino=a.getAttribute('href')
  if(vt.current){navigate(destino);return}
  const t=document.startViewTransition(()=>navigate(destino))
