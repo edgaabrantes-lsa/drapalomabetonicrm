@@ -21,10 +21,17 @@
     <script>
       (function () {
         var finished = false;
+        // O React pode montar uma árvore vazia: nesse caso a tela fica em branco
+        // sem nenhum aviso. Só consideramos carregado quando há algo visível.
+        function temConteudo() {
+          var root = document.getElementById('root');
+          if (!root) return false;
+          if (root.querySelector('main,header,nav,form,h1,h2,button')) return true;
+          return String(root.innerText || '').trim().length > 0;
+        }
         function show(code, message) {
           if (finished) return;
-          var root = document.getElementById('root');
-          if (root && root.children.length) { finished = true; return; }
+          if (temConteudo()) { finished = true; return; }
           var panel = document.getElementById('healthivo-startup');
           if (!panel) return;
           document.getElementById('healthivo-startup-code').textContent = 'Diagnóstico: ' + code;
