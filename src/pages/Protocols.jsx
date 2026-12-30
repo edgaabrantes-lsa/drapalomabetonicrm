@@ -617,7 +617,7 @@ export default function Protocols() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="bg-[#1a1a25] border border-[#1e1e2a]">
+        <TabsList className="healthivo-tabs bg-[#1a1a25] border border-[#1e1e2a]">
           <TabsTrigger value="active" className="data-[state=active]:bg-[#c9a55c]/20 data-[state=active]:text-[#c9a55c]">
             Em Andamento ({activePatientProtocols.length})
           </TabsTrigger>

@@ -48,3 +48,11 @@
 .svPage [role=tabpanel][data-state=active],.svWait[open]>p,.svConsent[open]>div,.svLookup{animation:svFadeIn .28s both}
 [role=dialog][data-state=closed]{animation:svFadeOut .18s both}[role=dialog][data-state=open]{animation:svFadeIn .26s both}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* HEALTHIVO — abas móveis sem sobreposição e motion refinado */
+.svPage .healthivo-tabs{display:flex!important;align-items:center;justify-content:flex-start;gap:6px;width:100%;max-width:100%;height:auto;min-height:52px;padding:6px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap!important;scrollbar-width:thin;scroll-snap-type:x proximity;border-radius:22px!important;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+.svPage .healthivo-tabs [role=tab]{flex:0 0 auto;min-height:40px;white-space:nowrap;padding:9px 13px!important;border-radius:17px!important;scroll-snap-align:start;font-size:clamp(12px,2.9vw,14px)!important;line-height:1.2;transition:background-color .4s ease,color .4s ease,transform .25s ease,box-shadow .4s ease}
+.svPage .healthivo-tabs [role=tab][data-state=active]{box-shadow:inset 0 1px 1px #ffffff80,0 4px 12px #11152255!important}
+@media(hover:hover){.svPage .healthivo-tabs [role=tab]:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:no-preference){.svPage{animation-duration:.58s!important;animation-timing-function:cubic-bezier(.22,1,.36,1)!important}.svPage .svPlate,.svPage .bg-card{animation-duration:.62s!important;animation-timing-function:cubic-bezier(.22,1,.36,1)!important}.svPage [role=tabpanel][data-state=active]{animation:svIn .48s cubic-bezier(.22,1,.36,1) both}.svDrawer[open]{animation-duration:.5s!important}.svDock i{transition-duration:.55s!important}}
+@media(prefers-reduced-motion:reduce){.svPage .healthivo-tabs [role=tab]{transition:none!important}}

@@ -53,7 +53,7 @@ export default function DREClinica() {
 
       {/* Tabs */}
       <Tabs defaultValue="dashboard">
-        <TabsList style={{ backgroundColor: "#121212", border: "1px solid #2B2B2B", borderRadius: 6, flexWrap: "wrap" }}>
+        <TabsList className="healthivo-tabs" style={{ backgroundColor: "#121212", border: "1px solid #2B2B2B", borderRadius: 22 }}>
           <TabsTrigger value="dashboard" className="data-[state=active]:bg-[#C8A96A]/15 data-[state=active]:text-[#C8A96A]" style={{ fontSize: 13 }}>
             Dashboard
           </TabsTrigger>
