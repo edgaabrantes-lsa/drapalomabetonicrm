@@ -1,0 +1,44 @@
+{
+  "name": "HealthivoAIQuota",
+  "type": "object",
+  "properties": {
+    "month": {
+      "type": "string"
+    },
+    "monthly_limit": {
+      "type": "number",
+      "default": 0
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "month",
+    "monthly_limit",
+    "enabled"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

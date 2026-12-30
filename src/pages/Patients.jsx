@@ -16,6 +16,7 @@ import PatientImport from "@/components/patients/PatientImport";
 import PatientTreatmentPanel from "@/components/patients/PatientTreatmentPanel";
 import TreatmentWizard from "@/components/patients/TreatmentWizard";
 import PortalInviteButton from "@/components/patients/PortalInviteButton";
+import { usePermissions } from "@/lib/PermissionsContext";
 
 const statusConfig = {
   active:   { label: "Ativo",   color: "#4ADE80", bg: "rgba(74,222,128,0.08)",   border: "rgba(74,222,128,0.2)" },
@@ -315,6 +316,7 @@ const PatientForm = ({ patient, onSave, onClose, isSaving }) => {
 
 // ─── Card de Paciente ────────────────────────────────────────────────────────
 const PatientCard = ({ patient, onStartTreatment, onViewTreatments }) => {
+  const {hasAction}=usePermissions();
   const age = patient.birth_date ? differenceInYears(new Date(), parseISO(patient.birth_date)) : null;
   const st = statusConfig[patient.status] || statusConfig.active;
 
@@ -361,8 +363,9 @@ const PatientCard = ({ patient, onStartTreatment, onViewTreatments }) => {
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 14, paddingTop: 12, borderTop: "1px solid #242424" }}>
         <button onClick={e => { e.stopPropagation(); onStartTreatment(patient); }}
           style={{ flex: "1 1 auto", background: "#C8A96A", color: "#000", border: "none", borderRadius: 5, fontSize: 12, fontWeight: 600, padding: "6px 12px", cursor: "pointer" }}>
-          Iniciar
+          Procedimento
         </button>
+        {hasAction("ver_anamnese")&&<Link to={`/AnamnesePacientes?patient_id=${patient.id}`} onClick={e=>e.stopPropagation()} className="bg-[#B8FF36] text-[#111522] rounded-xl px-3 py-2 font-semibold text-sm">Iniciar atendimento</Link>}
         <Link to={`/DossiePatient?patient_id=${patient.id}`} onClick={e => e.stopPropagation()} style={{ textDecoration: "none", flex: "1 1 auto" }}>
           <button style={{ width: "100%", background: "transparent", color: "#C8A96A", border: "1px solid rgba(200,169,106,0.3)", borderRadius: 5, fontSize: 12, fontWeight: 500, padding: "6px 12px", cursor: "pointer" }}>
             Dossiê

@@ -1,0 +1,61 @@
+{
+  "name": "HealthivoAIUsage",
+  "type": "object",
+  "properties": {
+    "month": {
+      "type": "string"
+    },
+    "operation": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "completed",
+        "failed",
+        "unmeasured"
+      ]
+    },
+    "reserved_tokens": {
+      "type": "number"
+    },
+    "actual_tokens": {
+      "type": "number"
+    },
+    "audio_seconds": {
+      "type": "number"
+    },
+    "model": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "month",
+    "operation",
+    "state",
+    "reserved_tokens"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

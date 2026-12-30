@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,7 @@ export default function AnamnesePacientes() {
   });
   const pacientes = pacientesResp?.items || pacientesResp || [];
 
+  useEffect(()=>{const id=new URLSearchParams(window.location.search).get("patient_id"); if(id&&hasAction("ver_anamnese")){const found=pacientes.find(p=>p.id===id);if(found)setPaciente(found)}},[pacientesResp]);
   const { data: anamnesesResp } = useQuery({
     queryKey: ["anamneses", "todas"],
     queryFn: () => base44.entities.Anamnese.list("-data_avaliacao", 500),

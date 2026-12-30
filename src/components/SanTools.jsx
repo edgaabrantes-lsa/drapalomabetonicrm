@@ -1,15 +1,7 @@
 import React,{useState} from 'react'
 import {base44} from '@/api/base44Client'
 import {usePermissions} from '@/lib/PermissionsContext'
-export function Gestor({agenda,leads,low}){
- const {perfil}=usePermissions(),[reply,R]=useState(''),[busy,B]=useState(false)
- if(!['super_admin','gestor'].includes(perfil))return null
- async function ask(e){e.preventDefault();B(true)
- const counts={horariosHoje:agenda.length,confirmados:agenda.filter(a=>a.status==='confirmed').length,faltas:agenda.filter(a=>a.status==='no_show').length,cancelados:agenda.filter(a=>a.status==='cancelled').length,estoqueBaixo:low,leadsNaAmostra:leads.length}
- try{const res=await base44.integrations.Core.InvokeLLM({prompt:'Responda brevemente como assistente de gestão de clínica. Somente dados agregados, sem recomendações clínicas. Não invente métricas. Informe limites da amostra. Indicadores '+JSON.stringify(counts)+' Pergunta: '+e.target.elements.q.value})
- R(String(res))}catch{R('Análise indisponível. Confira a conexão e os créditos de integração.')}finally{B(false)}}
- return <details className="svPlate svTools mb-4"><summary>Assistente de gestão</summary><form onSubmit={ask}><select name="q" aria-label="Análise"><option>Como está a agenda de hoje?</option><option>Como reduzir faltas e cancelamentos?</option><option>O que exige atenção no estoque?</option></select><button disabled={busy}>{busy?'Analisando…':'Analisar indicadores'}</button></form><p role="status">{reply}</p></details>
-}
+export { default as Gestor } from "@/components/management/HealthivoGestor";
 export function Espera({patients,agenda,day,blocks,pick}){
  const [items,L]=useState([]),[msg,M]=useState('')
  async function load(){try{L(await base44.entities.WaitingList.filter({status:'waiting'},'created_date',200))}catch{M('Sem acesso à fila.')}}
