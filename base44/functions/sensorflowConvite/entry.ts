@@ -66,6 +66,7 @@ export default async function(req) {
       const convite = await svc.entities.SensorFlowConvite.create({
         patient_id: patientId,
         patient_name: patient?.full_name || '',
+        patient_email: patient?.email?.trim()?.toLowerCase() || '',
         token,
         status: 'aguardando',
         gerado_por: nomeUser,

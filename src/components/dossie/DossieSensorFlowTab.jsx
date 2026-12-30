@@ -169,6 +169,12 @@ export default function DossieSensorFlowTab({ patient, currentUser }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: "100%" }}>
 
+      <section aria-label="E-mail vinculado ao Sensor Flow" style={{padding:18,borderRadius:20,backgroundColor:T.card,border:`1px solid ${T.border}`}}>
+        <p style={{...S.label,marginBottom:6}}>E-mail do Sensor Flow</p>
+        <p style={{color:T.textPrimary,fontSize:14,margin:'0 0 6px',overflowWrap:'anywhere'}}>{patient.email?.trim() || 'E-mail não cadastrado no dossiê'}</p>
+        <p style={{...S.pageSubtitle,fontSize:12,margin:0}}>Vinculado automaticamente ao cadastro do paciente. Para alterar, atualize o e-mail no cadastro principal. O endereço não autoriza, por si só, o envio de notificações.</p>
+      </section>
+
       {/* ── Status / Geração de link ── */}
       {!tokenAtivo && (
         <div style={{ textAlign: "center", padding: "40px 24px", backgroundColor: T.card, border: `1px solid ${T.border}`, borderRadius: 8 }}>

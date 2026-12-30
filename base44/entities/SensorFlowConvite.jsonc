@@ -11,7 +11,7 @@
     },
     "token": {
       "type": "string",
-      "description": "Token seguro, \u00fanico e n\u00e3o previs\u00edvel"
+      "description": "Token seguro, único e não previsível"
     },
     "status": {
       "type": "string",
@@ -25,7 +25,7 @@
     },
     "gerado_por": {
       "type": "string",
-      "description": "Nome do usu\u00e1rio que gerou o convite"
+      "description": "Nome do usuário que gerou o convite"
     },
     "gerado_por_id": {
       "type": "string"
@@ -48,7 +48,7 @@
     },
     "resposta_id": {
       "type": "string",
-      "description": "ID do PerfilSensorial relacionado \u00e0 resposta"
+      "description": "ID do PerfilSensorial relacionado à resposta"
     },
     "lgpd_consent": {
       "type": "boolean",
@@ -96,6 +96,10 @@
           }
         }
       }
+    },
+    "patient_email": {
+      "type": "string",
+      "description": "E-mail de contato obtido do cadastro do paciente, sem autorização implícita para envios"
     }
   },
   "required": [
