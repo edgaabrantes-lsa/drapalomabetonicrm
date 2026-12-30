@@ -54,7 +54,7 @@ export const MENU_PERMISSIONS = {
     "Financial", "Inventory", "CRM", "Chat", "Intake",
     "Governanca", "VigilanciaPage", "ClinicSettingsPage", "Settings",
     "UsuariosPermissoes", "GitHubMonitor", "DREClinica", "MesclarPacientes",
-    "AuditoriaDuplicidades", "PortalAdmin",
+    "AuditoriaDuplicidades", "PortalAdmin", "AssinaturasCRM",
     "CentralPrivacidade", "Pricing", "GestaoFinanceira", "AnalyticsAgenda", "SearchConsoleAgenda",
   ],
   gestor: [

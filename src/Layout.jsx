@@ -44,6 +44,7 @@ const navigation = [
   { name: "Configurações",       href: "Settings",           group: "admin" },
   { name: "Usuários",            href: "UsuariosPermissoes",  group: "admin" },
   { name: "Portal da Paciente",  href: "PortalAdmin",        group: "admin" },
+  { name: "Assinaturas CRM",     href: "AssinaturasCRM",     group: "admin" },
 ];
 
 import {House,CalendarDays,Users,Wallet,ChartNoAxesCombined,Menu,X,LogOut,Search} from 'lucide-react'

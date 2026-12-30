@@ -37,6 +37,7 @@ import GestaoFinanceira from './pages/GestaoFinanceira.jsx';
 import AnalyticsAgenda from './pages/AnalyticsAgenda.jsx';
 import SearchConsoleAgenda from './pages/SearchConsoleAgenda.jsx';
 import AnamnesePacientes from './pages/AnamnesePacientes.jsx';
+import AssinaturasCRM from './pages/AssinaturasCRM.jsx';
 
 // Rotas do Portal da Paciente — fora do gate de autenticação (acesso por token)
 function PortalRoutes() {
@@ -220,6 +221,13 @@ const AppRoutes = () => {
       <Route path="/SearchConsoleAgenda" element={
         <LayoutWrapper currentPageName="SearchConsoleAgenda">
           <SearchConsoleAgenda />
+        </LayoutWrapper>
+      } />
+
+      {/* Assinaturas das Clínicas (cobrança via Asaas) */}
+      <Route path="/AssinaturasCRM" element={
+        <LayoutWrapper currentPageName="AssinaturasCRM">
+          <AssinaturasCRM />
         </LayoutWrapper>
       } />
 
