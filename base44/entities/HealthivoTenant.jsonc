@@ -1,0 +1,9 @@
+{
+  "name":"HealthivoTenant","type":"object",
+  "properties":{
+    "name":{"type":"string"},"legal_name":{"type":"string"},"cnpj":{"type":"string"},"owner_user_id":{"type":"string"},"owner_email":{"type":"string","format":"email"},
+    "status":{"type":"string","enum":["pending_payment","active","past_due","suspended","cancelled"],"default":"pending_payment"},
+    "plan_code":{"type":"string"},"asaas_customer_id":{"type":"string"},"asaas_subscription_id":{"type":"string"},"activated_at":{"type":"string","format":"date-time"}
+  },"required":["name","owner_user_id","owner_email","status"],
+  "rls":{"create":{"user_condition":{"role":"admin"}},"read":{"user_condition":{"role":"admin"}},"update":{"user_condition":{"role":"admin"}},"delete":{"user_condition":{"role":"admin"}}}
+}
