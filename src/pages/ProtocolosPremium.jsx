@@ -141,8 +141,7 @@ function ProcedimentosTab() {
             return (
               <div
                 key={proc.id}
-                className="healthivo-catalog-card rounded-lg border p-5 transition-all hover:border-[#3A3A3A]"
-                style={{ backgroundColor: "#1A1A1A", borderColor: "#2B2B2B" }}
+                className="healthivo-catalog-card border p-5"
               >
                 <div className="healthivo-catalog-head flex items-start justify-between gap-2 mb-3">
                   <div className="flex flex-wrap gap-1.5">
@@ -164,11 +163,11 @@ function ProcedimentosTab() {
                   <p className="text-sm mb-3" style={{ color: "#B0B0B0" }}>{proc.description}</p>
                 )}
                 <div className="flex items-center justify-between mt-3">
-                  <Badge variant="outline" className="text-xs" style={{ borderColor: "#2B2B2B", color: "#888" }}>
+                  <Badge data-catalog-tag variant="outline" className="text-xs">
                     {cat?.label || proc.category}
                   </Badge>
                   <div className="text-right">
-                    <span className="text-lg font-semibold" style={{ color: "#C8A96A" }}>
+                    <span data-catalog-price className="text-lg font-semibold">
                       {fmtBRL(proc.price)}
                     </span>
                     {proc.valor_por_ml && (
@@ -179,7 +178,7 @@ function ProcedimentosTab() {
                 {proc.inclui?.length > 0 && (
                   <div className="mt-3 pt-3 border-t flex flex-wrap gap-1" style={{ borderColor: "#2B2B2B" }}>
                     {proc.inclui.map((r, i) => (
-                      <Badge key={i} variant="outline" className="text-[10px]" style={{ borderColor: "#2B2B2B", color: "#B0B0B0" }}>
+                      <Badge data-catalog-tag key={i} variant="outline" className="text-[10px]">
                         {r}
                       </Badge>
                     ))}
@@ -377,11 +376,8 @@ function ProtocolosTab() {
             return (
               <div
                 key={proto.id}
-                className="healthivo-catalog-card rounded-xl border p-6 transition-all hover:border-[#3A3A3A] relative"
-                style={{
-                  backgroundColor: proto.destaque ? "#1C1813" : "#1A1A1A",
-                  borderColor: proto.destaque ? "rgba(200,169,106,0.35)" : "#2B2B2B",
-                }}
+                className="healthivo-catalog-card border p-6"
+                data-premium={!!proto.destaque}
               >
                 <div className="healthivo-catalog-head flex items-start justify-between flex-wrap gap-3 mb-3">
                   <div>
@@ -402,7 +398,7 @@ function ProtocolosTab() {
                     <p className="text-[10px] font-semibold uppercase tracking-wider mb-2" style={{ color: "#666" }}>Inclui</p>
                     <div className="flex flex-wrap gap-1.5">
                       {proto.inclui.map((it, i) => (
-                        <Badge key={i} className="text-xs" style={{ backgroundColor: "rgba(200,169,106,0.08)", color: "#C8A96A", border: "1px solid rgba(200,169,106,0.2)" }}>
+                        <Badge data-catalog-tag key={i} variant="outline" className="text-xs">
                           {it}
                         </Badge>
                       ))}
@@ -447,13 +443,13 @@ function ProtocolosTab() {
                   </div>
                   <div className="text-right">
                     {proto.sob_avaliacao ? (
-                      <span className="text-lg font-semibold" style={{ color: "#C8A96A" }}>Sob avaliação</span>
+                      <span data-catalog-price className="text-lg font-semibold">Sob avaliação</span>
                     ) : (
                       <>
                         {proto.valor_a_partir && (
                           <span className="text-xs mr-1" style={{ color: "#666" }}>a partir de</span>
                         )}
-                        <span className="text-2xl font-semibold" style={{ color: "#C8A96A" }}>
+                        <span data-catalog-price className="text-2xl font-semibold">
                           {fmtBRL(proto.valor_min)}
                         </span>
                         {proto.valor_por_ml && (

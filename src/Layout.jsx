@@ -96,7 +96,7 @@ useEffect(() => {
   if (!open && element.open) element.close();
 }, [open, loading, perfil, currentPageName])
 useEffect(()=>{set(false);find(false);filter("")},[currentPageName])
-function reflect(e){const card=e.target.closest('.svPlate,nav,.bg-card,[data-sv],.rounded-xl,.rounded-2xl,button');if(!card)return;const b=card.getBoundingClientRect();card.style.setProperty('--mx',e.clientX-b.left+'px');card.style.setProperty('--my',e.clientY-b.top+'px')}
+function reflect(e){const card=e.target.closest('.healthivo-catalog-card,.healthivo-glass-card,.svPlate,nav,.bg-card,[data-sv],.rounded-xl,.rounded-2xl,button');if(!card)return;const b=card.getBoundingClientRect();card.style.setProperty('--mx',e.clientX-b.left+'px');card.style.setProperty('--my',e.clientY-b.top+'px')}
 if(loading)return <p role="status">Carregando…</p>
 if(perfil==='visualizacao')return <div className="svPlate svTools"><h2>Acesso da equipe</h2>Peça à administração que confira seu vínculo e perfil. <a href="/privacidade">Privacidade e conta</a><button onClick={()=>base44.auth.logout()}>Sair</button></div>
 if(!hasMenu(currentPageName))return <Navigate replace to={createPageUrl(navigation.find(n=>hasMenu(n.href))?.href||'login')}/>

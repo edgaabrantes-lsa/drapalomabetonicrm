@@ -117,9 +117,65 @@
 .light .healthivo-catalog-action.is-delete{--action-bg:#FFB5B585;--action-border:#BA6969;--action-text:#7B2525}
 .svShell .healthivo-catalog-action:focus-visible{outline:2px solid var(--action-text);outline-offset:3px}
 .svShell .healthivo-catalog-action:disabled{opacity:.5;cursor:not-allowed}
-.healthivo-catalog-card{min-width:0;background-color:#1E263B!important;border-color:#53668490!important}
-.healthivo-catalog-card h3{overflow-wrap:anywhere}
-.light .healthivo-catalog-card{background-color:#DCE3EF!important;border-color:#53668470!important}
-.light .healthivo-catalog-card h3,.light .healthivo-catalog-card p{color:#1E263B!important}
+/* Superfície de vidro translúcida HEALTHIVO: não usar preenchimento sólido. */
+:root {
+  --healthivo-glass-base:rgba(22,30,48,.46);
+  --healthivo-glass-top:rgba(235,244,255,.17);
+  --healthivo-glass-sheen:rgba(175,199,237,.12);
+  --healthivo-glass-edge:rgba(211,228,255,.40);
+  --healthivo-glass-shadow:rgba(5,9,20,.46);
+  --healthivo-glass-bottom:rgba(6,12,24,.17);
+  --healthivo-glass-label:rgba(220,227,239,.86);
+}
+:root.light {
+  --healthivo-glass-base:rgba(221,231,246,.62);
+  --healthivo-glass-top:rgba(255,255,255,.72);
+  --healthivo-glass-sheen:rgba(202,224,250,.36);
+  --healthivo-glass-edge:rgba(255,255,255,.81);
+  --healthivo-glass-shadow:rgba(30,38,59,.24);
+  --healthivo-glass-bottom:rgba(83,102,132,.09);
+  --healthivo-glass-label:#1E263B;
+}
+.svShell :is(.healthivo-catalog-card,.healthivo-glass-card) {
+  min-width:0;
+  position:relative;
+  border-radius:24px!important;
+  border:1px solid var(--healthivo-glass-edge)!important;
+  background:
+    radial-gradient(ellipse 110% 82% at 0% 0%,var(--healthivo-glass-top),transparent 58%),
+    radial-gradient(ellipse 75% 100% at 100% 100%,var(--healthivo-glass-sheen),transparent 70%),
+    radial-gradient(ellipse 250px 170px at var(--mx,20%) var(--my,0%),rgba(220,235,255,.11),transparent 76%),
+    linear-gradient(152deg,transparent 28%,var(--healthivo-glass-bottom) 75%),
+    var(--healthivo-glass-base)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  backdrop-filter:blur(18px) saturate(145%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(235,245,255,.58),
+    inset 1px 0 3px rgba(220,235,255,.19),
+    inset -1px -1px 3px rgba(220,235,255,.14),
+    inset 0 -5px 14px rgba(8,15,30,.12),
+    0 12px 26px -9px var(--healthivo-glass-shadow),
+    0 4px 8px rgba(6,10,22,.10)!important;
+  transition:box-shadow .32s ease,border-color .32s ease,transform .28s ease;
+}
+.svShell :is(.healthivo-catalog-card,.healthivo-glass-card)::before {
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(125deg,rgba(255,255,255,.075) 0%,transparent 32%,transparent 69%,rgba(216,232,255,.055) 100%);
+}
+.svShell .healthivo-catalog-card h3{overflow-wrap:anywhere;color:var(--color-text-primary)!important}
+.svShell .healthivo-catalog-card p{color:var(--healthivo-glass-label)!important}
+.svShell .healthivo-catalog-card [data-catalog-tag]{background:rgba(152,169,196,.12);border-color:var(--healthivo-glass-edge)!important;color:var(--healthivo-glass-label)!important}
+.svShell .healthivo-catalog-card [data-catalog-price]{color:var(--color-text-primary)!important}
+.svShell .healthivo-catalog-card[data-premium="true"]{border-color:rgba(184,255,54,.36)!important}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .svShell :is(.healthivo-catalog-card,.healthivo-glass-card):hover{border-color:rgba(216,232,255,.65)!important;box-shadow:inset 0 1.5px 1px rgba(235,245,255,.72),inset 1px 0 5px rgba(220,235,255,.22),inset -1px -1px 2px rgba(220,235,255,.20),0 14px 28px -8px var(--healthivo-glass-shadow)!important}
+}
+@media(max-width:639px){.svShell :is(.healthivo-catalog-card,.healthivo-glass-card){border-radius:22px!important;-webkit-backdrop-filter:blur(14px) saturate(135%);backdrop-filter:blur(14px) saturate(135%)}}
+@media(prefers-reduced-motion:reduce){.svShell :is(.healthivo-catalog-card,.healthivo-glass-card){transition:none!important}}
+
 @media(max-width:639px){.healthivo-catalog-actions{justify-content:flex-start;width:100%;gap:6px}.svShell .healthivo-catalog-actions .healthivo-catalog-action{flex:1 1 0;min-height:44px;min-width:58px;font-size:12px}.healthivo-catalog-card{padding:14px!important}.healthivo-catalog-head{flex-wrap:wrap!important}}
 @media(hover:hover){.svShell .healthivo-catalog-actions .healthivo-catalog-action:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-1px)}}

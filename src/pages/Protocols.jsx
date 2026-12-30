@@ -692,7 +692,7 @@ export default function Protocols() {
             {activeModels.map((protocol) => (
               <Card
                 key={protocol.id}
-                className="healthivo-catalog-card bg-[#12121a] border-[#1e1e2a] transition-all"
+                className="healthivo-catalog-card border"
               >
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between mb-3">
