@@ -40,6 +40,17 @@ export default async function (req) {
   }
 
   const service = base44.asServiceRole;
+  const isAnamnese = String(treatment_id || "").startsWith("anamnese-");
+  const patient = await service.entities.Patient.get(patient_id).catch(e => e.status === 404 ? null : Promise.reject(e));
+  if (!patient) return Response.json({ error: 'Paciente não encontrado.' }, { status: 404 });
+  let anamnese = null;
+  if (isAnamnese) {
+    anamnese = await service.entities.Anamnese.get(String(treatment_id).slice(9)).catch(e => e.status === 404 ? null : Promise.reject(e));
+    if (!anamnese || anamnese.patient_id !== patient_id || anamnese.status === 'finalizada') return Response.json({error:'Anamnese inválida ou finalizada.'},{status:400});
+  } else if (treatment_id) {
+    const tratamento = await service.entities.PatientTreatment.get(treatment_id).catch(e => e.status === 404 ? null : Promise.reject(e));
+    if (!tratamento || tratamento.patient_id !== patient_id) return Response.json({error:'Procedimento não corresponde ao paciente.'},{status:400});
+  }
 
   // ── Idempotência: um procedimento não pode gerar duas baixas integrais ──
   if (treatment_id) {
@@ -223,7 +234,9 @@ export default async function (req) {
       await service.entities.Supply.update(id, { current_stock: novoEstoque, status: novoEstoque <= 0 ? 'out_of_stock' : (supply.status === 'out_of_stock' ? 'active' : supply.status) });
     }
 
-    if (treatment_id) {
+    if (anamnese) {
+      await service.entities.Anamnese.update(anamnese.id, { procedimento_realizado: { ...(anamnese.procedimento_realizado || {}), consumo_confirmado: true, data_confirmacao_consumo: new Date().toISOString() } });
+    } else if (treatment_id) {
       const tratamento = await service.entities.PatientTreatment
         .get(treatment_id)
         .catch((e) => (e.status === 404 ? null : Promise.reject(e)));

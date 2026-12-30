@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { SecaoHistoricoClinico, SecaoAvaliacaoEstetica } from "./AnamneseSecoes";
 import MapaFacialPanel from "./MapaFacialPanel";
+import ProtocoloAnamnese from "./ProtocoloAnamnese";
+import ClinicalScribe from "./ClinicalScribe";
 import ConsumoMateriaisModal from "@/components/estoque/ConsumoMateriaisModal";
 
 const labelStyle = { fontSize: 11, color: "#8A8A8A", textTransform: "uppercase", letterSpacing: "0.07em" };
@@ -41,6 +43,7 @@ export default function AnamneseForm({ patient, anamnese, currentUser, onClose, 
     historico_versoes: [],
   });
   const [saveState, setSaveState] = useState("idle");
+  const [queroFinalizar, setQueroFinalizar] = useState(false);
   const [consumoAberto, setConsumoAberto] = useState(false);
   const [consumoConfirmado, setConsumoConfirmado] = useState(Boolean(anamnese?.procedimento_realizado?.consumo_confirmado));
   const dirty = useRef(false);
@@ -113,8 +116,12 @@ export default function AnamneseForm({ patient, anamnese, currentUser, onClose, 
     return () => clearTimeout(t);
   }, [form]);
 
-  const finalizar = async () => {
+  const finalizar = async (consumoAcabouDeConfirmar = false) => {
     if (!form.profissional_id || !profissionais.some(p=>p.id===form.profissional_id)) { window.alert("Selecione um profissional cadastrado antes de finalizar."); return; }
+    if (!consumoAcabouDeConfirmar && !consumoConfirmado && (form.mapa_facial?.objetos || []).some(o => o.etapa==="realizado" && o.insumo_id && Number(o.quantidade)>0)) {
+      if (!idRef.current || saveState==="saving" || saveState==="unsaved") { window.alert("Salve as alterações antes de confirmar o consumo."); return; }
+      setQueroFinalizar(true); setConsumoAberto(true); return;
+    }
     const versao = (form.versao || 1) + 1;
     const historico = [...(form.historico_versoes || []), {
       versao, data: new Date().toISOString(), usuario: currentUser?.full_name || "", acao: "finalizacao",
@@ -179,6 +186,8 @@ export default function AnamneseForm({ patient, anamnese, currentUser, onClose, 
         </div>
       </div>
 
+      <ClinicalScribe value={form.resumo_atendimento || ""} readOnly={somenteLeitura} onChange={resumo=>update({resumo_atendimento:resumo})}/>
+
       <SecaoHistoricoClinico
         historico={form.historico_clinico || {}}
         setHistorico={(h) => update({ historico_clinico: h })}
@@ -191,6 +200,7 @@ export default function AnamneseForm({ patient, anamnese, currentUser, onClose, 
         readOnly={somenteLeitura}
       />
 
+      <ProtocoloAnamnese value={form.avaliacao_estetica || {}} onChange={avaliacao_estetica=>update({avaliacao_estetica})} readOnly={somenteLeitura}/>
       <MapaFacialPanel
         valor={form.mapa_facial || { objetos: [] }}
         onChange={(mapa) => update({ mapa_facial: mapa })}
@@ -255,10 +265,10 @@ export default function AnamneseForm({ patient, anamnese, currentUser, onClose, 
       <div className="svPlate rounded-2xl border border-[#98A9C4]/40 p-4 space-y-2">
         <p className="text-sm font-semibold text-[#DCE3EF]">Consumo real de materiais e estoque</p>
         <p className="text-xs text-[#98A9C4]">As quantidades desenhadas no mapa são apenas planejamento. Ao confirmar os produtos e lotes efetivamente utilizados, o sistema desconta automaticamente o estoque em mL, U ou na unidade configurada, e registra a movimentação.</p>
-        {consumoConfirmado ? <p role="status" className="text-sm text-[#B8FF36]">Consumo confirmado e registrado. Para correções, utilize o fluxo de estorno de materiais.</p> : <Button type="button" variant="outline" disabled={!idRef.current || !form.profissional_id || saveState === "saving" || saveState === "unsaved"} onClick={()=>setConsumoAberto(true)} className="rounded-full border-[#98A9C4] text-[#DCE3EF]">Confirmar produtos utilizados e dar baixa no estoque</Button>}
+        {consumoConfirmado ? <p role="status" className="text-sm text-[#B8FF36]">Consumo confirmado e registrado. Para correções, utilize o fluxo de estorno de materiais.</p> : <Button type="button" variant="outline" disabled={!idRef.current || !form.profissional_id || !profissionais.some(p=>p.id===form.profissional_id) || saveState === "saving" || saveState === "unsaved" || saveState === "error"} onClick={()=>setConsumoAberto(true)} className="rounded-full border-[#98A9C4] text-[#DCE3EF]">Confirmar produtos utilizados e dar baixa no estoque</Button>}
         {!idRef.current && <p className="text-xs text-[#98A9C4]">Salve a anamnese antes de registrar o consumo.</p>}
       </div>
-      {consumoAberto && <ConsumoMateriaisModal patient={patient} treatment={{id:`anamnese-${idRef.current}`,protocolo_nome:form.procedimento_realizado?.procedimentos || "Anamnese HOF"}} initialRows={(form.mapa_facial?.objetos || []).filter(o=>o.insumo_id && Number(o.quantidade)>0 && o.etapa==="realizado").map(o=>({supply_id:o.insumo_id,quantity:String(o.quantidade)}))} onClose={()=>setConsumoAberto(false)} onSaved={async()=>{setConsumoConfirmado(true);setConsumoAberto(false);try{await base44.entities.Anamnese.update(idRef.current,{procedimento_realizado:{...form.procedimento_realizado,consumo_confirmado:true,data_confirmacao_consumo:new Date().toISOString()}});setForm(f=>({...f,procedimento_realizado:{...f.procedimento_realizado,consumo_confirmado:true}}));queryClient.invalidateQueries({queryKey:["anamneses"]});queryClient.invalidateQueries({queryKey:["supplies"]});}catch(e){window.alert("Estoque atualizado, mas a indicação na anamnese não foi salva. Reabra o registro para conferir.")}}} />}
+      {consumoAberto && <ConsumoMateriaisModal patient={patient} treatment={{id:`anamnese-${idRef.current}`,protocolo_nome:form.procedimento_realizado?.procedimentos || "Anamnese HOF"}} initialRows={(form.mapa_facial?.objetos || []).filter(o=>o.insumo_id && Number(o.quantidade)>0 && o.etapa==="realizado").map(o=>({supply_id:o.insumo_id,quantity:String(o.quantidade)}))} onClose={()=>{setConsumoAberto(false);setQueroFinalizar(false)}} onSaved={async()=>{const patch={...form.procedimento_realizado,consumo_confirmado:true,data_confirmacao_consumo:new Date().toISOString()};setConsumoConfirmado(true);setConsumoAberto(false);setForm(f=>({...f,procedimento_realizado:patch}));try{await base44.entities.Anamnese.update(idRef.current,{patient_id:form.patient_id,procedimento_realizado:patch});queryClient.invalidateQueries({queryKey:["anamneses"]});queryClient.invalidateQueries({queryKey:["supplies"]});if(queroFinalizar){const versao=(form.versao||1)+1;const historico=[...(form.historico_versoes||[]),{versao,data:new Date().toISOString(),usuario:currentUser?.full_name||"",acao:"finalizacao"}];const salvo=await persist({procedimento_realizado:patch,status:"finalizada",data_finalizacao:new Date().toISOString(),versao,historico_versoes:historico});if(salvo)setForm(f=>({...f,status:"finalizada",versao,historico_versoes:historico}));}}catch(e){window.alert("Estoque atualizado, mas a indicação na anamnese não foi salva. Reabra o registro para conferir.")}finally{setQueroFinalizar(false)}}} />}
       <div className="flex items-center justify-end gap-2 flex-wrap">
         <Button variant="ghost" onClick={onClose} className="text-gray-400">Fechar</Button>
         {!somenteLeitura && (
@@ -266,7 +276,7 @@ export default function AnamneseForm({ patient, anamnese, currentUser, onClose, 
             <Button variant="outline" onClick={() => persist()} className="border-[#2B2B2B] text-[#B0B0B0]">
               Salvar rascunho
             </Button>
-            <Button onClick={finalizar} className="bg-[#C8A96A] hover:bg-[#D4BC88] text-black">
+            <Button onClick={()=>finalizar()} className="bg-[#C8A96A] hover:bg-[#D4BC88] text-black">
               Finalizar avaliação
             </Button>
           </>

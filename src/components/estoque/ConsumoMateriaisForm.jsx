@@ -70,7 +70,7 @@ export default function ConsumoMateriaisForm({ value, onChange, procedures = [],
   // ── Validação ──
   const erros = {};
   rows.forEach((r) => {
-    if (!r.supply_id) return;
+    if (!r.supply_id) { erros[r.key] = "Selecione um produto"; return; }
     const sup = supplies.find((s) => s.id === r.supply_id);
     if (!sup) { erros[r.key] = "Produto não encontrado no estoque"; return; }
     const conteudo = conteudoDoProduto(sup);

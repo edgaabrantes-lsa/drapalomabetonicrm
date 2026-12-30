@@ -100,6 +100,12 @@
         },
         "orientacoes_fornecidas": {
           "type": "string"
+        },
+        "procedimento_catalogo": {
+          "type": "string"
+        },
+        "protocolo_catalogo": {
+          "type": "string"
         }
       }
     },
@@ -122,6 +128,9 @@
           "items": {
             "type": "object"
           }
+        },
+        "rosto_referencia": {
+          "type": "string"
         }
       }
     },
@@ -156,6 +165,14 @@
         },
         "observacoes": {
           "type": "string"
+        },
+        "consumo_confirmado": {
+          "type": "boolean",
+          "default": false
+        },
+        "data_confirmacao_consumo": {
+          "type": "string",
+          "format": "date-time"
         }
       }
     },
@@ -189,6 +206,10 @@
     },
     "observacoes": {
       "type": "string"
+    },
+    "resumo_atendimento": {
+      "type": "string",
+      "description": "Resumo clínico revisado e aprovado pelo profissional."
     }
   },
   "required": [
