@@ -105,3 +105,21 @@
 }
 @media(max-width:380px){.svBrand{max-width:118px}.svTop .svSwitch{width:59px}}
 @media(prefers-reduced-motion:no-preference){.healthivo-map-tools.is-open{animation:svFadeIn .24s cubic-bezier(.22,1,.36,1)}.svSearch:active{transform:scale(.93)}}
+
+/* Ações claras do catálogo: acabamento Liquid Glass e toque confortável no celular. */
+.healthivo-catalog-actions{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap;flex:0 0 auto;max-width:100%}
+.svShell .healthivo-catalog-actions .healthivo-catalog-action{min-height:40px;min-width:61px;padding:5px 10px;border:1px solid var(--action-border);border-radius:13px;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.005em;line-height:1.2;color:var(--action-text)!important;background:linear-gradient(155deg,#ffffff30,transparent 57%),var(--action-bg)!important;box-shadow:inset 0 1px 1px #ffffff65,inset 0 -2px 6px #11152225,0 5px 13px -6px #11152299!important;backdrop-filter:blur(12px);cursor:pointer}
+.healthivo-catalog-action.is-start{--action-bg:#B8FF3633;--action-border:#B8FF3699;--action-text:#C9FF76}
+.healthivo-catalog-action.is-edit{--action-bg:#98C8FA35;--action-border:#A1CCF690;--action-text:#C9E3FF}
+.healthivo-catalog-action.is-delete{--action-bg:#FF9A9A2B;--action-border:#FF9A9A80;--action-text:#FFC0C0}
+.light .healthivo-catalog-action.is-start{--action-bg:#B8FF3670;--action-border:#70A820;--action-text:#294700}
+.light .healthivo-catalog-action.is-edit{--action-bg:#B4D8FF9C;--action-border:#6798C6;--action-text:#173E63}
+.light .healthivo-catalog-action.is-delete{--action-bg:#FFB5B585;--action-border:#BA6969;--action-text:#7B2525}
+.svShell .healthivo-catalog-action:focus-visible{outline:2px solid var(--action-text);outline-offset:3px}
+.svShell .healthivo-catalog-action:disabled{opacity:.5;cursor:not-allowed}
+.healthivo-catalog-card{min-width:0;background-color:#1E263B!important;border-color:#53668490!important}
+.healthivo-catalog-card h3{overflow-wrap:anywhere}
+.light .healthivo-catalog-card{background-color:#DCE3EF!important;border-color:#53668470!important}
+.light .healthivo-catalog-card h3,.light .healthivo-catalog-card p{color:#1E263B!important}
+@media(max-width:639px){.healthivo-catalog-actions{justify-content:flex-start;width:100%;gap:6px}.svShell .healthivo-catalog-actions .healthivo-catalog-action{flex:1 1 0;min-height:44px;min-width:58px;font-size:12px}.healthivo-catalog-card{padding:14px!important}.healthivo-catalog-head{flex-wrap:wrap!important}}
+@media(hover:hover){.svShell .healthivo-catalog-actions .healthivo-catalog-action:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-1px)}}

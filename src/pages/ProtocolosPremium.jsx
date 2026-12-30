@@ -1,4 +1,7 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { usePermissions } from "@/lib/PermissionsContext";
+import CatalogActions from "@/components/catalogo/CatalogActions";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -19,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Syringe, Sparkles, Search, Plus, Edit, Trash2, Check, Download } from "lucide-react";
+import { Syringe, Sparkles, Search, Plus, Check, Download } from "lucide-react";
 
 const fmtBRL = (v) => (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -35,14 +38,19 @@ const CATEGORIAS_PROC = [
 // ─── Aba Procedimentos ──────────────────────────────────────────────────────
 function ProcedimentosTab() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { user, hasMenu, hasAction } = usePermissions();
+  const canManage = user?.role === "admin";
+  const canStart = hasMenu("AnamnesePacientes") && hasAction("ver_anamnese") && hasAction("criar");
+  const [actionError, setActionError] = useState("");
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
-  const { data: procedimentos, isLoading } = useQuery({
+  const { data: procedimentos, isLoading, isError, refetch } = useQuery({
     queryKey: ["procedures-oficial"],
-    queryFn: () => base44.entities.Procedure.list(),
+    queryFn: () => base44.entities.Procedure.list("name", 1000),
   });
 
   const saveMutation = useMutation({
@@ -51,18 +59,21 @@ function ProcedimentosTab() {
         ? base44.entities.Procedure.update(id, data)
         : base44.entities.Procedure.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries(["procedures-oficial"]);
+      queryClient.invalidateQueries({queryKey:["procedures-oficial"]});
+      queryClient.invalidateQueries({queryKey:["procedures"]});
       setDialogOpen(false);
       setEditing(null);
     },
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.Procedure.delete(id),
-    onSuccess: () => queryClient.invalidateQueries(["procedures-oficial"]),
+    mutationFn: (id) => base44.entities.Procedure.update(id, {status:"inactive"}),
+    onSuccess: () => { queryClient.invalidateQueries({queryKey:["procedures-oficial"]}); queryClient.invalidateQueries({queryKey:["procedures"]}); },
+    onError: () => setActionError("Não foi possível excluir o procedimento. Tente novamente."),
   });
 
-  const filtered = (procedimentos || [])
+  const procedureRows = Array.isArray(procedimentos) ? procedimentos : (procedimentos?.items || []);
+  const filtered = procedureRows
     .filter((p) => p.status !== "inactive")
     .filter((p) => {
       const matchSearch = p.name?.toLowerCase().includes(search.toLowerCase()) ||
@@ -72,12 +83,12 @@ function ProcedimentosTab() {
     })
     .sort((a, b) => (a.linha || "").localeCompare(b.linha || "") || a.name.localeCompare(b.name));
 
-  const linhas = [...new Set((procedimentos || []).map((p) => p.linha).filter(Boolean))];
+  
 
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
-        <div className="flex gap-3 flex-1">
+        <div className="flex flex-col sm:flex-row gap-3 flex-1 min-w-0">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#555" }} />
             <Input
@@ -88,7 +99,7 @@ function ProcedimentosTab() {
             />
           </div>
           <Select value={catFilter} onValueChange={setCatFilter}>
-            <SelectTrigger className="w-44">
+            <SelectTrigger className="w-full sm:w-44">
               <SelectValue placeholder="Categoria" />
             </SelectTrigger>
             <SelectContent>
@@ -100,16 +111,22 @@ function ProcedimentosTab() {
           </Select>
         </div>
         <Button
+          disabled={!canManage}
           className="gap-2"
-          style={{ backgroundColor: "#C8A96A", color: "#0A0A0A" }}
+          style={{ backgroundColor: "#B8FF36", color: "#111522" }}
           onClick={() => { setEditing(null); setDialogOpen(true); }}
         >
           <Plus className="w-4 h-4" /> Novo Procedimento
         </Button>
       </div>
 
+      {actionError && <p role="alert" className="text-sm text-red-400">{actionError}</p>}
       {isLoading ? (
-        <p className="text-sm" style={{ color: "#666" }}>Carregando procedimentos...</p>
+        <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Carregando procedimentos...</p>
+      ) : isError ? (
+        <p role="alert" className="text-sm">Não foi possível carregar o catálogo. <button onClick={()=>refetch()} className="underline">Tentar novamente</button></p>
+      ) : filtered.length === 0 ? (
+        <p className="text-sm" style={{color:"var(--color-text-muted)"}}>Nenhum procedimento encontrado.</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((proc) => {
@@ -117,10 +134,10 @@ function ProcedimentosTab() {
             return (
               <div
                 key={proc.id}
-                className="rounded-lg border p-5 transition-all hover:border-[#3A3A3A]"
+                className="healthivo-catalog-card rounded-lg border p-5 transition-all hover:border-[#3A3A3A]"
                 style={{ backgroundColor: "#1A1A1A", borderColor: "#2B2B2B" }}
               >
-                <div className="flex items-start justify-between gap-2 mb-2">
+                <div className="healthivo-catalog-head flex items-start justify-between gap-2 mb-3">
                   <div className="flex flex-wrap gap-1.5">
                     {proc.linha && (
                       <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "#C8A96A" }}>
@@ -128,20 +145,12 @@ function ProcedimentosTab() {
                       </span>
                     )}
                   </div>
-                  <div className="flex gap-1">
-                    <button
-                      onClick={() => { setEditing(proc); setDialogOpen(true); }}
-                      className="p-1.5 rounded hover:bg-white/5 transition-colors"
-                    >
-                      <Edit className="w-3.5 h-3.5" style={{ color: "#888" }} />
-                    </button>
-                    <button
-                      onClick={() => deleteMutation.mutate(proc.id)}
-                      className="p-1.5 rounded hover:bg-red-500/10 transition-colors"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" style={{ color: "#EF4444" }} />
-                    </button>
-                  </div>
+                  <CatalogActions
+                    onStart={canStart ? () => navigate("/AnamnesePacientes?catalog_type=procedure&catalog_id="+encodeURIComponent(proc.id)) : undefined}
+                    onEdit={canManage ? () => { setEditing(proc); setDialogOpen(true); } : undefined}
+                    onDelete={canManage ? () => { if(window.confirm("Excluir "+proc.name+" do catálogo? O histórico dos pacientes será preservado.")){setActionError("");deleteMutation.mutate(proc.id);} } : undefined}
+                    disabled={deleteMutation.isPending}
+                  />
                 </div>
                 <h3 className="text-base font-semibold mb-1" style={{ color: "#FFFFFF" }}>{proc.name}</h3>
                 {proc.description && (
@@ -189,11 +198,12 @@ function ProcedimentosTab() {
       )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto w-[calc(100vw-24px)]">
           <DialogHeader>
             <DialogTitle>{editing ? "Editar Procedimento" : "Novo Procedimento"}</DialogTitle>
           </DialogHeader>
           <ProcedimentoForm
+            key={editing?.id || "novo-procedimento"}
             procedimento={editing}
             onSubmit={(data) =>
               saveMutation.mutate({ id: editing?.id, data })
@@ -292,12 +302,17 @@ function ProcedimentoForm({ procedimento, onSubmit, onCancel }) {
 // ─── Aba Protocolos ──────────────────────────────────────────────────────────
 function ProtocolosTab() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { user, hasMenu, hasAction } = usePermissions();
+  const canManage = user?.role === "admin";
+  const canStart = hasMenu("AnamnesePacientes") && hasAction("ver_anamnese") && hasAction("criar");
+  const [actionError, setActionError] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
-  const { data: protocolos, isLoading } = useQuery({
+  const { data: protocolos, isLoading, isError, refetch } = useQuery({
     queryKey: ["protocolos-premium-oficial"],
-    queryFn: () => base44.entities.ProtocoloPremium.list(),
+    queryFn: () => base44.entities.ProtocoloPremium.list("nome", 1000),
   });
 
   const saveMutation = useMutation({
@@ -306,18 +321,21 @@ function ProtocolosTab() {
         ? base44.entities.ProtocoloPremium.update(id, data)
         : base44.entities.ProtocoloPremium.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries(["protocolos-premium-oficial"]);
+      queryClient.invalidateQueries({queryKey:["protocolos-premium-oficial"]});
+      queryClient.invalidateQueries({queryKey:["protocolos-premium"]});
       setDialogOpen(false);
       setEditing(null);
     },
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.ProtocoloPremium.delete(id),
-    onSuccess: () => queryClient.invalidateQueries(["protocolos-premium-oficial"]),
+    mutationFn: (id) => base44.entities.ProtocoloPremium.update(id, {status:"inativo"}),
+    onSuccess: () => { queryClient.invalidateQueries({queryKey:["protocolos-premium-oficial"]}); queryClient.invalidateQueries({queryKey:["protocolos-premium"]}); },
+    onError: () => setActionError("Não foi possível excluir o protocolo. Tente novamente."),
   });
 
-  const list = (protocolos || [])
+  const protocolRows = Array.isArray(protocolos) ? protocolos : (protocolos?.items || []);
+  const list = protocolRows
     .filter((p) => p.status !== "inativo")
     .sort((a, b) => (a.nome || "").localeCompare(b.nome || ""));
 
@@ -325,16 +343,22 @@ function ProtocolosTab() {
     <div className="space-y-5">
       <div className="flex justify-end">
         <Button
+          disabled={!canManage}
           className="gap-2"
-          style={{ backgroundColor: "#C8A96A", color: "#0A0A0A" }}
+          style={{ backgroundColor: "#B8FF36", color: "#111522" }}
           onClick={() => { setEditing(null); setDialogOpen(true); }}
         >
           <Plus className="w-4 h-4" /> Novo Protocolo
         </Button>
       </div>
 
+      {actionError && <p role="alert" className="text-sm text-red-400">{actionError}</p>}
       {isLoading ? (
-        <p className="text-sm" style={{ color: "#666" }}>Carregando protocolos...</p>
+        <p className="text-sm" style={{ color:"var(--color-text-muted)" }}>Carregando protocolos...</p>
+      ) : isError ? (
+        <p role="alert" className="text-sm">Não foi possível carregar o catálogo. <button onClick={()=>refetch()} className="underline">Tentar novamente</button></p>
+      ) : list.length === 0 ? (
+        <p className="text-sm" style={{color:"var(--color-text-muted)"}}>Nenhum protocolo encontrado.</p>
       ) : (
         <div className="grid gap-5 lg:grid-cols-2">
           {list.map((proto) => {
@@ -345,27 +369,23 @@ function ProtocolosTab() {
             return (
               <div
                 key={proto.id}
-                className="rounded-xl border p-6 transition-all hover:border-[#3A3A3A] relative overflow-hidden"
+                className="healthivo-catalog-card rounded-xl border p-6 transition-all hover:border-[#3A3A3A] relative"
                 style={{
                   backgroundColor: proto.destaque ? "#1C1813" : "#1A1A1A",
                   borderColor: proto.destaque ? "rgba(200,169,106,0.35)" : "#2B2B2B",
                 }}
               >
-                {proto.destaque && (
-                  <div className="absolute top-4 right-4 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider" style={{ color: "#C8A96A" }}>
-                    <Sparkles className="w-3 h-3" /> Premium
+                <div className="healthivo-catalog-head flex items-start justify-between flex-wrap gap-3 mb-3">
+                  <div>
+                    {proto.destaque && <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider mb-1" style={{color:"#B8FF36"}}><Sparkles className="w-3 h-3"/> Premium</div>}
+                    <h3 className="text-lg font-semibold" style={{color:"var(--color-text-primary)"}}>{proto.nome}</h3>
                   </div>
-                )}
-                <div className="flex items-start justify-between gap-3 pr-20">
-                  <h3 className="text-lg font-semibold pr-2" style={{ color: "#FFFFFF" }}>{proto.nome}</h3>
-                  <div className="flex gap-1">
-                    <button onClick={() => { setEditing(proto); setDialogOpen(true); }} className="p-1.5 rounded hover:bg-white/5 transition-colors">
-                      <Edit className="w-3.5 h-3.5" style={{ color: "#888" }} />
-                    </button>
-                    <button onClick={() => deleteMutation.mutate(proto.id)} className="p-1.5 rounded hover:bg-red-500/10 transition-colors">
-                      <Trash2 className="w-3.5 h-3.5" style={{ color: "#EF4444" }} />
-                    </button>
-                  </div>
+                  <CatalogActions
+                    onStart={canStart ? () => navigate("/AnamnesePacientes?catalog_type=premium&catalog_id="+encodeURIComponent(proto.id)) : undefined}
+                    onEdit={canManage ? () => {setEditing(proto);setDialogOpen(true);} : undefined}
+                    onDelete={canManage ? () => {if(window.confirm("Excluir "+proto.nome+" do catálogo? O histórico dos pacientes será preservado.")){setActionError("");deleteMutation.mutate(proto.id);}} : undefined}
+                    disabled={deleteMutation.isPending}
+                  />
                 </div>
                 <p className="text-sm mt-1 mb-4" style={{ color: "#B0B0B0" }}>{proto.objetivo}</p>
 
@@ -455,11 +475,12 @@ function ProtocolosTab() {
       )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto w-[calc(100vw-24px)]">
           <DialogHeader>
             <DialogTitle>{editing ? "Editar Protocolo" : "Novo Protocolo"}</DialogTitle>
           </DialogHeader>
           <ProtocoloForm
+            key={editing?.id || "novo-protocolo"}
             protocolo={editing}
             onSubmit={(data) => saveMutation.mutate({ id: editing?.id, data })}
             onCancel={() => { setDialogOpen(false); setEditing(null); }}
