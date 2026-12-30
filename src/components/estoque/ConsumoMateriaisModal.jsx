@@ -4,8 +4,8 @@ import { T, S } from "@/lib/designTokens";
 import { X, AlertTriangle, Check } from "lucide-react";
 import ConsumoMateriaisForm, { novaLinhaConsumo } from "./ConsumoMateriaisForm";
 
-export default function ConsumoMateriaisModal({ patient, treatment, onClose, onSaved }) {
-  const [rows, setRows] = useState([novaLinhaConsumo({ procedure_name: treatment?.protocolo_nome || "" })]);
+export default function ConsumoMateriaisModal({ patient, treatment, initialRows, onClose, onSaved }) {
+  const [rows, setRows] = useState(() => initialRows?.length ? initialRows.map(r => novaLinhaConsumo({...r, procedure_name: treatment?.protocolo_nome || ""})) : [novaLinhaConsumo({ procedure_name: treatment?.protocolo_nome || "" })]);
   const [valido, setValido] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState(null);
@@ -35,7 +35,7 @@ export default function ConsumoMateriaisModal({ patient, treatment, onClose, onS
           data.alertas.map((a) => `• ${a.supply_name}: ${a.restante} ${a.unidade} (mínimo ${a.minimo})`).join("\n"),
         );
       }
-      onSaved?.();
+      onSaved?.(data);
       onClose();
     } catch (e) {
       setErro(e.message);
