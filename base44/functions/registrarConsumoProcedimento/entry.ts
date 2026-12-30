@@ -125,6 +125,23 @@ export default async function (req) {
     planejado.push({ supply, batch, qty, qtyEstoque, unidade, conteudo });
   }
 
+  // Valida a soma por produto e lote: vários pontos faciais podem usar o mesmo frasco.
+  // Sem agregação, cada linha isolada poderia passar na validação e consumir saldo excessivo.
+  const totaisProduto = new Map();
+  const totaisLote = new Map();
+  for (const p of planejado) {
+    totaisProduto.set(p.supply.id, (totaisProduto.get(p.supply.id) || 0) + p.qtyEstoque);
+    if (p.batch) totaisLote.set(p.batch.id, (totaisLote.get(p.batch.id) || 0) + p.qtyEstoque);
+  }
+  for (const p of planejado) {
+    if (totaisProduto.get(p.supply.id) > Number(p.supply.current_stock || 0) + 0.0001) {
+      return Response.json({ error: `Saldo total insuficiente para ${p.supply.name}` }, { status: 400 });
+    }
+    if (p.batch && totaisLote.get(p.batch.id) > Number(p.batch.quantity_remaining ?? p.batch.quantity ?? 0) + 0.0001) {
+      return Response.json({ error: `Saldo total insuficiente no lote ${p.batch.batch_number}` }, { status: 400 });
+    }
+  }
+
   // ── Execução com rollback: nunca confirmar baixa parcial ──
   const criados = { movimentos: [], consumos: [] };
   const originais = [];
