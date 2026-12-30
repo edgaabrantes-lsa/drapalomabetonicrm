@@ -56,3 +56,8 @@
 @media(hover:hover){.svPage .healthivo-tabs [role=tab]:hover{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:no-preference){.svPage{animation-duration:.58s!important;animation-timing-function:cubic-bezier(.22,1,.36,1)!important}.svPage .svPlate,.svPage .bg-card{animation-duration:.62s!important;animation-timing-function:cubic-bezier(.22,1,.36,1)!important}.svPage [role=tabpanel][data-state=active]{animation:svIn .48s cubic-bezier(.22,1,.36,1) both}.svDrawer[open]{animation-duration:.5s!important}.svDock i{transition-duration:.55s!important}}
 @media(prefers-reduced-motion:reduce){.svPage .healthivo-tabs [role=tab]{transition:none!important}}
+
+.healthivo-anamnese > div[style*="background-color"],.healthivo-map-panel{border-radius:24px!important;background:linear-gradient(145deg,#DCE3EF16,#98A9C40a),rgba(30,38,59,.68)!important;border:1px solid #98A9C45a!important;box-shadow:inset 0 1px #ffffff45,0 16px 32px #11152255!important;backdrop-filter:blur(16px)}
+.healthivo-anamnese :is(input,select,textarea,button){border-radius:15px!important;transition:background-color .35s,box-shadow .35s,transform .22s}
+@media(hover:hover){.healthivo-anamnese button:not(:disabled):hover{transform:translateY(-2px)}}
+@media(max-width:767px){.healthivo-map-panel{padding:10px!important}.healthivo-map-panel svg{max-width:100%}}

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,6 +24,7 @@ const estadoSalvamento = {
 
 export default function AnamneseForm({ patient, anamnese, currentUser, onClose, onSaved }) {
   const queryClient = useQueryClient();
+  const {data: profissionais=[]} = useQuery({queryKey:["professionals"],queryFn:()=>base44.entities.Professional.list()});
   const [form, setForm] = useState(() => anamnese || {
     patient_id: patient?.id,
     patient_name: patient?.full_name || "",
@@ -110,6 +111,7 @@ export default function AnamneseForm({ patient, anamnese, currentUser, onClose, 
   }, [form]);
 
   const finalizar = async () => {
+    if (!form.profissional_id || !profissionais.some(p=>p.id===form.profissional_id)) { window.alert("Selecione um profissional cadastrado antes de finalizar."); return; }
     const versao = (form.versao || 1) + 1;
     const historico = [...(form.historico_versoes || []), {
       versao, data: new Date().toISOString(), usuario: currentUser?.full_name || "", acao: "finalizacao",
@@ -133,7 +135,7 @@ export default function AnamneseForm({ patient, anamnese, currentUser, onClose, 
   const est = estadoSalvamento[saveState];
 
   return (
-    <div className="space-y-4 w-full min-w-0">
+    <div className="space-y-4 w-full min-w-0 healthivo-anamnese">
       {/* Cabeçalho / identificação */}
       <div style={{ backgroundColor: "#121212", border: "1px solid #2B2B2B", borderRadius: 8, padding: 14 }} className="min-w-0">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 min-w-0">
@@ -160,13 +162,10 @@ export default function AnamneseForm({ patient, anamnese, currentUser, onClose, 
           </div>
           <div>
             <Label style={labelStyle}>Profissional</Label>
-            <Input
-              value={form.profissional_nome || ""}
-              disabled={somenteLeitura}
-              onChange={(e) => update({ profissional_nome: e.target.value })}
-              className="bg-[#0A0A0A] border-[#2B2B2B] text-white mt-1"
-              style={{ height: 32, fontSize: 12 }}
-            />
+            <select aria-label="Profissional responsável" value={form.profissional_id || ""} disabled={somenteLeitura} onChange={e=>{const prof=profissionais.find(p=>p.id===e.target.value);update({profissional_id:e.target.value,profissional_nome:prof?.name||""})}} className="w-full mt-1 rounded-xl border border-[#98A9C4]/40 bg-[#1E263B] text-[#DCE3EF] px-3" style={{minHeight:44,fontSize:13}}>
+              <option value="">Selecione um profissional cadastrado</option>
+              {profissionais.map(p=><option key={p.id} value={p.id}>{p.name}{p.specialty?` — ${p.specialty}`:""}</option>)}
+            </select>
           </div>
         </div>
         <div className="flex items-center justify-between mt-3 flex-wrap gap-2">

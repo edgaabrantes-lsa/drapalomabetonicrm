@@ -54,9 +54,9 @@ export default function MapaFacialEditor({
   const compacto = viewport.w < 768;
   // Área de marcação: generosa no desktop/tablet e enquadrada (cabe na tela) no celular.
   const alturaLimite = compacto
-    ? Math.max(280, Math.min(460, Math.round(viewport.h * 0.44)))
+    ? Math.max(360, Math.min(660, Math.round(viewport.h * 0.68)))
     : Math.max(440, Math.min(1200, Math.round(viewport.h - 150)));
-  const recuoLateral = compacto ? 26 : 12;
+  const recuoLateral = compacto ? 4 : 12;
 
   useEffect(() => {
     const aoRedimensionar = () => setViewport({ w: window.innerWidth, h: window.innerHeight });

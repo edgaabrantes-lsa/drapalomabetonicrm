@@ -42,7 +42,7 @@ function Botao({ children, onClick, variante = "ghost", disabled }) {
  * Caixa de observação de UMA marcação.
  * Desktop/tablet: cartão próximo ao objeto. Celular: painel inferior.
  */
-export default function MapaObservacaoPopover({ objeto, procedimentos = [], somenteLeitura, onSalvar, onExcluir, onFechar, ancora }) {
+export default function MapaObservacaoPopover({ objeto, procedimentos = [], insumos = [], somenteLeitura, onSalvar, onExcluir, onFechar, ancora }) {
   const original = {
     procedimento: objeto?.procedimento || "",
     regiao: objeto?.regiao || "",
@@ -50,6 +50,10 @@ export default function MapaObservacaoPopover({ objeto, procedimentos = [], some
     cor: objeto?.cor || "#C8A96A",
     espessura: objeto?.espessura || 4,
     texto: objeto?.texto || "",
+    produto: objeto?.produto || "",
+    quantidade: objeto?.quantidade ?? "",
+    unidade: objeto?.unidade || "ml",
+    insumo_id: objeto?.insumo_id || "",
   };
   const [draft, setDraft] = useState(original);
   const [compacto, setCompacto] = useState(() => (typeof window !== "undefined" ? window.innerWidth < 768 : false));
@@ -69,6 +73,7 @@ export default function MapaObservacaoPopover({ objeto, procedimentos = [], some
   };
 
   const salvar = () => {
+    if (draft.quantidade !== "" && (!Number.isFinite(Number(draft.quantidade)) || Number(draft.quantidade) < 0)) return;
     onSalvar({ ...draft, observacao: draft.observacao.trim() });
   };
 
@@ -93,6 +98,7 @@ export default function MapaObservacaoPopover({ objeto, procedimentos = [], some
             <span style={rotulo}>Região</span>
             <p style={{ fontSize: 12, color: "#FFFFFF" }}>{objeto?.regiao || "—"}</p>
           </div>
+          <div><span style={rotulo}>Produto / quantidade</span><p style={{fontSize:12,color:"#DCE3EF"}}>{objeto?.produto||"—"} · {objeto?.quantidade||"—"} {objeto?.unidade||""}</p></div>
           <div>
             <span style={rotulo}>Observação</span>
             <p style={{ fontSize: 12, color: "#B0B0B0", whiteSpace: "pre-wrap" }}>{objeto?.observacao || "—"}</p>
@@ -117,6 +123,17 @@ export default function MapaObservacaoPopover({ objeto, procedimentos = [], some
             </select>
           </div>
 
+          <div><span style={rotulo}>Produto planejado</span>
+            <select value={draft.insumo_id} onChange={e=>{const item=insumos.find(i=>i.id===e.target.value);editar({insumo_id:e.target.value,produto:item?.name||draft.produto,unidade:item?.unidade_consumo||item?.unit||draft.unidade})}} style={campo}>
+              <option value="">Selecionar produto do estoque</option>{insumos.map(i=><option key={i.id} value={i.id}>{i.name}</option>)}
+            </select>
+            <input value={draft.produto} onChange={e=>editar({produto:e.target.value,insumo_id:""})} placeholder="Toxina botulínica, bioestimulador, ácido hialurônico..." style={{...campo,marginTop:6}} />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <label><span style={rotulo}>Quantidade</span><input type="number" min="0" step="any" inputMode="decimal" value={draft.quantidade} onChange={e=>editar({quantidade:e.target.value})} style={campo}/></label>
+            <label><span style={rotulo}>Unidade</span><select value={draft.unidade} onChange={e=>editar({unidade:e.target.value})} style={campo}>{["ml","u","mg","un","amp","fr"].map(u=><option key={u} value={u}>{u==="u"?"U (unidades)":u==="ml"?"mL":u}</option>)}</select></label>
+          </div>
+          <p style={{fontSize:11,color:"#98A9C4"}}>Planejamento não movimenta estoque. Confirme o consumo efetivo no procedimento realizado.</p>
           <div>
             <span style={rotulo}>Região facial</span>
             <select value={draft.regiao} onChange={(e) => editar({ regiao: e.target.value })} style={campo}>

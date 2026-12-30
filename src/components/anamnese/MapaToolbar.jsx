@@ -17,7 +17,10 @@ const btn = (ativo) => ({
 const linha = {
   display: "flex",
   alignItems: "center",
-  flexWrap: "wrap",
+  flexWrap: "nowrap",
+  overflowX: "auto",
+  maxWidth: "100%",
+  WebkitOverflowScrolling: "touch",
   gap: 6,
   paddingBottom: 2,
 };

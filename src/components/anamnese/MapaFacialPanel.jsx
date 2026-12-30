@@ -27,6 +27,7 @@ export default function MapaFacialPanel({ valor = {}, onChange, readOnly }) {
   const refazerLista = useRef([]);
   const rajada = useRef({ at: 0 });
 
+  const { data: insumos = [] } = useQuery({ queryKey: ["supplies"], queryFn: () => base44.entities.Supply.list() });
   const { data: procedures = [] } = useQuery({
     queryKey: ["procedures"],
     queryFn: () => base44.entities.Procedure.list(),
@@ -106,7 +107,7 @@ export default function MapaFacialPanel({ valor = {}, onChange, readOnly }) {
   const comObservacao = objetos.filter((o) => (o.observacao || "").trim()).length;
 
   return (
-    <div className="space-y-3" style={{ backgroundColor: "#121212", border: "1px solid #2B2B2B", borderRadius: 8, padding: 14 }}>
+    <div className="space-y-3 healthivo-map-panel svPlate" style={{ padding: 14 }}>
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <p style={{ fontSize: 12, fontWeight: 600, color: "#C8A96A", letterSpacing: "0.06em", textTransform: "uppercase" }}>
@@ -173,6 +174,7 @@ export default function MapaFacialPanel({ valor = {}, onChange, readOnly }) {
             key={emObservacao.id}
             objeto={emObservacao}
             procedimentos={procedimentos}
+            insumos={insumos}
             somenteLeitura={readOnly}
             onSalvar={salvarObservacao}
             onExcluir={() => excluirObjeto(emObservacao.id)}
