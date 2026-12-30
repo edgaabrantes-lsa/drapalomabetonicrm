@@ -5,7 +5,7 @@ import('./bootstrap.jsx').catch((error) => {
   const panel = document.getElementById('healthivo-startup');
   const message = document.getElementById('healthivo-startup-message');
   const code = document.getElementById('healthivo-startup-code');
-  if (message) message.textContent = 'Um arquivo do aplicativo não pôde ser carregado. Seus dados continuam preservados.';
-  if (code) code.textContent = 'Diagnóstico: módulo indisponível';
+  if (message) message.textContent = 'Falha no carregamento: ' + String(error?.message || error).slice(0,240) + '. Seus dados continuam preservados.';
+  if (code) code.textContent = 'Diagnóstico: módulo indisponível / ' + (error?.name || 'erro');
   if (panel) panel.style.display = 'flex';
 });
