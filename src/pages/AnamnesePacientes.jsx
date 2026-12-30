@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearchParams, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import AnamnesePainel from "@/components/anamnese/AnamnesePainel";
 import AnamnesePacientesLista from "@/components/anamnese/AnamnesePacientesLista";
 import { usePermissions } from "@/lib/PermissionsContext";
@@ -118,11 +118,12 @@ export default function AnamnesePacientes() {
       </div>
 
       <Dialog open={!!paciente} onOpenChange={(o) => { if (!o) setPaciente(null); }}>
-        <DialogContent className="svClinical text-white w-[calc(100vw-16px)] max-w-5xl max-h-[92vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6" style={{ backgroundColor: "#1A1A1A", borderColor: "#2B2B2B" }}>
-          <DialogHeader>
-            <DialogTitle style={{ fontSize: 16, fontWeight: 600, color: "#FFFFFF" }}>
+        <DialogContent className="svClinical healthivo-anamnese-dialog">
+          <DialogHeader className="healthivo-anamnese-dialog-header">
+            <DialogTitle className="healthivo-anamnese-dialog-title">
               Anamnese — {paciente?.full_name}
             </DialogTitle>
+            <DialogDescription className="sr-only">Histórico de avaliações clínicas e autorizações do atendimento.</DialogDescription>
           </DialogHeader>
           {paciente && <AnamnesePainel patient={paciente} currentUser={user} initialCatalog={initialCatalog} />}
         </DialogContent>

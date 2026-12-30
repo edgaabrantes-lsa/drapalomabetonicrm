@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { format, parseISO } from "date-fns";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import AnamneseForm from "./AnamneseForm";
 
 const STATUS = {
@@ -33,15 +33,15 @@ export default function AnamnesePainel({ patient, currentUser, compacto = false,
   const fechar = () => { setAberta(null); setNova(false); };
 
   return (
-    <div className="space-y-3"><Consentimento patient={patient}/>
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <p style={{ fontSize: 12, color: "#B0B0B0" }}>
+    <div className="space-y-3 healthivo-anamnese-history"><Consentimento patient={patient}/>
+      <div className="healthivo-anamnese-history-heading flex items-center justify-between gap-2 flex-wrap">
+        <p className="healthivo-anamnese-count">
           {lista.length} avaliação(ões) registrada(s) para {patient?.full_name}
         </p>
         <button
           type="button"
           onClick={() => setNova(true)}
-          style={{ background: "#C8A96A", color: "#000", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, padding: "7px 16px", cursor: "pointer" }}
+          className="healthivo-anamnese-new"
         >
           + Nova anamnese
         </button>
@@ -52,12 +52,13 @@ export default function AnamnesePainel({ patient, currentUser, compacto = false,
           <div className="inline-block w-5 h-5 border-2 border-[#2B2B2B] border-t-[#C8A96A] rounded-full animate-spin" />
         </div>
       ) : lista.length === 0 ? (
-        <div style={{ backgroundColor: "#121212", border: "1px solid #2B2B2B", borderRadius: 8, padding: 28, textAlign: "center" }}>
+        <div className="healthivo-anamnese-empty">
           <p style={{ fontSize: 13, color: "#666666" }}>Nenhuma anamnese registrada</p>
           <p style={{ fontSize: 11, color: "#555555", marginTop: 4 }}>Crie a primeira avaliação clínica desta paciente.</p>
         </div>
       ) : (
-        <div style={{ backgroundColor: "#121212", border: "1px solid #2B2B2B", borderRadius: 8, overflowX: "auto" }}>
+        <>
+        <div className="healthivo-anamnese-table">
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: compacto ? 420 : 620 }}>
             <thead>
               <tr style={{ borderBottom: "1px solid #2B2B2B" }}>
@@ -77,21 +78,41 @@ export default function AnamnesePainel({ patient, currentUser, compacto = false,
                     </td>
                     <td style={{ padding: "10px 12px", fontSize: 12, color: "#B0B0B0" }}>{a.profissional_nome || "—"}</td>
                     <td style={{ padding: "10px 12px", fontSize: 12, color: "#666666" }}>v{a.versao || 1}</td>
-                    <td style={{ padding: "10px 12px", fontSize: 11, color: "#C8A96A" }}>Abrir</td>
+                    <td style={{ padding: "10px 12px" }}><button type="button" className="healthivo-anamnese-open" aria-label={`Abrir anamnese de ${fmt(a.data_avaliacao)}`} onClick={(e)=>{e.stopPropagation();setAberta(a)}}>Abrir</button></td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
+        <ul className="healthivo-anamnese-mobile-list" aria-label="Avaliações registradas">
+          {lista.map((a) => {
+            const st = STATUS[a.status] || STATUS.rascunho;
+            return (
+              <li key={a.id} className="healthivo-anamnese-entry">
+                <div className="healthivo-anamnese-entry-top">
+                  <div><span className="healthivo-anamnese-field">Data</span><strong>{fmt(a.data_avaliacao)}</strong></div>
+                  <span className="healthivo-anamnese-status" data-status={a.status || "rascunho"}>{st.label}</span>
+                </div>
+                <dl className="healthivo-anamnese-entry-fields">
+                  <div><dt>Profissional</dt><dd>{a.profissional_nome || "—"}</dd></div>
+                  <div><dt>Versão</dt><dd>v{a.versao || 1}</dd></div>
+                </dl>
+                <button type="button" className="healthivo-anamnese-open" aria-label={`Abrir anamnese de ${fmt(a.data_avaliacao)}`} onClick={() => setAberta(a)}>Abrir anamnese</button>
+              </li>
+            );
+          })}
+        </ul>
+        </>
       )}
 
       <Dialog open={!!aberta || nova} onOpenChange={(o) => { if (!o) fechar(); }}>
-        <DialogContent className="text-white w-[calc(100vw-16px)] max-w-4xl max-h-[92vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6" style={{ backgroundColor: "#1A1A1A", borderColor: "#2B2B2B" }}>
-          <DialogHeader>
-            <DialogTitle style={{ fontSize: 16, fontWeight: 600, color: "#FFFFFF" }}>
+        <DialogContent className="healthivo-anamnese-dialog healthivo-anamnese-editor-dialog">
+          <DialogHeader className="healthivo-anamnese-dialog-header">
+            <DialogTitle className="healthivo-anamnese-dialog-title">
               {aberta ? `Anamnese — ${fmt(aberta.data_avaliacao)}` : "Nova anamnese"}
             </DialogTitle>
+            <DialogDescription className="sr-only">Formulário de avaliação clínica.</DialogDescription>
           </DialogHeader>
           <AnamneseForm
             patient={patient}
