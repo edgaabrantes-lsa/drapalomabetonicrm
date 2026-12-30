@@ -82,9 +82,6 @@
     "create": {
       "$or": [
         {
-          "data.professional_id": "{{user.id}}"
-        },
-        {
           "created_by_id": "{{user.id}}"
         },
         {
@@ -96,9 +93,6 @@
     },
     "read": {
       "$or": [
-        {
-          "data.professional_id": "{{user.id}}"
-        },
         {
           "created_by_id": "{{user.id}}"
         },
@@ -112,9 +106,6 @@
     "update": {
       "$or": [
         {
-          "data.professional_id": "{{user.id}}"
-        },
-        {
           "created_by_id": "{{user.id}}"
         },
         {
@@ -126,9 +117,6 @@
     },
     "delete": {
       "$or": [
-        {
-          "data.professional_id": "{{user.id}}"
-        },
         {
           "created_by_id": "{{user.id}}"
         },
