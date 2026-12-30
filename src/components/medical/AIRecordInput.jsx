@@ -100,7 +100,6 @@ Se o campo nao estiver visivel, retorne string vazia.`,
   // Aqui fazemos o mapeamento definitivo para os nomes do formulario.
   const handleAudioStructured = (data) => {
     const s = (v) => (v && typeof v === "string" && v.trim()) ? v.trim() : "";
-    console.log("[AIRecordInput] AudioRecorder entregou (PT):", data);
 
     if (section === "prontuario") {
       const mapped = {
@@ -115,7 +114,6 @@ Se o campo nao estiver visivel, retorne string vazia.`,
         procedimentos_anteriores: s(data.procedimentos_anteriores),
         audio_transcription:      s(data.transcricao_original),
       };
-      console.log("[AIRecordInput] Mapeado (PT→EN) para formulario:", mapped);
       onResult?.(mapped);
     } else {
       const mapped = {
@@ -128,7 +126,6 @@ Se o campo nao estiver visivel, retorne string vazia.`,
         observacoes_finais:             s(data.observacoes_finais),
         audio_transcription:            s(data.transcricao_original),
       };
-      console.log("[AIRecordInput] Mapeado evolucao para formulario:", mapped);
       onResult?.(mapped);
     }
   };
@@ -185,7 +182,7 @@ Se o campo nao estiver visivel, retorne string vazia.`,
               <Button
                 type="button"
                 size="sm"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => { setPhotoStatus("error"); setPhotoMsg("Leitura de prontuário por imagem pausada até a validação do tratamento seguro dos dados. Use o registro manual."); }}
                 className="bg-[#1a1a25] hover:bg-[#c9a55c]/10 text-white border border-[#1e1e2a]"
               >
                 <Upload className="h-3.5 w-3.5 mr-1.5 text-[#c9a55c]" />

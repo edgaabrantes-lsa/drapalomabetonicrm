@@ -502,7 +502,7 @@ ${transcricao}`;
       )}
 
       <div className="flex gap-2 flex-wrap">
-        <Button size="sm" onClick={handleProcess}
+        <Button size="sm" onClick={() => { setStatus(ST_ERROR); setErrorMsg("Transcrição clínica anterior pausada para proteger os dados. Use o piloto de escuta na anamnese, somente com dados fictícios, ou o registro manual."); }}
           className="bg-[#c9a55c] hover:bg-[#a17f3f] text-black font-medium">
           <Mic className="h-3.5 w-3.5 mr-1.5" />
           Enviar e Preencher Formulário

@@ -124,14 +124,14 @@ export default function MapaObservacaoPopover({ objeto, procedimentos = [], insu
           </div>
 
           <div><span style={rotulo}>Produto planejado</span>
-            <select value={draft.insumo_id} onChange={e=>{const item=insumos.find(i=>i.id===e.target.value);editar({insumo_id:e.target.value,produto:item?.name||draft.produto,unidade:item?.unidade_consumo||item?.unit||draft.unidade})}} style={campo}>
+            <select value={draft.insumo_id} onChange={e=>{const item=insumos.find(i=>i.id===e.target.value);editar({insumo_id:e.target.value,produto:item?.name||draft.produto,unidade:item?.unidade_consumo||item?.unit||"un"})}} style={campo}>
               <option value="">Selecionar produto do estoque</option>{insumos.map(i=><option key={i.id} value={i.id}>{i.name}</option>)}
             </select>
             <input value={draft.produto} onChange={e=>editar({produto:e.target.value,insumo_id:""})} placeholder="Toxina botulínica, bioestimulador, ácido hialurônico..." style={{...campo,marginTop:6}} />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <label><span style={rotulo}>Quantidade</span><input type="number" min="0" step="any" inputMode="decimal" value={draft.quantidade} onChange={e=>editar({quantidade:e.target.value})} style={campo}/></label>
-            <label><span style={rotulo}>Unidade</span><select value={draft.unidade} onChange={e=>editar({unidade:e.target.value})} style={campo}>{["ml","u","mg","un","amp","fr"].map(u=><option key={u} value={u}>{u==="u"?"U (unidades)":u==="ml"?"mL":u}</option>)}</select></label>
+            <label><span style={rotulo}>Unidade</span><select value={draft.unidade} disabled={!!draft.insumo_id} onChange={e=>editar({unidade:e.target.value})} style={campo}>{Array.from(new Set(["ml","u","mg","un","amp","fr",draft.unidade])).map(u=><option key={u} value={u}>{u==="u"?"U (unidades)":u==="ml"?"mL":u}</option>)}</select></label>
           </div>
           <p style={{fontSize:11,color:"#98A9C4"}}>Planejamento não movimenta estoque. Confirme o consumo efetivo no procedimento realizado.</p>
           <div>

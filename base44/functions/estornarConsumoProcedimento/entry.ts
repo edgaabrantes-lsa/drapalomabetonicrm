@@ -105,10 +105,24 @@ export default async function (req) {
       profissional: c.profissional_nome || '',
       status: c.status,
     }));
-    await service.entities.PatientTreatment.update(consumo.treatment_id, {
-      materiais_utilizados: historico,
-      consumo_confirmado: confirmados.length > 0,
-    });
+    if (consumo.treatment_id.startsWith('anamnese-')) {
+      const id = consumo.treatment_id.slice('anamnese-'.length);
+      const anamnese = await service.entities.Anamnese.get(id);
+      if (anamnese.patient_id === consumo.patient_id) {
+        await service.entities.Anamnese.update(id, {
+          patient_id: anamnese.patient_id,
+          procedimento_realizado: {
+            ...(anamnese.procedimento_realizado || {}),
+            consumo_confirmado: confirmados.length > 0,
+          },
+        });
+      }
+    } else {
+      await service.entities.PatientTreatment.update(consumo.treatment_id, {
+        materiais_utilizados: historico,
+        consumo_confirmado: confirmados.length > 0,
+      });
+    }
   }
 
   return Response.json({

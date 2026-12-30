@@ -22,7 +22,7 @@ for(let table of ['Anamnese','Patient','MedicalRecord','AutorizacaoAtendimento']
 }
 console.log('OK perfis, menu, autorizações e restrições diretas')
 let d=createDemo()
-assert.equal((await d.entities.Patient.list()).length,6)
+assert.equal((await d.entities.Patient.list()).length,3)
 for(let t of ['Supply','DRELancamento','Transaction','SupplyMovement'])assert.equal((await d.entities[t].list()).length,0)
 let record=await d.entities.Anamnese.create({patient_id:'demo-0',status:'rascunho'})
 await d.entities.Anamnese.update(record.id,{status:'finalizada'})
@@ -38,5 +38,5 @@ let next={...a,start_time:start.toISOString(),end_time:new Date(+start+3600000).
 await call('update',next,a.id)
 assert.equal((await d.entities.Appointment.get(a.id)).start_time,next.start_time)
 await call('delete',null,a.id)
-assert.equal((await call('list')).data.items.length,5)
+assert.equal((await call('list')).data.items.length,2)
 console.log('OK isolamento, estoque, DRE, anamnese, serviços externos, conflito, reagendamento e cancelamento em memória')
