@@ -25,25 +25,25 @@ export const ROSTOS_REFERENCIA = [
   {
     id: "feminino_frontal",
     label: "Feminino frontal",
-    url: ROSTO_REFERENCIA_URL,
-    crop: ROSTO_REFERENCIA_CROP,
+    url: "https://media.base44.com/images/public/699dbefdfbf6a591f90b6e3b/1ce10d8f5cd76ed940727131014c5658_healthivo_feminino_frontal.webp",
+    crop: { x: 0, y: 0, w: 1, h: 1 },
   },
   {
     id: "feminino_lateral",
     label: "Feminino lateral",
-    url: "https://base44.app/api/apps/699dbefdfbf6a591f90b6e3b/files/mp/public/699dbefdfbf6a591f90b6e3b/6ee99e7ae57396894e1ef0ea2ec5a9de_rosto-referencia-lateral-feminino.webp",
+    url: "https://media.base44.com/images/public/699dbefdfbf6a591f90b6e3b/43e5292d989e1bed53fa367445d331c4_healthivo_feminino_lateral.webp",
     crop: { x: 0, y: 0, w: 1, h: 1 },
   },
   {
     id: "masculino_frontal",
     label: "Masculino frontal",
-    url: "https://base44.app/api/apps/699dbefdfbf6a591f90b6e3b/files/mp/public/699dbefdfbf6a591f90b6e3b/bf002d628c991524a4cd8d966fdce335_rosto_masculino_frontal.jpg",
-    crop: ROSTO_REFERENCIA_CROP,
+    url: "https://media.base44.com/images/public/699dbefdfbf6a591f90b6e3b/fbd42d5e528f21b1ae496b63b687dadd_healthivo_masculino_frontal.webp",
+    crop: { x: 0, y: 0, w: 1, h: 1 },
   },
   {
     id: "masculino_lateral",
     label: "Masculino lateral",
-    url: "https://base44.app/api/apps/699dbefdfbf6a591f90b6e3b/files/mp/public/699dbefdfbf6a591f90b6e3b/79d34cea6913c6fadaf01fccc2073346_rosto_masculino_lateral.jpg",
+    url: "https://media.base44.com/images/public/699dbefdfbf6a591f90b6e3b/3cf4b67682b3b5eb73fdf4d6f36c0702_healthivo_masculino_lateral.webp",
     crop: { x: 0, y: 0, w: 1, h: 1 },
   },
 ];
