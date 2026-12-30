@@ -38,7 +38,7 @@ export default function AnamneseForm({ patient, anamnese, currentUser, onClose, 
     versao: 1,
     historico_clinico: {},
     avaliacao_estetica: {},
-    mapa_facial: { objetos: [] },
+    mapa_facial: { objetos: [], rosto_referencia: "feminino_frontal_navy" },
     procedimento_realizado: {},
     historico_versoes: [],
   });

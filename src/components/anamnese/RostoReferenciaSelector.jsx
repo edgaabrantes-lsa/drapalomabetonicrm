@@ -13,7 +13,7 @@ export default function RostoReferenciaSelector({ valorId, onEscolher }) {
         Rosto de referência
       </p>
       <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
-        {ROSTOS_REFERENCIA.map((rosto) => {
+        {ROSTOS_REFERENCIA.filter(r=>r.id.endsWith("_navy")||r.id===atual).map((rosto) => {
           const ativo = atual === rosto.id;
           return (
             <button
@@ -23,8 +23,8 @@ export default function RostoReferenciaSelector({ valorId, onEscolher }) {
               style={{
                 flexShrink: 0,
                 width: 96,
-                background: "#0F0F0F",
-                border: `1px solid ${ativo ? "#C8A96A" : "#2B2B2B"}`,
+                background: "#111522",
+                border: `1px solid ${ativo ? "#B8FF36" : "#2B2B2B"}`,
                 borderRadius: 6,
                 padding: 4,
                 cursor: "pointer",
@@ -33,10 +33,10 @@ export default function RostoReferenciaSelector({ valorId, onEscolher }) {
               <img
                 src={rosto.url}
                 alt={rosto.label}
-                style={{ width: "100%", height: 66, objectFit: "cover", borderRadius: 4, display: "block" }}
+                style={{ width: "100%", height: 66, objectFit: "contain", borderRadius: 4, display: "block" }}
               />
-              <span style={{ display: "block", marginTop: 4, fontSize: 10, color: ativo ? "#C8A96A" : "#8A8A8A" }}>
-                {rosto.label}
+              <span style={{ display: "block", marginTop: 4, fontSize: 10, color: ativo ? "#B8FF36" : "#98A9C4" }}>
+                {rosto.label}{!rosto.id.endsWith("_navy")?" (original)":""}
               </span>
             </button>
           );

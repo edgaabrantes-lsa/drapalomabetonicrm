@@ -49,6 +49,9 @@ export const ROSTOS_REFERENCIA = [
 ];
 
 export const ROSTO_REFERENCIA_PADRAO = ROSTOS_REFERENCIA[0].id;
+export const ROSTO_NOVO_PADRAO = "feminino_frontal_navy";
+// Referências versionadas: as coordenadas do histórico nunca mudam.
+ROSTOS_REFERENCIA.push(...[{"id": "feminino_frontal_navy", "label": "Feminino frontal", "url": "https://media.base44.com/images/public/699dbefdfbf6a591f90b6e3b/42111f5add7d1b10af22afd505bea009_healthivo-feminino-frontal-navy.webp", "crop": {"x": 0, "y": 0, "w": 1, "h": 1}}, {"id": "feminino_lateral_navy", "label": "Feminino lateral", "url": "https://media.base44.com/images/public/699dbefdfbf6a591f90b6e3b/ece4870a4c66ac6d91f1e23b96030396_healthivo-feminino-lateral-navy.webp", "crop": {"x": 0, "y": 0, "w": 1, "h": 1}}, {"id": "masculino_frontal_navy", "label": "Masculino frontal", "url": "https://media.base44.com/images/public/699dbefdfbf6a591f90b6e3b/8ed036dc159abbc1d11f35f3306de139_healthivo-masculino-frontal-navy.webp", "crop": {"x": 0, "y": 0, "w": 1, "h": 1}}, {"id": "masculino_lateral_navy", "label": "Masculino lateral", "url": "https://media.base44.com/images/public/699dbefdfbf6a591f90b6e3b/ad2deecd98599260d6bd7b1ae537d8a1_healthivo-masculino-lateral-navy.webp", "crop": {"x": 0, "y": 0, "w": 1, "h": 1}}]);
 
 export const acharRostoReferencia = (id) =>
   ROSTOS_REFERENCIA.find((r) => r.id === id) || ROSTOS_REFERENCIA[0];
