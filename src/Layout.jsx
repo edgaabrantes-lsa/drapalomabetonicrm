@@ -51,8 +51,9 @@ const navigation = [
 import {House,CalendarDays,Users,Wallet,ChartNoAxesCombined,Menu,X,LogOut,Search} from 'lucide-react'
 import {useTheme} from '@/lib/theme'
 import './sanvirel.css'
+import './healthivo-material.css'
 function lens(ctx,v){
-let c=ctx,x=27+64*v,pi=Math.PI
+let c=ctx,x=27+64*v,pi=Math.PI,stretch=Math.sin(pi*v)*5
 c.save()
 function rect(a,b,w,h,r,f,s){c.beginPath();c.roundRect(a,b,w,h,r);c.fillStyle=f;c.fill();if(s){c.lineWidth=.8;c.strokeStyle=s;c.stroke()}}
 function dot(a,b,r,f){c.beginPath();c.arc(a,b,r,0,2*pi);c.fillStyle=f;c.fill()}
@@ -62,8 +63,8 @@ c.shadowBlur=c.shadowOffsetY=0;c.globalAlpha=Math.max(0,1-4*Math.min(v,1-v));c.f
 let a=c.createLinearGradient(x-27,3,x+20,69)
 ;['#DCE3EF85','#DCE3EF18','#5366842a','#DCE3EF45'].forEach((q,i)=>a.addColorStop(i/3,q))
 c.shadowColor='#11152280';c.shadowBlur=12;c.shadowOffsetY=5
-rect(x-26,4,52,66,26,a,'#DCE3EFb5');c.shadowBlur=c.shadowOffsetY=0
-let sheen=c.createRadialGradient(x-13,14,0,x-11,17,48);sheen.addColorStop(0,'#DCE3EF69');sheen.addColorStop(.45,'#DCE3EF06');sheen.addColorStop(.84,'#DCE3EF01');sheen.addColorStop(1,'#DCE3EF39');rect(x-24,6,48,62,24,sheen,'#DCE3EF24');rect(x-9,6,18,1,1,'#DCE3EFaa')
+rect(x-25-stretch,12+stretch*.4,50+stretch*2,50-stretch*.8,25,a,'#E7F5FFc8');c.shadowBlur=c.shadowOffsetY=0
+let sheen=c.createRadialGradient(x-13,14,0,x-11,17,48);sheen.addColorStop(0,'#DCE3EF69');sheen.addColorStop(.45,'#DCE3EF06');sheen.addColorStop(.84,'#DCE3EF01');sheen.addColorStop(1,'#DCE3EF39');rect(x-23-stretch,14+stretch*.4,46+stretch*2,46-stretch*.8,22,sheen,'#DCE3EF40');rect(x-13,14+stretch*.4,26,1.6,1,'#F2FAFFcf');rect(x-10,59-stretch*.4,20,1.2,1,'#98C8FA9c')
 let k=Math.max(0,1-Math.abs(v-.5)*5)
 c.shadowColor=k?'#DCE3EF':'#DCE3EF';c.shadowBlur=k?17:9;dot(x,37,8.4,k?'#DCE3EF':'#DCE3EF')
 if(v<.32){c.globalAlpha=1-v/.32;for(let i=0;i<8;i++){c.save();c.translate(x,37);c.rotate(i*pi/4);rect(-.85,-13,1.7,3,1,'#DCE3EF');c.restore()}c.globalAlpha=1}
@@ -76,7 +77,7 @@ c.restore()
 function Eclipse(){
 const {theme,setTheme}=useTheme(),ref=React.useRef(),v=React.useRef(theme==='light'?0:1),drag=React.useRef(null),skip=React.useRef(false),frame=React.useRef()
 function draw(x){v.current=x;const c=ref.current.getContext('2d');c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,118,74);lens(c,x)}
-function move(to){cancelAnimationFrame(frame.current);const from=v.current,t=performance.now();function tick(now){const z=window.matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,Math.max(0,(now-t)/950));draw(from+(to-from)*(.5-.5*Math.cos(z*Math.PI)));if(z<1)frame.current=requestAnimationFrame(tick)}frame.current=requestAnimationFrame(tick)}
+function move(to){cancelAnimationFrame(frame.current);const from=v.current,t=performance.now();function tick(now){const z=window.matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,Math.max(0,(now-t)/520));draw(from+(to-from)*(.5-.5*Math.cos(z*Math.PI)));if(z<1)frame.current=requestAnimationFrame(tick)}frame.current=requestAnimationFrame(tick)}
 useEffect(()=>{move(theme==='light'?0:1);return ()=>cancelAnimationFrame(frame.current)},[theme])
 return <button className="svSwitch" aria-label="Alternar tema" onPointerDown={e=>{drag.current=[e.clientX,v.current];skip.current=false;e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={e=>{if(!drag.current)return;let dx=e.clientX-drag.current[0];if(Math.abs(dx)>4){skip.current=true;cancelAnimationFrame(frame.current);draw(Math.max(0,Math.min(1,drag.current[1]+dx/52)))}}} onPointerCancel={()=>{drag.current=null;move(theme==='light'?0:1)}} onPointerUp={()=>{if(skip.current){const t=Math.round(v.current);setTheme(t?'dark':'light');move(t)}drag.current=null}} onClick={e=>{if(!skip.current||!e.detail)setTheme(theme==='light'?'dark':'light');skip.current=false}}><canvas width="354" height="222" ref={ref}/></button>
 }
@@ -85,7 +86,7 @@ export default function Layout({children,currentPageName}){
 const navigate=useNavigate()
 const [term,filter]=useState('')
 const clean=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-const {hasMenu,loading,perfil}=usePermissions(),[open,set]=useState(false),[search,find]=useState(false),dialog=React.useRef(),vt=React.useRef(null)
+const {hasMenu,loading,perfil}=usePermissions(),[open,set]=useState(false),[search,find]=useState(false),dialog=React.useRef(),vt=React.useRef(null),reflectionFrame=React.useRef(null),reflectionPoint=React.useRef(null)
 const links=shortcuts.filter(([k])=>hasMenu(k)),index=links.findIndex(([k])=>k===currentPageName)
 useEffect(() => {
   const element = dialog.current;
@@ -96,7 +97,30 @@ useEffect(() => {
   if (!open && element.open) element.close();
 }, [open, loading, perfil, currentPageName])
 useEffect(()=>{set(false);find(false);filter("")},[currentPageName])
-function reflect(e){const card=e.target.closest('.healthivo-catalog-card,.healthivo-glass-card,.svPlate,nav,.bg-card,[data-sv],.rounded-xl,.rounded-2xl,button');if(!card)return;const b=card.getBoundingClientRect();card.style.setProperty('--mx',e.clientX-b.left+'px');card.style.setProperty('--my',e.clientY-b.top+'px')}
+useEffect(()=>()=>{if(reflectionFrame.current!==null)cancelAnimationFrame(reflectionFrame.current)},[])
+function reflect(e){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches || (e.pointerType==='touch' && e.type==='pointermove'))return
+  const target=e.target
+  if(!(target instanceof Element))return
+  const control=target.closest('button:not(:disabled):not(.svSwitch),.svDock a,.svRibbon a,[role="tab"],.healthivo-glass-thumb')
+  const surface=target.closest('.healthivo-catalog-card,.healthivo-glass-card,.svPlate,.svDock,.svRibbon,.bg-card,[data-sv],.rounded-xl.border,.rounded-2xl.border')
+  reflectionPoint.current={targets:[...new Set([control,surface].filter(Boolean))],x:e.clientX,y:e.clientY}
+  if(reflectionFrame.current!==null)return
+  reflectionFrame.current=requestAnimationFrame(()=>{
+    reflectionFrame.current=null
+    const point=reflectionPoint.current
+    if(!point)return
+    for(const el of point.targets){
+      if(!el.isConnected)continue
+      const b=el.getBoundingClientRect()
+      if(!b.width||!b.height)continue
+      const x=Math.max(0,Math.min(100,(point.x-b.left)/b.width*100))
+      const y=Math.max(0,Math.min(100,(point.y-b.top)/b.height*100))
+      el.style.setProperty('--mx',x.toFixed(1)+'%')
+      el.style.setProperty('--my',y.toFixed(1)+'%')
+    }
+  })
+}
 if(loading)return <p role="status">Carregando…</p>
 if(perfil==='visualizacao')return <div className="svPlate svTools"><h2>Acesso da equipe</h2>Peça à administração que confira seu vínculo e perfil. <a href="/privacidade">Privacidade e conta</a><button onClick={()=>base44.auth.logout()}>Sair</button></div>
 if(!hasMenu(currentPageName))return <Navigate replace to={createPageUrl(navigation.find(n=>hasMenu(n.href))?.href||'login')}/>

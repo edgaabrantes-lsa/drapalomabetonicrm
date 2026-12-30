@@ -1,0 +1,104 @@
+/* HEALTHIVO — material óptico original: vidro, reflexos especulares e metal azul-prata.
+ * Os reflexos são camadas CSS e reagem ao ponteiro, sem WebGL ou animação contínua. */
+:root{
+  --hv-silver:rgba(240,249,255,.74);
+  --hv-silver-dim:rgba(190,216,247,.27);
+  --hv-refract:rgba(137,183,235,.30);
+  --hv-deep:rgba(7,15,32,.43);
+  --hv-lens:rgba(199,222,250,.20);
+  --hv-material-ease:cubic-bezier(.22,1,.36,1);
+}
+:root.light{
+  --hv-silver:rgba(255,255,255,.95);
+  --hv-silver-dim:rgba(255,255,255,.50);
+  --hv-refract:rgba(81,116,160,.24);
+  --hv-deep:rgba(48,61,89,.24);
+  --hv-lens:rgba(235,245,255,.56);
+}
+/* Reflexo curvo e borda polida, mantendo a cor de cada ação. */
+.svShell :is(.healthivo-material-button,.svTop>button:not(.svSwitch),.svRibbon>a,.healthivo-catalog-action,.healthivo-tabs [role=tab][data-state=active]){
+  --hv-optics:radial-gradient(ellipse 95% 115% at var(--mx,32%) var(--my,0%),rgba(247,252,255,.26),transparent 62%),linear-gradient(168deg,rgba(255,255,255,.21) 0%,rgba(255,255,255,.06) 24%,transparent 48%,rgba(11,23,43,.10) 76%,rgba(190,220,255,.18) 100%);
+  background-image:var(--hv-optics)!important;
+  box-shadow:inset 0 1.5px 1px var(--hv-silver),inset 1.5px 0 2px var(--hv-silver-dim),inset -1.5px -1.5px 2px var(--hv-refract),inset 0 -4px 6px var(--hv-deep),0 5px 12px -6px var(--hv-deep)!important;
+  transition:box-shadow .3s,transform .32s var(--hv-material-ease),background-color .25s,filter .24s;
+}
+.svShell :is(.healthivo-material-button,.svTop>button:not(.svSwitch),.svRibbon>a,.healthivo-catalog-action,.healthivo-tabs [role=tab][data-state=active]):not(:disabled):not([aria-disabled=true]):active{
+  transform:scale(.965,.935);
+  filter:brightness(1.10);
+  box-shadow:inset 0 1px 2px var(--hv-silver),inset 0 -1px 4px var(--hv-refract),inset 0 3px 7px var(--hv-deep),0 1px 4px var(--hv-deep)!important;
+}
+.svShell .healthivo-catalog-actions .healthivo-catalog-action{
+  background:var(--hv-optics),var(--action-bg)!important;
+  box-shadow:inset 0 1.5px 1px var(--hv-silver),inset 1.5px 0 2px var(--hv-silver-dim),inset -1.5px -1.5px 2px var(--hv-refract),inset 0 -4px 6px var(--hv-deep),0 5px 12px -6px var(--hv-deep)!important;
+}
+/* Lentes grandes: brilho de borda em relevo e transparência real do fundo.
+ * A borda não intercepta eventos nem cobre a leitura dos cartões. */
+.svShell :is(.healthivo-catalog-card,.healthivo-glass-card,.svPlate,.svDock,.svDrawer){
+  box-shadow:inset 0 2px 1px var(--hv-silver),inset 2px 0 3px var(--hv-silver-dim),inset -2px -2px 3px var(--hv-refract),inset 0 -9px 20px -10px var(--hv-deep),0 14px 30px -12px var(--hv-deep)!important;
+}
+.svShell :is(.healthivo-catalog-card,.healthivo-glass-card)::before{
+  background:radial-gradient(ellipse 70% 60% at var(--mx,19%) var(--my,0%),rgba(242,249,255,.19),transparent 68%),linear-gradient(140deg,rgba(244,250,255,.13) 0%,transparent 26%,transparent 76%,rgba(157,202,252,.12) 100%);
+}
+@supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+  .svShell :is(.healthivo-catalog-card,.healthivo-glass-card,.svDock)::after{
+    position:absolute;content:"";pointer-events:none;inset:1px;border-radius:inherit;padding:2px;
+    background:radial-gradient(ellipse at var(--mx,18%) var(--my,1%),rgba(255,255,255,.94),rgba(222,240,255,.54) 17%,transparent 53%),linear-gradient(148deg,rgba(240,249,255,.7),transparent 24%,rgba(159,195,240,.16) 48%,rgba(210,231,255,.46) 79%,rgba(108,142,193,.20));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    mask-composite:exclude;
+  }
+}
+/* Indicador móvel do menu: uma lente deslizante de vidro, não uma faixa opaca. */
+.svShell .svDock i{
+  background:radial-gradient(100% 80% at 15% 0%,rgba(230,242,255,.44),transparent 60%),linear-gradient(162deg,rgba(213,233,255,.20),rgba(55,80,118,.36) 48%,rgba(20,30,54,.24) 73%,rgba(178,211,255,.24))!important;
+  border:1px solid rgba(198,229,255,.46);
+  box-shadow:inset 0 1.5px 1px var(--hv-silver),inset 1px 0 2px var(--hv-silver-dim),inset -1px -2px 2px var(--hv-refract),0 4px 12px var(--hv-deep);
+  -webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%);
+  transition:transform .48s cubic-bezier(.22,.9,.28,1.12)!important;
+}
+.light .svShell .svDock i{background:linear-gradient(145deg,rgba(48,61,89,.88),rgba(83,102,132,.88),rgba(48,61,89,.85))!important}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .svShell :is(.healthivo-material-button,.svTop>button:not(.svSwitch),.svRibbon>a,.healthivo-catalog-action,.healthivo-tabs [role=tab][data-state=active]):not(:disabled):not([aria-disabled=true]):hover{filter:brightness(1.1)}
+}
+.svShell .svSwitch canvas{transition:scale .32s var(--hv-material-ease)}
+.svShell .svSwitch:active canvas{scale:1.035 .94}
+
+/* Interruptores: cápsula de vidro translúcido, curso real e retorno elástico. */
+.healthivo-glass-toggle[role=switch]{
+  width:44px;height:26px;min-height:26px!important;padding:0;border-radius:999px!important;
+  border:1px solid var(--hv-silver-dim)!important;background:rgba(83,102,132,.38)!important;
+  box-shadow:inset 0 2px 5px var(--hv-deep),inset 0 -1px 1px var(--hv-silver-dim)!important;
+  transition:background .3s,box-shadow .3s!important;
+}
+.healthivo-glass-toggle[role=switch][data-state=checked]{background:linear-gradient(135deg,#B8FF36aa,#6ABC30c9)!important}
+.healthivo-glass-toggle[role=switch]>.healthivo-glass-thumb{
+  width:22px;height:22px;border-radius:999px!important;margin-left:1px;transform-origin:center;
+  background:radial-gradient(ellipse at 29% 15%,var(--hv-silver),transparent 45%),linear-gradient(145deg,rgba(235,248,255,.47),rgba(165,199,231,.13) 52%,rgba(219,239,255,.36)),rgba(181,202,226,.23)!important;
+  border:1px solid rgba(229,245,255,.75);
+  -webkit-backdrop-filter:blur(5px) saturate(160%);backdrop-filter:blur(5px) saturate(160%);
+  box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 2px var(--hv-refract),0 2px 5px var(--hv-deep)!important;
+  transition:transform .4s cubic-bezier(.24,.9,.28,1.16),scale .25s var(--hv-material-ease)!important;
+}
+.healthivo-glass-toggle[role=switch]>.healthivo-glass-thumb[data-state=checked]{transform:translateX(18px)!important}
+.healthivo-glass-toggle[role=switch]>.healthivo-glass-thumb[data-state=unchecked]{transform:translateX(0)!important}
+.healthivo-glass-toggle[role=switch]:not(:disabled):active>.healthivo-glass-thumb{scale:1.14 .9}
+
+/* Sliders: trilho aparente através da lente; a posição real continua Radix. */
+.healthivo-glass-slider{min-height:30px}
+.healthivo-glass-slider .healthivo-glass-track{height:6px;background:rgba(83,102,132,.34);box-shadow:inset 0 1px 3px var(--hv-deep)}
+.healthivo-glass-slider .healthivo-glass-range{border-radius:999px;background:linear-gradient(90deg,#536684,#98C8FA)}
+.healthivo-glass-slider .healthivo-glass-thumb{
+  width:24px;height:24px;border-radius:11px;
+  background:radial-gradient(ellipse at 24% 14%,var(--hv-silver),transparent 50%),linear-gradient(150deg,rgba(235,248,255,.47),var(--hv-lens),rgba(218,236,255,.31))!important;
+  border:1px solid rgba(229,245,255,.62);
+  -webkit-backdrop-filter:blur(4px) saturate(145%);backdrop-filter:blur(4px) saturate(145%);
+  box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 2px var(--hv-refract),0 3px 7px var(--hv-deep);
+  transition:scale .25s var(--hv-material-ease),box-shadow .25s var(--hv-material-ease);
+}
+.healthivo-glass-slider:not([data-disabled]):active .healthivo-glass-thumb{scale:1.23 1.07}
+@media(prefers-reduced-motion:reduce){
+  .svShell :is(.healthivo-material-button,.svTop>button:not(.svSwitch),.svRibbon>a,.healthivo-catalog-action,.healthivo-tabs [role=tab]):active{transform:none!important;filter:none!important}
+  .svShell .svDock i,.svShell .svSwitch canvas,.healthivo-glass-toggle,.healthivo-glass-thumb{transition:none!important}
+  .svShell .svSwitch:active canvas,.healthivo-glass-toggle:active>.healthivo-glass-thumb,.healthivo-glass-slider:active .healthivo-glass-thumb{scale:1!important}
+}
