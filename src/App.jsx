@@ -11,6 +11,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import HomeGate from '@/components/HomeGate';
 import Login from './pages/Login';
+import PrimeiraConsulta from './pages/PrimeiraConsulta';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
@@ -264,6 +265,7 @@ function AppRouter() {
 
   if(path==='/demonstracao'&&demo)return <Navigate replace to="/Agenda"/>
   if (["/privacidade","/excluir-conta","/termos","/suporte"].includes(path)) return <Privacidade key={path} path={path}/>;
+  if(path === "/primeira-consulta") return <PrimeiraConsulta/>;
   if (path === "/sensorflow") {
     return (
       <Routes>

@@ -11,7 +11,7 @@ export default function AssinaturasCRM() {
   const [emEdicao, setEmEdicao] = useState(null);
   const [conexao, setConexao] = useState("verificando");
 
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["healthivo-billing"],
     queryFn: async () => (await base44.functions.invoke("healthivoBilling", { action: "listar" })).data,
   });
@@ -37,6 +37,7 @@ export default function AssinaturasCRM() {
         <div>
           <h1 className="corp-page-title">Assinaturas das Clínicas</h1>
           <p className="corp-page-subtitle">Cobrança mensal das clínicas que usam o CRM, via Asaas.</p>
+          <p className="text-xs text-amber-300 mt-2">Cadastro administrativo. A liberação automática do ambiente independente depende da validação de isolamento de dados; não convide novas clínicas para a base legada.</p>
         </div>
         <div className="flex gap-2">
           <Button variant="ghost" onClick={testarConexao} disabled={conexao === "verificando"}>
@@ -54,7 +55,7 @@ export default function AssinaturasCRM() {
         {conexao === "erro" && <><AlertTriangle className="h-4 w-4" style={{ color: "#B91C1C" }} /> Não foi possível falar com o Asaas. Confira a chave de API em Secrets.</>}
       </div>
 
-      {isLoading ? (
+      {isError ? <p role="alert" className="text-sm text-rose-300">Apenas a conta-mãe autorizada pode consultar as assinaturas.</p> : isLoading ? (
         <div className="corp-card flex items-center gap-2 text-sm"><Loader2 className="h-4 w-4 animate-spin" /> Carregando clínicas…</div>
       ) : tenants.length === 0 ? (
         <div className="corp-card text-sm">

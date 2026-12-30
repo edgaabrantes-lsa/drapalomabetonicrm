@@ -55,20 +55,19 @@ async function processarWebhook(base44, body) {
     if (e.status === 404) return { ignorado: true };
     throw e;
   }
-  const tenants = await svc.entities.HealthivoTenant.filter(
-    pagamento.subscription
-      ? { asaas_subscription_id: pagamento.subscription }
-      : { asaas_customer_id: pagamento.customer }
-  );
-  const tenant = tenants[0];
-  if (!tenant) return { sem_clinica: true };
+  if (!pagamento.subscription) return { ignorado: true };
+  const tenants = await svc.entities.HealthivoTenant.filter({ asaas_subscription_id: pagamento.subscription });
+  const tenant = tenants.length === 1 ? tenants[0] : null;
+  if (!tenant || tenant.asaas_customer_id !== pagamento.customer || tenant.status === 'cancelled') return { sem_clinica: true };
 
   const mudanca = {};
   if (STATUS_PAGO.includes(pagamento.status)) {
-    mudanca.status = 'active';
+    const pendencias = await asaas('/payments?subscription='+encodeURIComponent(pagamento.subscription)+'&status=OVERDUE&limit=1');
+    mudanca.status = pendencias?.data?.length ? 'past_due' : 'active';
     mudanca.activated_at = tenant.activated_at || new Date().toISOString();
     mudanca.last_payment_at = new Date().toISOString();
-    if (pagamento.dueDate) mudanca.next_due_date = pagamento.dueDate;
+    const assinatura = await asaas('/subscriptions/'+encodeURIComponent(pagamento.subscription));
+    if (assinatura.nextDueDate) mudanca.next_due_date = assinatura.nextDueDate;
   } else if (STATUS_ATRASO.includes(pagamento.status)) {
     mudanca.status = 'past_due';
   }
@@ -104,6 +103,7 @@ export default async function (req) {
 
     const acesso = await exigirAdmin(base44);
     if (acesso.erro) return acesso.erro;
+    if (String(acesso.user.email || "").trim().toLowerCase() !== "edga.abrantes@gmail.com") return Response.json({error:"Apenas a administração central da HEALTHIVO pode gerenciar assinaturas."},{status:403});
 
     if (action === 'testar_conexao') {
       const clientes = await asaas('/customers?limit=1');
@@ -149,9 +149,10 @@ export default async function (req) {
       const tenant = tenants[0];
       if (!tenant) return Response.json({ error: 'Clínica não encontrada' }, { status: 404 });
 
-      const valor = Number(body.plan_value ?? tenant.plan_value ?? 0);
+      const valor = Number(tenant.plan_value ?? 0);
       if (!valor || valor <= 0) return Response.json({ error: 'Informe o valor mensal da assinatura' }, { status: 400 });
 
+      if (!tenant.asaas_subscription_id && body.confirmacao_cobranca !== true) return Response.json({error:'Confirme a emissão de cobrança real.'},{status:400});
       let clienteId = tenant.asaas_customer_id;
       if (!clienteId) {
         const cliente = await asaas('/customers', {
@@ -164,10 +165,12 @@ export default async function (req) {
           },
         });
         clienteId = cliente.id;
+        await svc.entities.HealthivoTenant.update(tenant.id, {asaas_customer_id: clienteId});
       }
 
       let assinaturaId = tenant.asaas_subscription_id;
       if (!assinaturaId) {
+        if (body.confirmacao_cobranca !== true) return Response.json({error:'Confirme a emissão de cobrança real.'},{status:400});
         const nova = await asaas('/subscriptions', {
           method: 'POST',
           body: {
@@ -181,6 +184,7 @@ export default async function (req) {
           },
         });
         assinaturaId = nova.id;
+        await svc.entities.HealthivoTenant.update(tenant.id, {asaas_subscription_id: assinaturaId});
       }
 
       const pagamentos = await asaas(`/subscriptions/${assinaturaId}/payments?limit=1`);

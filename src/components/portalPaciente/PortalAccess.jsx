@@ -6,6 +6,7 @@ import {Loader2,Lock,UserPlus} from "lucide-react";
 export default function PortalAccess({onAuthenticated,initialToken=""}) {
  const [token,setToken]=useState(()=>initialToken||sessionStorage.getItem("healthivo_invite")||""),[user,setUser]=useState(null),[checking,setChecking]=useState(true),[loading,setLoading]=useState(false),[error,setError]=useState("");
  useEffect(()=>{base44.auth.me().then(async u=>{setUser(u);if(!token){try{const res=await portalApi("retomar",{});if(res.access_token)onAuthenticated(res.access_token,res)}catch{}}}).catch(()=>{}).finally(()=>setChecking(false))},[]);
+ useEffect(()=>{if(initialToken)setToken(initialToken)},[initialToken]);
  function code(v){try{const u=new URL(v);return u.searchParams.get("t")||u.searchParams.get("token")||v}catch{return v.trim()}}
  async function handle(e){e.preventDefault();setError("");if(!user){sessionStorage.setItem("healthivo_invite",code(token));window.location.href="/login?returnTo=%2Fportal-paciente";return;}
   setLoading(true);try{const res=await portalApi("resgatar",{token:code(token)});if(!res.access_token)throw Error("Não foi possível resgatar o convite.");sessionStorage.removeItem("healthivo_invite");onAuthenticated(res.access_token,res)}catch(e){setError(e.message)}finally{setLoading(false)}

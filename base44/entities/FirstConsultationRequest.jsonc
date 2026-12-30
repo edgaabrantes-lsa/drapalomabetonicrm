@@ -1,0 +1,70 @@
+{
+  "name": "FirstConsultationRequest",
+  "type": "object",
+  "properties": {
+    "requester_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string",
+      "format": "email"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "modality": {
+      "type": "string",
+      "enum": [
+        "online",
+        "presencial"
+      ]
+    },
+    "preferred_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pendente",
+        "contatada",
+        "encerrada"
+      ],
+      "default": "pendente"
+    }
+  },
+  "required": [
+    "requester_id",
+    "name",
+    "email",
+    "phone",
+    "modality",
+    "preferred_date",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

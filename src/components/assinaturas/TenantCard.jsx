@@ -25,10 +25,11 @@ export default function TenantCard({ tenant, onEditar, onAtualizar }) {
   const status = STATUS[tenant.status] || STATUS.pending_payment;
 
   async function gerarCobranca() {
+    if (!tenant.asaas_subscription_id && !window.confirm("Emitir uma assinatura real de "+brl(tenant.plan_value)+" / mês para "+tenant.name+"?")) return;
     setOcupado(true);
     setAviso("");
     try {
-      const resp = await base44.functions.invoke("healthivoBilling", { action: "criar_assinatura", tenant_id: tenant.id });
+      const resp = await base44.functions.invoke("healthivoBilling", { action: "criar_assinatura", tenant_id: tenant.id, confirmacao_cobranca: true });
       setLink(resp.data?.invoice_url || "");
       if (!resp.data?.invoice_url) setAviso("Assinatura criada, mas o Asaas ainda não gerou o link da cobrança.");
       onAtualizar?.();

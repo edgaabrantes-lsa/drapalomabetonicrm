@@ -1,3 +1,4 @@
+import FirstConsultationInbox from "@/components/agenda/FirstConsultationInbox";
 import {Espera} from "@/components/SanTools";
 import React, { useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
@@ -1036,6 +1037,7 @@ export default function Agenda() {
 
   return (
     <div className="svAgenda" style={{ fontFamily: "Inter, sans-serif", maxWidth: 1400, position: "relative", minHeight: "80vh" }}>
+      <FirstConsultationInbox/>
 <section className="svWeek svPlate"><div><b>{format(currentDate,"MMMM yyyy",{locale:ptBR})}</b><button onClick={()=>{setViewMode("day");setCurrentDate(new Date())}}>Hoje</button></div>
 <div key={String(weekStart)} className="svDays">{weekDays.map(d=><button key={String(d)} aria-label={format(d,"EEEE, d 'de' MMMM",{locale:ptBR})} aria-pressed={format(d,'yyyyMMdd')===format(currentDate,'yyyyMMdd')} data-today={isToday(d)} onClick={()=>{setCurrentDate(d);setViewMode("day")}}><small>{format(d,'EEE',{locale:ptBR}).replace('.','')}</small><strong>{format(d,'dd')}</strong></button>)}</div>
 </section>
