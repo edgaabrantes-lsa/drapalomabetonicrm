@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { exigirEquipe } from '../../shared/acessoEquipe.js';
 import { refineJawContour } from './jawContour.js';
 
 // ══════════════════════════════════════════════════════════════
@@ -249,8 +250,9 @@ export default async function(req) {
 
   try {
     base44Client = createClientFromRequest(req);
-    const user = await base44Client.auth.me().catch(e => e.status === 401 ? null : Promise.reject(e));
-    if (!user) return Response.json({ error: "Não autorizado" }, { status: 401 });
+    const acesso = await exigirEquipe(base44Client);
+    if (acesso.erro) return acesso.erro;
+    const user = acesso.user;
 
     const payload = await req.json().catch(() => ({}));
     const { patient_id, original_image_url, source_type, consent_lgpd, simulation_options, intensity, image_metadata: sourceImageMetadata } = payload;

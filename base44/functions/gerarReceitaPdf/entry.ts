@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { exigirEquipe } from '../../shared/acessoEquipe.js';
 import { jsPDF } from 'npm:jspdf@4.0.0';
 import { renderAssinaturaProfissional, fetchImageAsDataUrl, ab2b64, sv } from '../../shared/assinaturaProfissional.js';
 
@@ -293,10 +294,8 @@ async function buildPdf(receita, patient, clinica, hash) {
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth
-      .me()
-      .catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user) return Response.json({ error: 'Não autenticado' }, { status: 401 });
+    const acesso = await exigirEquipe(base44);
+    if (acesso.erro) return acesso.erro;
 
     const body = await req.json().catch(() => ({}));
     const receita_id = body?.receita_id;

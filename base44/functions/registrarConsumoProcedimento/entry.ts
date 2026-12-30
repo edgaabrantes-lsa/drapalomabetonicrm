@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { exigirEquipe } from '../../shared/acessoEquipe.js';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 function round3(n) {
@@ -23,10 +24,9 @@ function conteudoPorUnidade(supply) {
 
 export default async function (req) {
   const base44 = createClientFromRequest(req);
-  const user = await base44.auth
-    .me()
-    .catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-  if (!user) return Response.json({ error: 'Não autenticado' }, { status: 401 });
+  const acesso = await exigirEquipe(base44);
+  if (acesso.erro) return acesso.erro;
+  const user = acesso.user;
 
   const body = await req.json().catch(() => ({}));
   const {

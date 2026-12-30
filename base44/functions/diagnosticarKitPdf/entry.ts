@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { exigirEquipe } from '../../shared/acessoEquipe.js';
 import { jsPDF } from 'npm:jspdf@4.0.0';
 
 function arrayBufferToBase64(buffer) {
@@ -25,8 +26,8 @@ function check(label, condition, detail) {
 Deno.serve(async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    const acesso = await exigirEquipe(base44);
+    if (acesso.erro) return acesso.erro;
 
     const body = await req.json();
     const { kit_id, patient_id, mode } = body;

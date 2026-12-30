@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { exigirAdmin } from '../../shared/acessoEquipe.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -21,13 +22,9 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
     const svc = base44.asServiceRole;
 
-    // Guard: bloqueia invocação direta por não-admin (agendada não tem usuário)
-    try {
-      const user = await base44.auth.me();
-      if (user && user.role !== "admin") {
-        return Response.json({ error: "Forbidden" }, { status: 403, headers: CORS });
-      }
-    } catch { /* invocação agendada — sem usuário */ }
+    // Guard: somente administradores (workflow chama como o criador, que é admin)
+    const acesso = await exigirAdmin(base44, CORS);
+    if (acesso.erro) return acesso.erro;
 
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
