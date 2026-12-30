@@ -27,6 +27,12 @@ import { Syringe, Sparkles, Search, Plus, Check, Download } from "lucide-react";
 const fmtBRL = (v) => (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const CATEGORIAS_PROC = [
+  { value: "facial", label: "Facial" },
+  { value: "corporal", label: "Corporal" },
+  { value: "capilar", label: "Capilar" },
+  { value: "injetaveis", label: "Injetáveis" },
+  { value: "laser", label: "Laser" },
+  { value: "outros", label: "Outros" },
   { value: "preenchimento", label: "Preenchimento" },
   { value: "toxina", label: "Toxina (UltraTox)" },
   { value: "fios", label: "Fios" },
@@ -64,6 +70,7 @@ function ProcedimentosTab() {
       setDialogOpen(false);
       setEditing(null);
     },
+    onError:()=>setActionError("Não foi possível salvar. Confira os dados e tente novamente."),
   });
 
   const deleteMutation = useMutation({
@@ -326,6 +333,7 @@ function ProtocolosTab() {
       setDialogOpen(false);
       setEditing(null);
     },
+    onError:()=>setActionError("Não foi possível salvar. Confira os dados e tente novamente."),
   });
 
   const deleteMutation = useMutation({
@@ -593,9 +601,9 @@ export default function ProtocolosPremium() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold" style={{ color: "#FFFFFF" }}>Protocolos e Procedimentos</h1>
+        <h1 className="text-2xl font-semibold" style={{ color: "var(--color-text-primary)" }}>Protocolos e Procedimentos</h1>
         <p className="text-sm mt-1" style={{ color: "#666" }}>
-          Base oficial da clínica — procedimentos avulsos e protocolos completos para orçamentos e planejamentos.
+          Catálogo da clínica — procedimentos avulsos e protocolos completos para orçamentos e planejamento.
         </p>
       </div>
 

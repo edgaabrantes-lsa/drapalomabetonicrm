@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import CatalogActions from "@/components/catalogo/CatalogActions";
+import { usePermissions } from "@/lib/PermissionsContext";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO, addMonths } from "date-fns";
@@ -284,13 +286,13 @@ const ProtocolForm = ({ protocol, procedures, onSave, onClose }) => {
   );
 };
 
-const AssignProtocolForm = ({ protocols, patients, onSave, onClose }) => {
+const AssignProtocolForm = ({ protocols, patients, onSave, onClose, initialProtocol = null, saving = false }) => {
   const [formData, setFormData] = useState({
     patient_id: "",
-    protocol_id: "",
-    protocol_name: "",
+    protocol_id: initialProtocol?.id || "",
+    protocol_name: initialProtocol?.name || "",
     start_date: format(new Date(), "yyyy-MM-dd"),
-    total_value: 0,
+    total_value: initialProtocol?.total_price || 0,
     notes: ""
   });
 
@@ -387,7 +389,7 @@ const AssignProtocolForm = ({ protocols, patients, onSave, onClose }) => {
         <Button type="button" variant="ghost" onClick={onClose} className="text-gray-400">
           Cancelar
         </Button>
-        <Button type="submit" className="bg-[#c9a55c] hover:bg-[#a17f3f] text-black">
+        <Button type="submit" disabled={saving||!formData.patient_id||!formData.protocol_id||!formData.start_date} className="bg-[#B8FF36] hover:bg-[#A4E832] text-[#111522]">
           Iniciar Protocolo
         </Button>
       </div>
@@ -444,6 +446,11 @@ const PatientProtocolCard = ({ patientProtocol, patient, onClick }) => {
 
 export default function Protocols() {
   const queryClient = useQueryClient();
+  const {user,hasAction}=usePermissions();
+  const canManage=user?.role==="admin";
+  const canStart=canManage && hasAction("ver_anamnese") && hasAction("criar");
+  const [catalogError,setCatalogError]=useState("");
+  const [initialProtocol,setInitialProtocol]=useState(null);
   const [activeTab, setActiveTab] = useState("active");
   const [isProtocolFormOpen, setIsProtocolFormOpen] = useState(false);
   const [isAssignFormOpen, setIsAssignFormOpen] = useState(false);
@@ -452,7 +459,7 @@ export default function Protocols() {
 
   const { data: protocols = [] } = useQuery({
     queryKey: ["protocols"],
-    queryFn: () => base44.entities.Protocol.list("-created_date", 100),
+    queryFn: async () => {const result=await base44.entities.Protocol.list("-created_date",1000);return Array.isArray(result)?result:result?.items||[];},
   });
 
   const { data: patientProtocols = [] } = useQuery({
@@ -488,12 +495,19 @@ export default function Protocols() {
     },
   });
 
+  const archiveProtocolMutation = useMutation({
+    mutationFn: id=>base44.entities.Protocol.update(id,{status:"inactive"}),
+    onSuccess:()=>queryClient.invalidateQueries({queryKey:["protocols"]}),
+    onError:()=>setCatalogError("Não foi possível excluir o modelo. Tente novamente.")
+  });
   const assignProtocolMutation = useMutation({
     mutationFn: (data) => base44.entities.PatientProtocol.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["patient-protocols"] });
       setIsAssignFormOpen(false);
+      setInitialProtocol(null);
     },
+    onError:()=>setCatalogError("Não foi possível iniciar o protocolo. Verifique os dados."),
   });
 
   const handleSaveProtocol = (data) => {
@@ -519,6 +533,7 @@ export default function Protocols() {
 
   const getPatient = (patientId) => patients.find(p => p.id === patientId);
 
+  const activeModels = protocols.filter(p=>p.status!=="inactive");
   const activePatientProtocols = patientProtocols.filter(pp => pp.status === "active");
   const completedPatientProtocols = patientProtocols.filter(pp => pp.status === "completed");
 
@@ -538,9 +553,9 @@ export default function Protocols() {
           <p className="text-gray-400">Gerencie protocolos de tratamento</p>
         </div>
         <div className="flex gap-3">
-          <Dialog open={isAssignFormOpen} onOpenChange={setIsAssignFormOpen}>
+          <Dialog open={isAssignFormOpen} onOpenChange={o=>{setIsAssignFormOpen(o);if(!o)setInitialProtocol(null);}}>
             <DialogTrigger asChild>
-              <Button variant="outline" className="border-[#c9a55c]/30 text-[#c9a55c] hover:bg-[#c9a55c]/10">
+              <Button disabled={!canStart} variant="outline" className="border-[#B8FF36]/50 text-[#B8FF36] hover:bg-[#B8FF36]/10" onClick={()=>setInitialProtocol(null)}>
                 <Play className="mr-2 h-4 w-4" />
                 Iniciar Protocolo
               </Button>
@@ -550,6 +565,9 @@ export default function Protocols() {
                 <DialogTitle className="text-xl font-serif">Iniciar Protocolo</DialogTitle>
               </DialogHeader>
               <AssignProtocolForm
+                key={initialProtocol?.id||"iniciar"}
+                initialProtocol={initialProtocol}
+                saving={assignProtocolMutation.isPending}
                 protocols={protocols}
                 patients={patients}
                 onSave={handleAssignProtocol}
@@ -559,7 +577,7 @@ export default function Protocols() {
           </Dialog>
           <Dialog open={isProtocolFormOpen} onOpenChange={setIsProtocolFormOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-[#c9a55c] hover:bg-[#a17f3f] text-black">
+              <Button disabled={!canManage} className="bg-[#c9a55c] hover:bg-[#a17f3f] text-black" onClick={()=>setEditingProtocol(null)}>
                 <Plus className="mr-2 h-4 w-4" />
                 Novo Protocolo
               </Button>
@@ -571,6 +589,7 @@ export default function Protocols() {
                 </DialogTitle>
               </DialogHeader>
               <ProtocolForm
+                key={editingProtocol?.id||"novo"}
                 protocol={editingProtocol}
                 procedures={procedures}
                 onSave={handleSaveProtocol}
@@ -625,7 +644,7 @@ export default function Protocols() {
             Concluídos ({completedPatientProtocols.length})
           </TabsTrigger>
           <TabsTrigger value="templates" className="data-[state=active]:bg-[#c9a55c]/20 data-[state=active]:text-[#c9a55c]">
-            Modelos ({protocols.length})
+            Modelos ({activeModels.length})
           </TabsTrigger>
         </TabsList>
 
@@ -668,12 +687,12 @@ export default function Protocols() {
         </TabsContent>
 
         <TabsContent value="templates" className="mt-6">
+          {catalogError&&<p role="alert" className="text-sm text-red-400 mb-3">{catalogError}</p>}
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-            {protocols.map((protocol) => (
+            {activeModels.map((protocol) => (
               <Card
                 key={protocol.id}
-                onClick={() => { setEditingProtocol(protocol); setIsProtocolFormOpen(true); }}
-                className="bg-[#12121a] border-[#1e1e2a] hover:border-[#c9a55c]/30 cursor-pointer transition-all"
+                className="healthivo-catalog-card bg-[#12121a] border-[#1e1e2a] transition-all"
               >
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between mb-3">
@@ -685,6 +704,12 @@ export default function Protocols() {
                       {protocol.status === "active" ? "Ativo" : "Inativo"}
                     </Badge>
                   </div>
+                  <div className="mb-3"><CatalogActions
+                    onStart={canStart ? ()=>{setCatalogError("");setInitialProtocol(protocol);setIsAssignFormOpen(true);} : undefined}
+                    onEdit={canManage ? ()=>{setEditingProtocol(protocol);setIsProtocolFormOpen(true);} : undefined}
+                    onDelete={canManage ? ()=>{if(window.confirm("Excluir "+protocol.name+" do catálogo? Os protocolos já iniciados serão preservados.")){setCatalogError("");archiveProtocolMutation.mutate(protocol.id);}} : undefined}
+                    disabled={archiveProtocolMutation.isPending}
+                  /></div>
                   <p className="text-sm text-gray-500 line-clamp-2 mb-3">{protocol.description}</p>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-400">{protocol.total_sessions} sessões</span>
@@ -696,7 +721,7 @@ export default function Protocols() {
               </Card>
             ))}
           </div>
-          {protocols.length === 0 && (
+          {activeModels.length === 0 && (
             <div className="text-center py-12">
               <Target className="h-12 w-12 text-gray-600 mx-auto mb-4" />
               <p className="text-gray-400">Nenhum modelo de protocolo cadastrado</p>
