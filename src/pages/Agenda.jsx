@@ -79,7 +79,7 @@ const AppointmentForm = ({ appointment, patients, procedures = [], protocols = [
 
   const inputStyle = {
     background: T.pearl, border: `1px solid ${T.subtle}`,
-    borderRadius: 2, color: T.onyx, fontFamily: "Inter",
+    borderRadius: 16, color: T.onyx, fontFamily: "Inter",
     fontSize: 13, padding: "8px 12px", width: "100%",
   };
   const labelStyle = {
@@ -118,7 +118,7 @@ const AppointmentForm = ({ appointment, patients, procedures = [], protocols = [
                   setFormData(prev => ({ ...prev, procedure_id: "", protocol_id: "", procedure_name: "" }));
                 }}
                 style={{
-                  flex: 1, padding: "8px 10px", cursor: "pointer", borderRadius: 4,
+                  flex: 1, padding: "8px 10px", cursor: "pointer", borderRadius: 18,
                   fontFamily: "Inter", fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase",
                   border: `1px solid ${tipoSelecao === opt.id ? T.gold : T.subtle}`,
                   background: tipoSelecao === opt.id ? T.gold : "transparent",
@@ -247,12 +247,12 @@ const AppointmentForm = ({ appointment, patients, procedures = [], protocols = [
       )}
       <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, paddingTop: 8 }}>
         <button type="button" onClick={onClose} style={{
-          background: "none", border: `1px solid ${T.subtle}`, borderRadius: 2,
+          background: "none", border: `1px solid ${T.subtle}`, borderRadius: 16,
           fontFamily: "Inter", fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase",
           color: T.charcoal, padding: "10px 20px", cursor: "pointer",
         }}>Cancelar</button>
         <button type="submit" style={{
-          background: T.gold, color: "#000", border: "none", borderRadius: 2,
+          background: T.gold, color: "#000", border: "none", borderRadius: 16,
           fontFamily: "Inter", fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase",
           padding: "10px 20px", cursor: "pointer",
         }}>
@@ -302,7 +302,7 @@ const DayView = ({ date, appointments, bloqueios = [], onClickAppointment, onCli
             <div key={appt.id} onClick={e => { e.stopPropagation(); onClickAppointment(appt); }}
               style={{
                 position: "absolute", left: 4, right: 4,
-                top, height, borderRadius: 2, zIndex: 10,
+                top, height, borderRadius: 16, zIndex: 10,
                 background: T.white, borderLeft: `3px solid ${cfg.dot}`,
                 border: `1px solid ${T.subtle}`, borderLeftColor: cfg.dot,
                 padding: "4px 8px", cursor: "pointer", overflow: "hidden",
@@ -420,7 +420,7 @@ const WeekView = ({ weekDays, appointments, bloqueios = [], onClickAppointment, 
                         position: "absolute", left: 2, right: 2, top, height, zIndex: 10,
                         background: T.white, borderLeft: `2px solid ${cfg.dot}`,
                         border: `1px solid ${T.subtle}`, borderLeftColor: cfg.dot,
-                        borderRadius: 2, padding: "3px 6px", cursor: "pointer",
+                        borderRadius: 16, padding: "3px 6px", cursor: "pointer",
                         overflow: "hidden",
                       }}>
                       <p style={{ fontFamily: "Inter", fontWeight: 500, fontSize: 11, color: T.onyx, margin: 0 }}>
@@ -672,7 +672,7 @@ const ListView = ({ appointments, onClickAppointment, onDelete }) => {
                     <div onClick={() => onClickAppointment(appt)}
                       style={{
                         flex: 1, background: T.white,
-                        border: `1px solid ${T.subtle}`, borderRadius: 4,
+                        border: `1px solid ${T.subtle}`, borderRadius: 18,
                         padding: isMobile ? "12px 14px" : "16px 20px", cursor: "pointer",
                         boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
                         transition: "box-shadow 0.2s",
@@ -730,7 +730,7 @@ const ListView = ({ appointments, onClickAppointment, onDelete }) => {
                             style={{
                               background: "none",
                               border: `1px solid #E53935`,
-                              borderRadius: 2,
+                              borderRadius: 16,
                               color: "#E53935",
                               cursor: "pointer",
                               fontFamily: "Inter",
@@ -766,7 +766,7 @@ const AppointmentDetail = ({ appointment, onClose, onStatusChange, onEdit, onDel
   return (
     <div>
       <div style={{ display: "flex", alignItems: "flex-start", flexWrap: isMobile ? "wrap" : "nowrap", gap: 16, marginBottom: 24 }}>
-        <div style={{ width: 44, height: 44, borderRadius: 2, background: T.pearl, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <div style={{ width: 44, height: 44, borderRadius: 16, background: T.pearl, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <User size={18} color={T.charcoal} />
         </div>
         <div style={{ flex: 1 }}>
@@ -785,13 +785,13 @@ const AppointmentDetail = ({ appointment, onClose, onStatusChange, onEdit, onDel
         </div>
         <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
           <button onClick={onEdit} style={{
-            background: "none", border: `1px solid ${T.subtle}`, borderRadius: 2,
+            background: "none", border: `1px solid ${T.subtle}`, borderRadius: 16,
             fontFamily: "Inter", fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase",
             color: T.charcoal, padding: "6px 14px", cursor: "pointer",
           }}>Editar</button>
           {canDelete && (
             <button onClick={() => { if (window.confirm("Tem certeza que deseja excluir este agendamento?")) onDelete(appointment.id); }} style={{
-              background: "none", border: `1px solid #E53935`, borderRadius: 2,
+              background: "none", border: `1px solid #E53935`, borderRadius: 16,
               fontFamily: "Inter", fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase",
               color: "#E53935", padding: "6px 14px", cursor: "pointer",
             }}>Excluir</button>
@@ -807,7 +807,7 @@ const AppointmentDetail = ({ appointment, onClose, onStatusChange, onEdit, onDel
           appointment.price > 0 && { label: "Valor", value: `R$ ${appointment.price?.toLocaleString("pt-BR")}`, gold: true },
         ].filter(Boolean).map(item => (
           <div key={item.label} style={{
-            background: T.pearl, borderRadius: 2, padding: "12px 14px",
+            background: T.pearl, borderRadius: 16, padding: "12px 14px",
             borderBottom: item.gold ? `2px solid ${T.gold}` : `1px solid ${T.subtle}`,
           }}>
             <p style={{ fontFamily: "Inter", fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: T.charcoal, marginBottom: 6 }}>
@@ -821,7 +821,7 @@ const AppointmentDetail = ({ appointment, onClose, onStatusChange, onEdit, onDel
       </div>
 
       {appointment.notes && (
-        <div style={{ background: T.pearl, borderRadius: 2, padding: "12px 14px", marginBottom: 20 }}>
+        <div style={{ background: T.pearl, borderRadius: 16, padding: "12px 14px", marginBottom: 20 }}>
           <p style={{ fontFamily: "Inter", fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: T.charcoal, marginBottom: 6 }}>Observações</p>
           <p style={{ fontFamily: "Inter", fontSize: 12, color: T.onyx }}>{appointment.notes}</p>
         </div>
@@ -841,7 +841,7 @@ const AppointmentDetail = ({ appointment, onClose, onStatusChange, onEdit, onDel
                   background: isActive ? T.gold : T.pearl,
                   color: isActive ? "#000" : T.charcoal,
                   border: `1px solid ${isActive ? T.gold : T.subtle}`,
-                  borderRadius: 2, padding: "8px 4px", cursor: "pointer",
+                  borderRadius: 16, padding: "8px 4px", cursor: "pointer",
                   fontFamily: "Inter", fontSize: 9,
                   letterSpacing: "0.1em", textTransform: "uppercase",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
@@ -1084,15 +1084,15 @@ export default function Agenda() {
           {/* Navigation */}
           {viewMode !== "list" && (
             <div style={{ display: "flex", gap: 6, width: isMobile ? "100%" : "auto" }}>
-              <button onClick={() => handleNav(-1)} style={{ border: `1px solid ${T.subtle}`, background: "transparent", borderRadius: 2, padding: "7px 10px", cursor: "pointer", color: T.onyx }}>
+              <button onClick={() => handleNav(-1)} style={{ border: `1px solid ${T.subtle}`, background: "transparent", borderRadius: 16, padding: "7px 10px", cursor: "pointer", color: T.onyx }}>
                 <ChevronLeft size={14} />
               </button>
               <button onClick={() => setCurrentDate(new Date())} style={{
-                border: `1px solid ${T.subtle}`, background: "transparent", borderRadius: 2,
+                border: `1px solid ${T.subtle}`, background: "transparent", borderRadius: 16,
                 padding: "7px 16px", cursor: "pointer", fontFamily: "Inter", fontSize: 9,
                 letterSpacing: "0.1em", textTransform: "uppercase", color: T.onyx,
               }}>Hoje</button>
-              <button onClick={() => handleNav(1)} style={{ border: `1px solid ${T.subtle}`, background: "transparent", borderRadius: 2, padding: "7px 10px", cursor: "pointer", color: T.onyx }}>
+              <button onClick={() => handleNav(1)} style={{ border: `1px solid ${T.subtle}`, background: "transparent", borderRadius: 16, padding: "7px 10px", cursor: "pointer", color: T.onyx }}>
                 <ChevronRight size={14} />
               </button>
             </div>
@@ -1104,7 +1104,7 @@ export default function Agenda() {
         <div style={{
           display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap",
           background: "rgba(229,57,53,0.08)", border: "1px solid rgba(229,57,53,0.35)",
-          borderRadius: 4, padding: "12px 14px", marginBottom: 16,
+          borderRadius: 18, padding: "12px 14px", marginBottom: 16,
         }}>
           <p style={{ fontFamily: "Inter", fontSize: 12, color: "#E53935", margin: 0, flex: 1, minWidth: 180 }}>
             {error?.message || "Não foi possível carregar a agenda."}
@@ -1112,7 +1112,7 @@ export default function Agenda() {
           <button
             onClick={() => refetch()}
             style={{
-              background: "transparent", border: "1px solid #E53935", borderRadius: 2,
+              background: "transparent", border: "1px solid #E53935", borderRadius: 16,
               color: "#E53935", cursor: "pointer", padding: "6px 14px",
               fontFamily: "Inter", fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase",
             }}
@@ -1126,7 +1126,7 @@ export default function Agenda() {
         <div style={{
           display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap",
           background: "rgba(229,57,53,0.08)", border: "1px solid rgba(229,57,53,0.35)",
-          borderRadius: 4, padding: "12px 14px", marginBottom: 16,
+          borderRadius: 18, padding: "12px 14px", marginBottom: 16,
         }}>
           <p style={{ fontFamily: "Inter", fontSize: 12, color: "#E53935", margin: 0, flex: 1, minWidth: 180 }}>
             {erroTela}
@@ -1134,7 +1134,7 @@ export default function Agenda() {
           <button
             onClick={() => setErroTela("")}
             style={{
-              background: "transparent", border: "1px solid #E53935", borderRadius: 2,
+              background: "transparent", border: "1px solid #E53935", borderRadius: 16,
               color: "#E53935", cursor: "pointer", padding: "6px 14px",
               fontFamily: "Inter", fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase",
             }}
@@ -1160,7 +1160,7 @@ export default function Agenda() {
           <div className="svPlate svMetric" key={stat.label} style={{
             background: T.white, border: `1px solid ${T.subtle}`,
             borderBottom: stat.gold ? `2px solid ${T.gold}` : `1px solid ${T.subtle}`,
-            borderRadius: 4, padding: isMobile ? "12px 14px" : "16px 20px",
+            borderRadius: 18, padding: isMobile ? "12px 14px" : "16px 20px",
             boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
           }}>
             <p style={{ fontFamily: "Inter", fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: "#999", marginBottom: 8 }}>
@@ -1194,7 +1194,7 @@ export default function Agenda() {
       )}
 
       {/* ── Calendar ──────────────────────────────────── */}
-      <div className="svCalendar svPlate" key={viewMode+String(currentDate)} style={{ background: T.white, border: `1px solid ${T.subtle}`, borderRadius: 4, overflowX: isMobile ? "hidden" : "auto", overflowY: "hidden", WebkitOverflowScrolling: "touch", boxShadow: "0 4px 20px rgba(0,0,0,0.03)" }}>
+      <div className="svCalendar svPlate" key={viewMode+String(currentDate)} style={{ background: T.white, border: `1px solid ${T.subtle}`, borderRadius: 18, overflowX: isMobile ? "hidden" : "auto", overflowY: "hidden", WebkitOverflowScrolling: "touch", boxShadow: "0 4px 20px rgba(0,0,0,0.03)" }}>
         {viewMode === "day" && <DayView date={currentDate} appointments={appointments} bloqueios={bloqueios} onClickAppointment={setSelectedAppointment} onClickSlot={handleClickSlot} />}
         {viewMode === "week" && (isMobile
           ? <SemanaMobile weekDays={weekDays} appointments={appointments} bloqueios={bloqueios} onClickAppointment={setSelectedAppointment} onClickSlot={handleClickSlot} />
@@ -1210,7 +1210,7 @@ export default function Agenda() {
           position: "fixed", bottom: 24, right: 24,
           width: 26, height: 26,
           background: T.gold, color: "#000",
-          border: "none", borderRadius: 4,
+          border: "none", borderRadius: 18,
           cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
           boxShadow: "0 4px 16px rgba(0,0,0,0.18)",
           zIndex: 100,

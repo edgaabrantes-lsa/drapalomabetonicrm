@@ -61,3 +61,7 @@
 .healthivo-anamnese :is(input,select,textarea,button){border-radius:15px!important;transition:background-color .35s,box-shadow .35s,transform .22s}
 @media(hover:hover){.healthivo-anamnese button:not(:disabled):hover{transform:translateY(-2px)}}
 @media(max-width:767px){.healthivo-map-panel{padding:10px!important}.healthivo-map-panel svg{max-width:100%}}
+
+/* HEALTHIVO agenda: status semântico e cartões interativos */
+.svAgenda .svCalendar [style*="border-radius: 16px"],.svAgenda .svCalendar [style*="border-radius: 18px"]{transition:transform .38s cubic-bezier(.22,1,.36,1),box-shadow .4s ease,filter .4s ease}
+@media(hover:hover){.svAgenda .svCalendar [style*="cursor: pointer"]:hover{filter:brightness(1.14);box-shadow:0 8px 22px #11152270}}

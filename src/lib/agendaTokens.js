@@ -10,7 +10,7 @@ export const T = {
 
 export const statusDot = {
   scheduled:   { dot: T.gold,    label: "Agendado" },
-  confirmed:   { dot: T.onyx,    label: "Confirmado" },
+  confirmed:   { dot: "#B8FF36",    label: "Confirmado" },
   in_progress: { dot: T.gold,    label: "Em Andamento" },
   completed:   { dot: "#CCCCCC", label: "Concluído" },
   cancelled:   { dot: "#E53935", label: "Cancelado" },
