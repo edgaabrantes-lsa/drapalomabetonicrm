@@ -6,16 +6,16 @@ export async function usuarioAutenticado(base44) {
 }
 
 // Admin ou profissional/equipe com vínculo ativo (ClinicUser.status === 'ativo').
-export async function exigirEquipe(base44) {
+export async function exigirEquipe(base44, headers) {
   const user = await usuarioAutenticado(base44);
-  if (!user) return { erro: Response.json({ error: 'Unauthorized' }, { status: 401 }) };
+  if (!user) return { erro: Response.json({ error: 'Unauthorized' }, { status: 401, headers }) };
   if (user.role === 'admin') return { user };
   const vinculos = await base44.asServiceRole.entities.ClinicUser.filter({
     email: user.email,
     status: 'ativo',
   });
   if (!vinculos || vinculos.length === 0) {
-    return { erro: Response.json({ error: 'Forbidden' }, { status: 403 }) };
+    return { erro: Response.json({ error: 'Forbidden' }, { status: 403, headers }) };
   }
   return { user };
 }

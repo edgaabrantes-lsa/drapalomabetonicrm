@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { exigirEquipe } from '../../shared/acessoEquipe.js';
 
 /**
  * LSA - Luxure Sales Academy | SISTEMA DRA. PALOMA
@@ -37,17 +38,10 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    // 1. AUTENTICAÇÃO (Regra 2 e 6)
-    const user = await base44.auth.me();
-    if (!user) {
-      return Response.json({ error: 'Não autorizado.' }, { status: 401 });
-    }
-
-    // CONTROLE DE ACESSO (Regra 1.4) — admin ou profissional da clínica
-    const allowedRoles = ['admin', 'recepcao', 'dentista', 'user'];
-    if (!allowedRoles.includes(user.role)) {
-      return Response.json({ error: 'Acesso negado para esta função.' }, { status: 403 });
-    }
+    // 1. AUTENTICAÇÃO E VÍNCULO (admin ou equipe ativa da clínica)
+    const acesso = await exigirEquipe(base44);
+    if (acesso.erro) return acesso.erro;
+    const user = acesso.user;
 
     const body = await req.json();
     const { patient_id, patient_name, raw_complaint } = body;

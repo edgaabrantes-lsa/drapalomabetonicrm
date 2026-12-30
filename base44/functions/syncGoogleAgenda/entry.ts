@@ -1,4 +1,5 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.31";
+import { exigirAdmin } from "../../shared/acessoEquipe.js";
 
 const CALENDAR_API = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
 
@@ -26,10 +27,15 @@ function buildEventBody(appt) {
 
 Deno.serve(async (req) => {
   try {
+    const base44 = createClientFromRequest(req);
+    // Só administradores: tela de configurações e automação (workflow chama como admin).
+    const acesso = await exigirAdmin(base44);
+    if (acesso.erro) return acesso.erro;
+
     // Sanvirel: não consultar ou enviar eventos à conta da clínica anterior.
     const bloqueado = true;
     if (bloqueado) return Response.json({connected:false,configured:false,success:false,suspended:true,message:"Sincronização suspensa até a troca da conta Google."});
-    const base44 = createClientFromRequest(req);
+
     const body = await req.json().catch(() => ({}));
 
     // ── Payload de automação de entidade (Appointment create/update) ──

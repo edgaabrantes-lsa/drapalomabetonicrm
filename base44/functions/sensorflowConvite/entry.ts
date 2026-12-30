@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { exigirEquipe } from '../../shared/acessoEquipe.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -37,8 +38,9 @@ export default async function(req) {
 
     // ── GERAR (autenticado) ──
     if (action === 'gerar') {
-      const user = await base44.auth.me();
-      if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401, headers: CORS });
+      const acesso = await exigirEquipe(base44, CORS);
+      if (acesso.erro) return acesso.erro;
+      const user = acesso.user;
       const patientId = body.patient_id;
       if (!patientId) return Response.json({ error: 'patient_id obrigatório' }, { status: 400, headers: CORS });
 
@@ -85,8 +87,9 @@ export default async function(req) {
 
     // ── CANCELAR (autenticado) ──
     if (action === 'cancelar') {
-      const user = await base44.auth.me();
-      if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401, headers: CORS });
+      const acesso = await exigirEquipe(base44, CORS);
+      if (acesso.erro) return acesso.erro;
+      const user = acesso.user;
       const conviteId = body.convite_id;
       if (!conviteId) return Response.json({ error: 'convite_id obrigatório' }, { status: 400, headers: CORS });
       const c = await svc.entities.SensorFlowConvite.get(conviteId);
@@ -103,8 +106,9 @@ export default async function(req) {
 
     // ── LOG (autenticado) — copiar / enviar whatsapp / abrir ──
     if (action === 'log') {
-      const user = await base44.auth.me();
-      if (!user) return Response.json({ success: true }, { headers: CORS });
+      const acesso = await exigirEquipe(base44, CORS);
+      if (acesso.erro) return acesso.erro;
+      const user = acesso.user;
       const conviteId = body.convite_id;
       if (!conviteId) return Response.json({ success: true }, { headers: CORS });
       let c;
@@ -326,8 +330,8 @@ export default async function(req) {
 
     // ── HISTORICO (autenticado) ──
     if (action === 'historico') {
-      const user = await base44.auth.me();
-      if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401, headers: CORS });
+      const acesso = await exigirEquipe(base44, CORS);
+      if (acesso.erro) return acesso.erro;
       const patientId = body.patient_id;
       if (!patientId) return Response.json({ error: 'patient_id obrigatório' }, { status: 400, headers: CORS });
       const convites = await svc.entities.SensorFlowConvite.filter({ patient_id: patientId }, '-data_criacao', 100);
