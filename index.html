@@ -33,7 +33,7 @@
         }
         window.addEventListener('error', function (event) {
           if (event.target && event.target.tagName === 'SCRIPT') show('arquivo JS', 'Não foi possível carregar um arquivo do aplicativo.');
-          else show('execução JS', 'O aplicativo encontrou um erro ao iniciar.');
+          else if (event.target === window) show('execução JS', 'O aplicativo encontrou um erro ao iniciar.');
         }, true);
         window.addEventListener('unhandledrejection', function () { show('conexão JS', 'Houve uma falha durante a inicialização.'); });
         setTimeout(function () { show('tempo esgotado', 'O aplicativo não conseguiu iniciar. Tente novamente ou informe este código ao suporte.'); }, 10000);
