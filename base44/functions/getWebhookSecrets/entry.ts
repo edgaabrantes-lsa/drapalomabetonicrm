@@ -13,13 +13,14 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Forbidden: admin only' }, { status: 403 });
     }
 
-    const crmSecret = Deno.env.get('CRM_WEBHOOK_SECRET') || '';
-    const sensorSecret = Deno.env.get('SENSORFLOW_API_KEY') || '';
-
+    // Nunca enviar segredos de ambiente ao navegador, mesmo para administradores.
+    // Retornar apenas estado de configuração; configurar/rotacionar no painel seguro.
     return Response.json({
-      CRM_WEBHOOK_SECRET: crmSecret,
-      SENSORFLOW_API_KEY: sensorSecret,
-      endpoint: 'https://lofty-osprey-82-hhw6d677w1sj.deno.dev/',
+      configured: {
+        CRM_WEBHOOK_SECRET: Boolean(Deno.env.get('CRM_WEBHOOK_SECRET')),
+        SENSORFLOW_API_KEY: Boolean(Deno.env.get('SENSORFLOW_API_KEY')),
+      },
+      message: 'Credenciais protegidas no servidor. Configure e atualize os valores nas variáveis secretas do Base44.',
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
