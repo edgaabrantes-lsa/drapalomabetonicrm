@@ -19,9 +19,9 @@ const fmt = (d) => {
 };
 
 /** Lista + editor de anamneses de uma paciente (usado na página e no dossiê). */
-export default function AnamnesePainel({ patient, currentUser, compacto = false }) {
+export default function AnamnesePainel({ patient, currentUser, compacto = false, initialCatalog = null }) {
   const [aberta, setAberta] = useState(null);
-  const [nova, setNova] = useState(false);
+  const [nova, setNova] = useState(!!initialCatalog);
 
   const { data: anamneses = [], isLoading } = useQuery({
     queryKey: ["anamneses", patient?.id],
@@ -97,6 +97,7 @@ export default function AnamnesePainel({ patient, currentUser, compacto = false 
             patient={patient}
             anamnese={aberta}
             currentUser={currentUser}
+            initialCatalog={aberta ? null : initialCatalog}
             onClose={fechar}
             onSaved={() => {}}
           />

@@ -25,7 +25,7 @@ const estadoSalvamento = {
   error: { texto: "Erro ao salvar", cor: "#EF4444" },
 };
 
-export default function AnamneseForm({ patient, anamnese, currentUser, onClose, onSaved }) {
+export default function AnamneseForm({ patient, anamnese, currentUser, onClose, onSaved, initialCatalog = null }) {
   const queryClient = useQueryClient();
   const {data: profissionais=[]} = useQuery({queryKey:["professionals"],queryFn:()=>base44.entities.Professional.list()});
   const [form, setForm] = useState(() => anamnese || {
@@ -37,7 +37,7 @@ export default function AnamneseForm({ patient, anamnese, currentUser, onClose, 
     status: "rascunho",
     versao: 1,
     historico_clinico: {},
-    avaliacao_estetica: {},
+    avaliacao_estetica: initialCatalog ? {[initialCatalog.type === "procedure" ? "procedimento_catalogo" : "protocolo_catalogo"]:initialCatalog.name} : {},
     mapa_facial: { objetos: [], rosto_referencia: "feminino_frontal_navy" },
     procedimento_realizado: {},
     historico_versoes: [],

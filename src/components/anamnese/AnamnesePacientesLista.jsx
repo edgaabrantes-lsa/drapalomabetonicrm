@@ -23,7 +23,8 @@ function Situacao({ ultima }) {
   );
 }
 
-function Acoes({ paciente, onAbrir }) {
+function Acoes({ paciente, onAbrir, iniciando, disabled }) {
+  if(iniciando) return <button type="button" disabled={disabled} onClick={()=>onAbrir(paciente)} className="healthivo-catalog-action is-start" style={{minHeight:44,padding:"6px 12px",border:"1px solid #B8FF3699",background:"#B8FF3633",color:"#C9FF76",fontWeight:600}}>Selecionar paciente</button>;
   return (
     <>
       <button
@@ -45,7 +46,7 @@ function Acoes({ paciente, onAbrir }) {
 }
 
 /* ── Cartões — celular: todos os dados visíveis sem rolagem lateral ── */
-function Cartoes({ pacientes, ultimaPorPaciente, onAbrir }) {
+function Cartoes({ pacientes, ultimaPorPaciente, onAbrir, iniciando, disabled }) {
   return (
     <div className="md:hidden">
       {pacientes.map((p) => {
@@ -69,7 +70,7 @@ function Cartoes({ pacientes, ultimaPorPaciente, onAbrir }) {
               </p>
             </div>
             <div className="flex gap-2 mt-2.5">
-              <Acoes paciente={p} onAbrir={onAbrir} />
+              <Acoes paciente={p} onAbrir={onAbrir} iniciando={iniciando} disabled={disabled} />
             </div>
           </div>
         );
@@ -79,7 +80,7 @@ function Cartoes({ pacientes, ultimaPorPaciente, onAbrir }) {
 }
 
 /* ── Tabela — tablet/desktop ── */
-function Tabela({ pacientes, ultimaPorPaciente, onAbrir }) {
+function Tabela({ pacientes, ultimaPorPaciente, onAbrir, iniciando, disabled }) {
   return (
     <div className="hidden md:block">
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -100,7 +101,7 @@ function Tabela({ pacientes, ultimaPorPaciente, onAbrir }) {
                 <td style={{ padding: "10px 14px" }}><Situacao ultima={ultima} /></td>
                 <td style={{ padding: "10px 14px", fontSize: 12, color: "#B0B0B0" }}>{ultima?.profissional_nome || "—"}</td>
                 <td style={{ padding: "10px 14px" }}>
-                  <div className="flex gap-2"><Acoes paciente={p} onAbrir={onAbrir} /></div>
+                  <div className="flex gap-2"><Acoes paciente={p} onAbrir={onAbrir} iniciando={iniciando} disabled={disabled} /></div>
                 </td>
               </tr>
             );
@@ -111,11 +112,11 @@ function Tabela({ pacientes, ultimaPorPaciente, onAbrir }) {
   );
 }
 
-export default function AnamnesePacientesLista({ pacientes, ultimaPorPaciente, onAbrir }) {
+export default function AnamnesePacientesLista({ pacientes, ultimaPorPaciente, onAbrir, iniciando = false, disabled = false }) {
   return (
     <>
-      <Cartoes pacientes={pacientes} ultimaPorPaciente={ultimaPorPaciente} onAbrir={onAbrir} />
-      <Tabela pacientes={pacientes} ultimaPorPaciente={ultimaPorPaciente} onAbrir={onAbrir} />
+      <Cartoes pacientes={pacientes} ultimaPorPaciente={ultimaPorPaciente} onAbrir={onAbrir} iniciando={iniciando} disabled={disabled} />
+      <Tabela pacientes={pacientes} ultimaPorPaciente={ultimaPorPaciente} onAbrir={onAbrir} iniciando={iniciando} disabled={disabled} />
     </>
   );
 }

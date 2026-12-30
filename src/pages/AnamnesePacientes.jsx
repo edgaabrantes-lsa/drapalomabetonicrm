@@ -1,5 +1,6 @@
 import React, { useMemo, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,6 +12,23 @@ export default function AnamnesePacientes() {
   const { hasAction } = usePermissions();
   const [busca, setBusca] = useState("");
   const [paciente, setPaciente] = useState(null);
+  const [params] = useSearchParams();
+  const catalogType = params.get("catalog_type");
+  const catalogId = params.get("catalog_id");
+  const starting = !!catalogType && !!catalogId;
+  const catalogQuery = useQuery({
+    queryKey:["catalog-start",catalogType,catalogId],
+    enabled: starting && hasAction("ver_anamnese") && ["procedure","premium"].includes(catalogType),
+    queryFn: async () => {
+      const item = await (catalogType === "procedure" ? base44.entities.Procedure : base44.entities.ProtocoloPremium).get(catalogId);
+      if (!item || ["inactive","inativo"].includes(item.status)) throw new Error("Item indisponível");
+      const name = catalogType === "procedure" ? item.name : item.nome;
+      if (!name) throw new Error("Item indisponível");
+      return {type:catalogType,name};
+    }
+  });
+  const initialCatalog = starting ? catalogQuery.data : null;
+
 
   const { data: pacientesResp, isLoading } = useQuery({
     queryKey: ["patients", "anamnese"],
@@ -18,7 +36,7 @@ export default function AnamnesePacientes() {
   });
   const pacientes = pacientesResp?.items || pacientesResp || [];
 
-  useEffect(()=>{const id=new URLSearchParams(window.location.search).get("patient_id"); if(id&&hasAction("ver_anamnese")){const found=pacientes.find(p=>p.id===id);if(found)setPaciente(found)}},[pacientesResp]);
+  useEffect(()=>{const id=params.get("patient_id"); if(id&&hasAction("ver_anamnese")&&(!starting||initialCatalog)){const found=pacientes.find(p=>p.id===id);if(found)setPaciente(found)}},[pacientesResp, initialCatalog, params]);
   const { data: anamnesesResp } = useQuery({
     queryKey: ["anamneses", "todas"],
     queryFn: () => base44.entities.Anamnese.list("-data_avaliacao", 500),
@@ -66,6 +84,11 @@ export default function AnamnesePacientes() {
         </p>
       </div>
 
+      {starting && <section className="svPlate space-y-2">
+        {initialCatalog ? <><p className="font-semibold" style={{color:"var(--color-text-primary)"}}>Iniciar: {initialCatalog.name}</p><p className="text-sm" style={{color:"var(--color-text-secondary)"}}>Selecione o paciente para abrir uma nova anamnese com o item já selecionado. Nenhum consumo será lançado sem confirmação.</p></> :
+          <p role="status" className="text-sm">{catalogQuery.isFetching ? "Carregando item selecionado…" : "O item selecionado não está disponível."}</p>}
+        <Link className="text-sm underline" to="/ProtocolosPremium">Voltar ao catálogo</Link>
+      </section>}
       <Input
         value={busca}
         onChange={(e) => setBusca(e.target.value)}
@@ -87,7 +110,9 @@ export default function AnamnesePacientes() {
           <AnamnesePacientesLista
             pacientes={filtrados}
             ultimaPorPaciente={ultimaPorPaciente}
-            onAbrir={setPaciente}
+            onAbrir={p=>{if(!starting||initialCatalog)setPaciente(p)}}
+            iniciando={starting}
+            disabled={starting&&!initialCatalog}
           />
         )}
       </div>
@@ -99,7 +124,7 @@ export default function AnamnesePacientes() {
               Anamnese — {paciente?.full_name}
             </DialogTitle>
           </DialogHeader>
-          {paciente && <AnamnesePainel patient={paciente} currentUser={user} />}
+          {paciente && <AnamnesePainel patient={paciente} currentUser={user} initialCatalog={initialCatalog} />}
         </DialogContent>
       </Dialog>
     </div>
