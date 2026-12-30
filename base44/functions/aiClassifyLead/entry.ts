@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { exigirEquipe } from '../../shared/acessoEquipe.js';
 
 const SYSTEM_PROMPT = `Analise a conversa e classifique o lead conforme critérios abaixo.
 
@@ -28,10 +29,10 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    const user = await base44.auth.me();
-    if (!user) {
-      return Response.json({ error: 'Não autorizado' }, { status: 401 });
-    }
+    // Evita que qualquer conta autenticada consuma créditos de IA.
+    const acesso = await exigirEquipe(base44);
+    if (acesso.erro) return acesso.erro;
+    const user = acesso.user;
 
     const { messages } = await req.json();
 

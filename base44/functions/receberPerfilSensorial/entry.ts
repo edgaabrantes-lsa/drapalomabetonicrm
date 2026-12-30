@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
       req.headers.get('x-sensorlyflow-secret') ||
       req.headers.get('x-sensorflow-secret') ||
       req.headers.get('Authorization')?.replace('Bearer ', '') ||
-      url.searchParams.get('api_key');
+      null; // Segredos nunca devem ser aceitos em parâmetros de URL.
 
     // Capturar headers para log (sem expor a chave)
     log.headers_received = {
@@ -37,8 +37,8 @@ Deno.serve(async (req) => {
     const crmSecret = Deno.env.get('CRM_WEBHOOK_SECRET');
     const sensorSecret = Deno.env.get('SENSORFLOW_API_KEY');
     log.env_vars_available = {
-      CRM_WEBHOOK_SECRET: crmSecret ? 'presente (***' + crmSecret.slice(-4) + ')' : 'AUSENTE',
-      SENSORFLOW_API_KEY: sensorSecret ? 'presente (***' + sensorSecret.slice(-4) + ')' : 'AUSENTE',
+      CRM_WEBHOOK_SECRET: crmSecret ? 'presente' : 'AUSENTE',
+      SENSORFLOW_API_KEY: sensorSecret ? 'presente' : 'AUSENTE',
     };
 
     if (!expectedKey) {
