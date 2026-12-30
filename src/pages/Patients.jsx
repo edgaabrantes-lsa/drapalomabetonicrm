@@ -404,7 +404,7 @@ export default function Patients() {
       // Log de auditoria de criação
       try {
         const me = await base44.auth.me().catch(() => ({ email: "sistema" }));
-        await base44.asServiceRole.entities.AuditLog.create({
+        await base44.entities.AuditLog.create({
           action: "create", entity_type: "Patient", entity_id: created.id,
           user_email: me.email, details: { nome: created.full_name, telefone: created.phone, origem: "form_recepcao" },
         });
@@ -426,7 +426,7 @@ export default function Patients() {
       queryClient.invalidateQueries({ queryKey: ["patients"] });
       try {
         const me = await base44.auth.me().catch(() => ({ email: "sistema" }));
-        await base44.asServiceRole.entities.AuditLog.create({
+        await base44.entities.AuditLog.create({
           action: "update", entity_type: "Patient", entity_id: updated.id,
           user_email: me.email, details: { nome: updated.full_name },
         });

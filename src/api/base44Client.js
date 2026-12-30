@@ -21,4 +21,20 @@ function clinica(table){
  }
  return {list:(sort,limit,skip)=>call('list',{sort,limit,skip}),filter:(filter,sort,limit,skip)=>call('filter',{filter,sort,limit,skip}),create:data=>call('create',{data}),update:(id,data)=>call('update',{id,data})}
 }
-export const base44=demo?client:{...client,entities:new Proxy(client.entities,{get(target,key){return ['Patient','Anamnese','MedicalRecord','AutorizacaoAtendimento'].includes(key)?clinica(key):target[key]}})}
+// Não espalhar o SDK: `...client` avalia getters como `asServiceRole`,
+// que exigem credencial de servidor e quebram a inicialização pública.
+// O Proxy delega apenas a propriedade realmente solicitada, sem tocar no getter privilegiado.
+const entidadesClinicas = ['Patient','Anamnese','MedicalRecord','AutorizacaoAtendimento'];
+const entidades = new Proxy(client.entities, {
+  get(target, key) {
+    if (typeof key === 'string' && entidadesClinicas.includes(key)) return clinica(key);
+    return Reflect.get(target, key, target);
+  }
+});
+export const base44 = demo ? client : new Proxy(client, {
+  get(target, key) {
+    if (key === 'entities') return entidades;
+    if (key === 'asServiceRole') throw new Error('Operações administrativas devem ser executadas no servidor.');
+    return Reflect.get(target, key, target);
+  }
+});
