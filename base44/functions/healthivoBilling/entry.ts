@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { exigirAdmin } from '../../shared/acessoEquipe.js';
 import { secrets } from 'base44:runtime';
 import {validWebhookToken,safeProviderId} from '../../shared/webhookSecurity.js';
+import {plans} from '../../shared/healthivoWorkspace.js';
 
 // Cobrança das clínicas assinantes do CRM via Asaas.
 // O status da clínica só muda depois de confirmar o pagamento na API do Asaas —
@@ -132,13 +133,15 @@ export default async function (req) {
       if (!nome) return Response.json({ error: 'Informe o nome da clínica' }, { status: 400 });
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ error: 'Informe um e-mail válido do responsável' }, { status: 400 });
 
+      const code=String(body.plan_code||'').trim();
+      if(!Object.hasOwn(plans,code))return Response.json({error:'Selecione um dos cinco planos HEALTHIVO.'},{status:400});
       const dados = {
         name: nome,
         legal_name: String(body.legal_name || '').trim(),
         cnpj: String(body.cnpj || '').trim(),
         owner_email: email,
-        plan_code: String(body.plan_code || '').trim(),
-        plan_value: Number(body.plan_value) || 0,
+        plan_code: code,
+        plan_value: plans[code],
         observacoes: String(body.observacoes || '').trim(),
       };
 
@@ -147,7 +150,7 @@ export default async function (req) {
         return Response.json({ ok: true, tenant_id: body.tenant_id });
       }
 
-      const criado = await svc.entities.HealthivoTenant.create({ ...dados, status: 'pending_payment' });
+      const criado = await svc.entities.HealthivoTenant.create({ ...dados, status: 'pending_payment',workspace_mode:'unconfigured' });
       return Response.json({ ok: true, tenant_id: criado.id });
     }
 
@@ -159,6 +162,10 @@ export default async function (req) {
       const tenant = tenants[0];
       if (!tenant) return Response.json({ error: 'Clínica não encontrada' }, { status: 404 });
 
+      // Never create a real subscription for an unhomologated or pilot workspace. Existing subscriptions are preserved.
+      if(!tenant.asaas_subscription_id&&tenant.workspace_mode!=='ready')return Response.json({error:'Ambiente ainda não homologado para cobrança real.'},{status:409});
+      let webhookReady=false;try{webhookReady=Boolean(secrets.get('ASAAS_WEBHOOK_TOKEN'))}catch{}
+      if(!tenant.asaas_subscription_id&&!webhookReady)return Response.json({error:'Configure o token do webhook antes de emitir cobranças.'},{status:409});
       const valor = Number(tenant.plan_value ?? 0);
       if (!valor || valor <= 0) return Response.json({ error: 'Informe o valor mensal da assinatura' }, { status: 400 });
 

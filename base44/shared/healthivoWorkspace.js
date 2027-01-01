@@ -202,8 +202,9 @@ export async function patientWorkspaceAction(db,user,body){
   const claim=await db.HealthivoWorkspaceAccess.updateMany({id:access.id,status:'invited'},{$set:{status:'active',bound_user_id:user.id,token_hash:'redeemed-'+crypto.randomUUID()}});
   if(claim.updated!==1)deny(409,'Convite já utilizado.');
  }else{
+  if(!['patient_home','patient_revoke'].includes(body.action))deny(400,'Ação inválida.');
   const found=rows(await db.HealthivoWorkspaceAccess.filter({bound_user_id:user.id,status:'active'},'-created_date',100));
-  access=found.find(x=>x.id===body.access_id)||(found.length===1?found[0]:null);
+  access=body.access_id?found.find(x=>x.id===body.access_id):(found.length===1?found[0]:null);
   if(!access) return {accesses:found.filter(x=>norm(x.email)===norm(user.email)).map(x=>({id:x.id}))};
  }
  if(norm(user.email)!==norm(access.email))deny();
@@ -214,6 +215,7 @@ export async function patientWorkspaceAction(db,user,body){
  if(!['patient_redeem','patient_home'].includes(body.action))deny(400,'Ação inválida.');
  const appointments=rows(await db.HealthivoWorkspaceRecord.filter({tenant_id:access.tenant_id,kind:'appointment',patient_id:p.id},'-start_time',100));
  const tenant=await db.HealthivoTenant.get(access.tenant_id);
+ if(!tenant||!['pilot','ready'].includes(tenant.workspace_mode))deny(403,'Ambiente indisponível.');
  await audit(db,ctx,'patient_access','patient',p.id);
  // Patient access is free and not contingent on the clinic's subscription status.
  return {access_id:access.id,clinic:{name:tenant.name,pilot:tenant.workspace_mode==='pilot'},patient:{full_name:p.full_name},appointments:appointments.map(a=>({id:a.id,start_time:a.start_time,end_time:a.end_time,status:a.status}))};
