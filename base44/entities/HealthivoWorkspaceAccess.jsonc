@@ -1,0 +1,72 @@
+{
+  "name": "HealthivoWorkspaceAccess",
+  "type": "object",
+  "properties": {
+    "tenant_id": {
+      "type": "string"
+    },
+    "patient_id": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "token_hash": {
+      "type": "string"
+    },
+    "bound_user_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "invited",
+        "active",
+        "revoked"
+      ]
+    },
+    "expires_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "tenant_id",
+    "patient_id",
+    "email",
+    "token_hash",
+    "status",
+    "expires_at"
+  ],
+  "rls": {
+    "read": false,
+    "delete": false,
+    "create": {
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "HealthivoWorkspaceLock",
+  "type": "object",
+  "properties": {
+    "tenant_id": {
+      "type": "string"
+    },
+    "nonce": {
+      "type": "string"
+    },
+    "until_ms": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "tenant_id",
+    "nonce",
+    "until_ms"
+  ],
+  "rls": {
+    "read": false,
+    "delete": false,
+    "create": {
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    }
+  }
+}

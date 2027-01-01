@@ -4,11 +4,11 @@
   "properties": {
     "name": {
       "type": "string",
-      "description": "Nome da cl\u00ednica assinante"
+      "description": "Nome da clínica assinante"
     },
     "legal_name": {
       "type": "string",
-      "description": "Raz\u00e3o social"
+      "description": "Razão social"
     },
     "cnpj": {
       "type": "string"
@@ -66,6 +66,15 @@
     },
     "observacoes": {
       "type": "string"
+    },
+    "workspace_mode": {
+      "type": "string",
+      "enum": [
+        "unconfigured",
+        "pilot",
+        "ready"
+      ],
+      "default": "unconfigured"
     }
   },
   "required": [

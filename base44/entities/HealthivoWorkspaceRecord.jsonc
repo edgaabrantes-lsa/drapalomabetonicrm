@@ -1,0 +1,132 @@
+{
+  "name": "HealthivoWorkspaceRecord",
+  "type": "object",
+  "properties": {
+    "tenant_id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "patient",
+        "service",
+        "appointment",
+        "note",
+        "consent",
+        "asset"
+      ]
+    },
+    "patient_id": {
+      "type": "string"
+    },
+    "professional_id": {
+      "type": "string"
+    },
+    "service_id": {
+      "type": "string"
+    },
+    "full_name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "birth_date": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "duration_minutes": {
+      "type": "integer"
+    },
+    "price_cents": {
+      "type": "integer"
+    },
+    "start_time": {
+      "type": "string"
+    },
+    "end_time": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "record_date": {
+      "type": "string"
+    },
+    "portal_visible": {
+      "type": "boolean"
+    },
+    "consent_version": {
+      "type": "string"
+    },
+    "photos": {
+      "type": "boolean"
+    },
+    "audio": {
+      "type": "boolean"
+    },
+    "ai": {
+      "type": "boolean"
+    },
+    "file_uri": {
+      "type": "string"
+    },
+    "file_name": {
+      "type": "string"
+    },
+    "file_type": {
+      "type": "string"
+    },
+    "size_bytes": {
+      "type": "integer"
+    },
+    "actor_user_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "tenant_id",
+    "kind",
+    "actor_user_id"
+  ],
+  "rls": {
+    "read": false,
+    "delete": false,
+    "create": {
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    }
+  }
+}
