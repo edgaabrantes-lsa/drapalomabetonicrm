@@ -1,54 +1,25 @@
+// A identidade do app e a origem de API são configuração de build, nunca de links do usuário.
 const isNode = typeof window === 'undefined';
-const windowObj = isNode ? { localStorage: new Map() } : window;
-const storage = windowObj.localStorage;
-
-const toSnakeCase = (str) => {
-	return str.replace(/([A-Z])/g, '_$1').toLowerCase();
+function getAppParams() {
+ const appId = import.meta.env.VITE_BASE44_APP_ID || '699dbefdfbf6a591f90b6e3b';
+ const appBaseUrl = import.meta.env.VITE_BASE44_APP_BASE_URL || (isNode ? '' : window.location.origin);
+ const functionsVersion = import.meta.env.VITE_BASE44_FUNCTIONS_VERSION || undefined;
+ if(isNode)return {appId,appBaseUrl,functionsVersion,token:null,fromUrl:''};
+ const params=new URLSearchParams(window.location.search);
+ let token=null;
+ try{
+  const storage=window.localStorage;
+  if(params.get('clear_access_token')==='true'){
+   storage.removeItem('base44_access_token');storage.removeItem('token');
+  }
+  const incoming=params.get('access_token');
+  if(incoming&&incoming.length<=16384){storage.setItem('base44_access_token',incoming);token=incoming}
+  else token=storage.getItem('base44_access_token');
+  for(const name of ['app_id','app_base_url','functions_version','from_url','clear_access_token'])storage.removeItem('base44_'+name);
+ }catch{token=params.get('access_token')||null}
+ const changed=['access_token','clear_access_token','app_id','app_base_url','functions_version'].some(k=>params.has(k));
+ for(const k of ['access_token','clear_access_token','app_id','app_base_url','functions_version'])params.delete(k);
+ if(changed)window.history.replaceState({},document.title,window.location.pathname+(params.size?'?'+params.toString():'')+window.location.hash);
+ return {appId,appBaseUrl,functionsVersion,token,fromUrl:window.location.href};
 }
-
-const getAppParamValue = (paramName, { defaultValue = undefined, removeFromUrl = false } = {}) => {
-	if (isNode) {
-		return defaultValue;
-	}
-	const storageKey = `base44_${toSnakeCase(paramName)}`;
-	const urlParams = new URLSearchParams(window.location.search);
-	const searchParam = urlParams.get(paramName);
-	if (removeFromUrl) {
-		urlParams.delete(paramName);
-		const newUrl = `${window.location.pathname}${urlParams.toString() ? `?${urlParams.toString()}` : ""
-			}${window.location.hash}`;
-		window.history.replaceState({}, document.title, newUrl);
-	}
-	if (searchParam) {
-		storage.setItem(storageKey, searchParam);
-		return searchParam;
-	}
-	if (defaultValue) {
-		storage.setItem(storageKey, defaultValue);
-		return defaultValue;
-	}
-	const storedValue = storage.getItem(storageKey);
-	if (storedValue) {
-		return storedValue;
-	}
-	return null;
-}
-
-const getAppParams = () => {
-	if (getAppParamValue("clear_access_token") === 'true') {
-		storage.removeItem('base44_access_token');
-		storage.removeItem('token');
-	}
-	return {
-		appId: getAppParamValue("app_id", { defaultValue: import.meta.env.VITE_BASE44_APP_ID }),
-		token: getAppParamValue("access_token", { removeFromUrl: true }),
-		fromUrl: getAppParamValue("from_url", { defaultValue: window.location.href }),
-		functionsVersion: getAppParamValue("functions_version", { defaultValue: import.meta.env.VITE_BASE44_FUNCTIONS_VERSION }),
-		appBaseUrl: getAppParamValue("app_base_url", { defaultValue: import.meta.env.VITE_BASE44_APP_BASE_URL }),
-	}
-}
-
-
-export const appParams = {
-	...getAppParams()
-}
+export const appParams=getAppParams();
