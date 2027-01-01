@@ -67,11 +67,34 @@ let a=c.createLinearGradient(x-27,3,x+20,69)
 c.shadowColor='#11152280';c.shadowBlur=12;c.shadowOffsetY=5
 rect(x-25-stretch,12+stretch*.4,50+stretch*2,50-stretch*.8,25,a,'#E7F5FFc8');c.shadowBlur=c.shadowOffsetY=0
 let sheen=c.createRadialGradient(x-13,14,0,x-11,17,48);sheen.addColorStop(0,'#DCE3EF69');sheen.addColorStop(.45,'#DCE3EF06');sheen.addColorStop(.84,'#DCE3EF01');sheen.addColorStop(1,'#DCE3EF39');rect(x-23-stretch,14+stretch*.4,46+stretch*2,46-stretch*.8,22,sheen,'#DCE3EF40');rect(x-13,14+stretch*.4,26,1.6,1,'#F2FAFFcf');rect(x-10,59-stretch*.4,20,1.2,1,'#98C8FA9c')
+// Corona solar em tons quentes; o vidro externo mantém a paleta azul-prata.
 let k=Math.max(0,1-Math.abs(v-.5)*5)
-c.shadowColor=k?'#DCE3EF':'#DCE3EF';c.shadowBlur=k?17:9;dot(x,37,8.4,k?'#DCE3EF':'#DCE3EF')
-if(v<.32){c.globalAlpha=1-v/.32;for(let i=0;i<8;i++){c.save();c.translate(x,37);c.rotate(i*pi/4);rect(-.85,-13,1.7,3,1,'#DCE3EF');c.restore()}c.globalAlpha=1}
+const corona=c.createRadialGradient(x,37,7.2,x,37,25)
+corona.addColorStop(0,'rgba(255,226,155,'+(.43+.22*k)+')')
+corona.addColorStop(.16,'rgba(255,193,78,'+(.25+.17*k)+')')
+corona.addColorStop(.44,'rgba(244,155,47,'+(.11+.08*k)+')')
+corona.addColorStop(1,'rgba(255,171,57,0)')
+dot(x,37,25,corona)
+const solar=c.createRadialGradient(x-2.8,34.4,.3,x,37,8.6)
+solar.addColorStop(0,'#FFF9DB')
+solar.addColorStop(.32,'#FFF0B1')
+solar.addColorStop(.72,'#FFD56D')
+solar.addColorStop(1,'#FFAE46')
+c.shadowColor='#FFD16Caa';c.shadowBlur=10+12*k;dot(x,37,8.4,solar)
 c.shadowBlur=0
-if(v>0){c.beginPath();c.arc(x,37,8,0,pi*2);c.clip();let off=Math.max(0,1-v/.41)*14-Math.max(0,(v-.63)/.37)*3.8;dot(x+off,37-Math.abs(off),7.65,k?'#111522':'#1E263B')}
+if(v<.32){
+  c.globalAlpha=1-v/.32
+  for(let i=0;i<8;i++){c.save();c.translate(x,37);c.rotate(i*pi/4);rect(-.75,-13,1.5,3.1,1,'#FFDC84');c.restore()}
+  c.globalAlpha=1
+}
+if(v>0){
+  c.beginPath();c.arc(x,37,8.2,0,pi*2);c.clip()
+  const off=Math.max(0,1-v/.41)*14-Math.max(0,(v-.63)/.37)*3.8
+  const moonX=x+off,moonY=37-Math.abs(off)
+  const umbra=c.createRadialGradient(moonX-1.1,moonY-1.8,0,moonX,moonY,7.8)
+  umbra.addColorStop(0,'#0B101A');umbra.addColorStop(.77,k?'#111522':'#182034');umbra.addColorStop(1,'#293247')
+  dot(moonX,moonY,7.65,umbra)
+}
 c.restore()
 }
 
