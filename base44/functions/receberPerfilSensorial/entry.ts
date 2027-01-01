@@ -16,10 +16,9 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405, headers: CORS_HEADERS });
 
   try {
-    // ── AUTH: aceita header X-SensorlyFlow-Secret, X-SensorFlow-Secret, Authorization, ou query param api_key ──
+    // Autenticação somente por header; nunca via URL.
     // Tenta CRM_WEBHOOK_SECRET primeiro, fallback para SENSORFLOW_API_KEY
     const expectedKey = Deno.env.get('CRM_WEBHOOK_SECRET') || Deno.env.get('SENSORFLOW_API_KEY');
-    const url = new URL(req.url);
     const receivedKey =
       req.headers.get('X-SensorlyFlow-Secret') ||
       req.headers.get('X-SensorFlow-Secret') ||
@@ -61,6 +60,9 @@ Deno.serve(async (req) => {
     const cidade    = body.cidade          || body.city     || body.paciente?.cidade || '';
     const interesse = body.interesse       || body.procedimento_interesse || body.interest || body.paciente?.interesse || '';
 
+    if ([nome,cpf,telefone,email,nascimento,cidade,interesse].some(v=>typeof v!=='string'||v.length>500)) {
+      return Response.json({error:'Invalid identification'},{status:400,headers:CORS_HEADERS});
+    }
     if (!nome && !telefone && !email) {
 
       return Response.json({ error: 'Bad Request: payload must contain at least name, phone or email' }, { status: 400, headers: CORS_HEADERS });
@@ -104,6 +106,7 @@ Deno.serve(async (req) => {
     let patientId;
     let isNew = false;
 
+    if (existing.length > 1) return Response.json({error:'Ambiguous identification'},{status:409,headers:CORS_HEADERS});
     if (existing.length > 0) {
       patientId = existing[0].id;
 
@@ -119,9 +122,6 @@ Deno.serve(async (req) => {
       if (cidade    && !existing[0].address?.city)     updates.address        = { ...(existing[0].address || {}), city: cidade };
       if (Object.keys(updates).length > 0) {
         await svc.entities.Patient.update(patientId, updates);
-
-      } else {
-
       }
     } else {
       // Criar novo paciente
@@ -145,31 +145,7 @@ Deno.serve(async (req) => {
     }
 
     // ── PERFIL SENSORIAL ──
-    // Campos extras além dos mapeados são salvos no hospitality_summary
-    const camposMapeados = new Set([
-      'client_name','nome','patient_name','name','full_name',
-      'client_cpf','cpf','document_number','paciente',
-      'client_phone','telefone','phone','whatsapp',
-      'client_email','email',
-      'client_birthdate','data_nascimento','birthdate','birth_date',
-      'cidade','city','interesse','procedimento_interesse','interest',
-      'submission_id','form_source','url_origem','dispositivo','navegador','crm_status',
-      'appointment_periods','beverage_preferences','food_preferences','dietary_restrictions',
-      'environment_preferences','temperature_preference','likes_aromas','aroma_preferences',
-      'service_style','hospitality_summary','lgpd_consent','lgpd_consent_date','lgpd_consent_version',
-    ]);
-
-    const camposExtras = {};
-    for (const [key, val] of Object.entries(body)) {
-      if (!camposMapeados.has(key) && val !== null && val !== undefined && val !== '') {
-        camposExtras[key] = val;
-      }
-    }
-
-    const extrasSummary = Object.keys(camposExtras).length > 0
-      ? '\n\nDados adicionais: ' + Object.entries(camposExtras).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' | ')
-      : '';
-
+    // Persistir apenas os campos previstos pelo formulário; não armazenar campos extras.
     const perfilData = {
       patient_id:              patientId,
       patient_name:            nome || existing?.[0]?.full_name || '',
@@ -183,14 +159,14 @@ Deno.serve(async (req) => {
       likes_aromas:            body.likes_aromas === true || body.likes_aromas === 'true',
       aroma_preferences:       toArray(body.aroma_preferences),
       service_style:           body.service_style || '',
-      hospitality_summary:     (body.hospitality_summary || '') + extrasSummary,
+      hospitality_summary:     typeof body.hospitality_summary === 'string' ? body.hospitality_summary.slice(0,4000) : '',
       lgpd_consent:            body.lgpd_consent === true || body.lgpd_consent === 'true',
       lgpd_consent_date:       body.lgpd_consent_date || new Date().toISOString(),
       lgpd_consent_version:    body.lgpd_consent_version || '',
       form_source:             body.form_source || 'SensorlyFlow',
-      url_origem:              body.url_origem || '',
-      dispositivo:             body.dispositivo || '',
-      navegador:               body.navegador || '',
+      url_origem:              '',
+      dispositivo:             '',
+      navegador:               '',
       crm_status:              isNew ? 'novo_lead' : 'atualizado',
     };
 
