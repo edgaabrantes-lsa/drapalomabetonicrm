@@ -44,3 +44,6 @@ Data: 31/12/2026 (São Paulo). Escopo: repositório principal e amostra dos esqu
   - https://docs.asaas.com/docs/sobre-os-webhooks
   - https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
   - https://www.gov.br/anpd/pt-br/assuntos/noticias/anpd-aprova-o-regulamento-de-comunicacao-de-incidente-de-seguranca
+
+## Atualização 01/01/2027
+Veja docs/HEALTHIVO-homologacao-isolada.md: piloto isolado implantado no código e esquemas; lançamento comercial segue bloqueado até homologação real, migração e token.
