@@ -1,3 +1,4 @@
+import { contaWorkspace } from '../../shared/acessoEquipe.js';
 import {plan,reserve,receipt,rows,blocked} from '../../shared/horarios.js';
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.74";
 
@@ -20,6 +21,7 @@ Deno.serve(async (req) => {
       const user = await authUser();
       if (!user) return Response.json({error:"Entre na plataforma."},{status:401});
       if (user.role !== "admin") {
+        if(await contaWorkspace(db,user))return Response.json({error:"Use o ambiente individual."},{status:403});
         const links = await db.ClinicUser.filter({email:user.email,status:"ativo"});
         if (links.length !== 1 || !["gestor","recepcao","profissional","profissional_clinico_premium"].includes(links[0].perfil)) return Response.json({error:"Acesso restrito à equipe autorizada."},{status:403});
       }

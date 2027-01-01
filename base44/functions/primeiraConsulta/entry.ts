@@ -1,3 +1,4 @@
+import { contaWorkspace } from '../../shared/acessoEquipe.js';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { perfilAtivo } from '../../shared/acessoClinico.js';
 export default async function(req) {
@@ -16,6 +17,7 @@ export default async function(req) {
     await repo.create({requester_id:user.id,name,email:user.email,phone,preferred_date:date,modality,status:"pendente"});
     return Response.json({ok:true});
   }
+  if(await contaWorkspace(db,user))return Response.json({error:"Use o ambiente individual."},{status:403});
   const links=await db.ClinicUser.filter({email:user.email},"-created_date",2);
   const profile=perfilAtivo(user,links);
   if(!["super_admin","gestor","recepcao"].includes(profile))return Response.json({error:"Acesso não autorizado."},{status:403});

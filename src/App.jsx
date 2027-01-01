@@ -63,6 +63,7 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
 
 const AppRoutes = () => {
   const { isLoadingPublicSettings, authError, checkAppState } = useAuth();
+  const location = useLocation();
 
   // Aguarda o carregamento das configurações públicas do app
   if (isLoadingPublicSettings) {
@@ -86,7 +87,7 @@ const AppRoutes = () => {
       <Route path="/mfa" element={<Mfa />} />
 
       {/* Todo o app exige autenticação */}
-      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to={"/login?returnTo="+encodeURIComponent(location.pathname)} replace />} />}>
       <Route path="/clinica-segura" element={<ClinicWorkspace/>} />
       <Route path="/paciente-seguro" element={<SecurePatient/>} />
       <Route path="/" element={

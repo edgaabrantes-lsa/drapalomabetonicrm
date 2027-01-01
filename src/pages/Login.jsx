@@ -65,7 +65,7 @@ export default function Login() {
         </>
       }
     >
-      {!(returnTo.includes("portal-paciente")||returnTo.includes("paciente-seguro"))&&!returnTo.includes("primeira-consulta")&&<Link to="/portal-paciente" className="block text-center mb-5 p-3 rounded-xl border border-[#536684] text-[#98A9C4]">Sou paciente · acesso gratuito</Link>}
+      {!(returnTo.includes("portal-paciente")||returnTo.includes("paciente-seguro"))&&!returnTo.includes("primeira-consulta")&&<><Link to="/login?returnTo=%2Fpaciente-seguro" className="block text-center mb-2 p-3 rounded-xl border border-[#536684] text-[#98A9C4]">Sou paciente · acesso gratuito por código</Link><Link to="/portal-paciente" className="block text-center mb-4 text-xs text-[#98A9C4]">Portal anterior da clínica</Link></>}
       <Button
         variant="outline"
         className="w-full h-12 text-sm font-medium mb-6"

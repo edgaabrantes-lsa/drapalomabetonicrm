@@ -156,7 +156,7 @@ export async function workspaceAction(db,user,body,integrations){
  }else if(kind==='consent'){
   if(action==='update')deny(409,'Registre uma nova decisão; o histórico anterior é preservado.');
   const patient=await owned(db,ctx,'patient',merged.patient_id);
-  if(!['photos','audio','ai'].every(k=>typeof merged[k]==='boolean')||merged.consent_version!=='2027.01.01')deny(400,'Autorização incompleta.');
+  if(body.data?.confirm_patient_choice!==true||!['photos','audio','ai'].every(k=>typeof merged[k]==='boolean')||merged.consent_version!=='2027.01.01')deny(400,'Autorização incompleta.');
   // IA e áudio permanecem desativados até avaliação de fornecedores; consent is not a feature switch.
   clean={patient_id:patient.id,consent_version:'2027.01.01',photos:merged.photos,audio:merged.audio,ai:merged.ai,record_date:new Date().toISOString()};
  }else if(kind==='appointment'){

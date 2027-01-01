@@ -1,3 +1,4 @@
+import { contaWorkspace } from '../../shared/acessoEquipe.js';
 import {createClientFromRequest} from 'npm:@base44/sdk@0.8.74'
 import {perfilAtivo,permitido} from '../../shared/acessoClinico.js'
 // Instância dedicada a uma única clínica. Não compartilhar entre organizações.
@@ -7,6 +8,7 @@ Deno.serve(async req=>{
  const sdk=createClientFromRequest(req),user=await sdk.auth.me()
  if(!user?.email)return fail(401)
  const db=sdk.asServiceRole.entities
+ if(await contaWorkspace(db,user))return fail(403)
  const links=await db.ClinicUser.filter({email:user.email},'-created_date',2)
  const perfil=perfilAtivo(user,links)
  const {table,action,id,data,filter,limit,sort,skip}=await req.json()

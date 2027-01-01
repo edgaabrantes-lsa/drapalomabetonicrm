@@ -1,3 +1,4 @@
+import { contaWorkspace } from '../../shared/acessoEquipe.js';
 import {plan,reserve,receipt} from '../../shared/horarios.js';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.74';
 
@@ -62,6 +63,7 @@ function pagina(resultado) {
 }
 
 async function resolverAcesso(base44, user) {
+  if (await contaWorkspace(base44.asServiceRole.entities,user)) return null;
   const registro = pagina(
     await base44.asServiceRole.entities.ClinicUser.filter({ email: user.email }).catch(() => []),
   ).items;
