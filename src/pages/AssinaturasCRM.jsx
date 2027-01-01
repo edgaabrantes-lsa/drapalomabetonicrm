@@ -10,6 +10,7 @@ export default function AssinaturasCRM() {
   const [formAberto, setFormAberto] = useState(false);
   const [emEdicao, setEmEdicao] = useState(null);
   const [conexao, setConexao] = useState("verificando");
+  const [webhook, setWebhook] = useState(false);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["healthivo-billing"],
@@ -19,7 +20,8 @@ export default function AssinaturasCRM() {
   async function testarConexao() {
     setConexao("verificando");
     try {
-      await base44.functions.invoke("healthivoBilling", { action: "testar_conexao" });
+      const res=await base44.functions.invoke("healthivoBilling", { action: "testar_conexao" });
+      setWebhook(res.data?.webhook_configurado===true);
       setConexao("ok");
     } catch {
       setConexao("erro");
@@ -51,7 +53,7 @@ export default function AssinaturasCRM() {
 
       <div className="corp-card flex items-center gap-2 text-sm">
         {conexao === "verificando" && <><Loader2 className="h-4 w-4 animate-spin" /> Verificando conexão com o Asaas…</>}
-        {conexao === "ok" && <><CheckCircle2 className="h-4 w-4" style={{ color: "#15803D" }} /> Asaas conectado — cobranças serão emitidas na conta configurada.</>}
+        {conexao === "ok" && <><CheckCircle2 className="h-4 w-4" style={{ color: "#15803D" }} /> API Asaas conectada. {webhook?"Token do webhook configurado; entrega ainda precisa ser validada.":"Token do webhook pendente — novas cobranças bloqueadas."}</>}
         {conexao === "erro" && <><AlertTriangle className="h-4 w-4" style={{ color: "#B91C1C" }} /> Não foi possível falar com o Asaas. Confira a chave de API em Secrets.</>}
       </div>
 

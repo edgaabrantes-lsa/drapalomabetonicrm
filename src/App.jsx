@@ -31,6 +31,8 @@ import AuditoriaDuplicidades from './pages/AuditoriaDuplicidades.jsx';
 import { PermissionsProvider } from '@/lib/PermissionsContext';
 import { ThemeProvider } from '@/lib/theme';
 import PortalPaciente from './pages/PortalPaciente.jsx';
+import ClinicWorkspace from './pages/ClinicWorkspace.jsx';
+import SecurePatient from './pages/SecurePatient.jsx';
 import PortalAdmin from './pages/PortalAdmin.jsx';
 import PlanosAssinatura from './pages/PlanosAssinatura.jsx';
 import SensorFlowForm from './pages/SensorFlowForm.jsx';
@@ -85,6 +87,8 @@ const AppRoutes = () => {
 
       {/* Todo o app exige autenticação */}
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+      <Route path="/clinica-segura" element={<ClinicWorkspace/>} />
+      <Route path="/paciente-seguro" element={<SecurePatient/>} />
       <Route path="/" element={
         <LayoutWrapper currentPageName={mainPageKey}>
           <HomeGate>

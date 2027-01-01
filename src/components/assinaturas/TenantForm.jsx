@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import CurrencyInput from "@/components/ui/CurrencyInput";
+const PLANS=[["agenda","Agenda",57],["agenda_plus","Agenda Plus",97],["clinic","Clinic",147],["professional","Professional",297],["intelligence","Intelligence",497]];
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Loader2 } from "lucide-react";
 
@@ -69,11 +69,11 @@ export default function TenantForm({ open, onOpenChange, tenant, onSalvo }) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label>Plano</Label>
-              <Input value={form.plan_code} onChange={set("plan_code")} placeholder="Healthivo Pro" />
+              <select className="w-full rounded-lg border bg-background p-2" required value={form.plan_code} onChange={e=>{const p=PLANS.find(x=>x[0]===e.target.value);setForm(f=>({...f,plan_code:e.target.value,plan_value:p?.[2]||0}))}}><option value="">Selecione</option>{PLANS.map(([id,n,v])=><option key={id} value={id}>{n} · R$ {v}</option>)}</select>
             </div>
             <div>
               <Label>Valor mensal</Label>
-              <CurrencyInput value={form.plan_value} onChange={(v) => setForm((f) => ({ ...f, plan_value: v }))} />
+              <Input readOnly value={Number(form.plan_value||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})} />
             </div>
           </div>
           <div>

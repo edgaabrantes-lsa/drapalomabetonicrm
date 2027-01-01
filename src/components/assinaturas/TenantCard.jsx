@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
+import WorkspaceMembers from "./WorkspaceMembers";
 import { Button } from "@/components/ui/button";
 import { Copy, ExternalLink, Loader2, Ban, Pencil, Link2 } from "lucide-react";
 
@@ -20,10 +21,15 @@ const dataBR = (iso) => {
 
 export default function TenantCard({ tenant, onEditar, onAtualizar }) {
   const [ocupado, setOcupado] = useState(false);
+  const [showMembers,setShowMembers]=useState(false);
   const [link, setLink] = useState("");
   const [aviso, setAviso] = useState("");
   const status = STATUS[tenant.status] || STATUS.pending_payment;
 
+  async function enablePilot(){
+    if(!confirm("Habilitar ambiente exclusivo de homologação? Use somente dados fictícios, sem cobrança."))return;
+    setOcupado(true);try{await base44.functions.invoke("healthivoProvision",{action:"enable_pilot",tenant_id:tenant.id,confirm_fictitious:true});setShowMembers(true);onAtualizar?.()}catch(e){setAviso(e.response?.data?.error||"Não foi possível habilitar.")}finally{setOcupado(false)}
+  }
   async function gerarCobranca() {
     if (!tenant.asaas_subscription_id && !window.confirm("Emitir uma assinatura real de "+brl(tenant.plan_value)+" / mês para "+tenant.name+"?")) return;
     setOcupado(true);
@@ -95,8 +101,9 @@ export default function TenantCard({ tenant, onEditar, onAtualizar }) {
 
       {aviso && <p className="text-xs">{aviso}</p>}
 
+      <div className="space-y-2"><p className="text-xs">Ambiente: {tenant.workspace_mode==="pilot"?"Homologação — sem dados reais":tenant.workspace_mode==="ready"?"Liberado":"Não homologado"}</p>{!tenant.asaas_subscription_id&&!["pilot","ready"].includes(tenant.workspace_mode)&&<Button size="sm" variant="outline" disabled={ocupado} onClick={enablePilot}>Habilitar piloto isolado</Button>}{["pilot","ready"].includes(tenant.workspace_mode)&&<Button size="sm" variant="outline" onClick={()=>setShowMembers(v=>!v)}>{showMembers?"Ocultar equipe":"Gerenciar equipe"}</Button>}{showMembers&&<WorkspaceMembers admin tenantId={tenant.id} ownerEmail={tenant.owner_email}/>}</div>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={gerarCobranca} disabled={ocupado}>
+        <Button size="sm" onClick={gerarCobranca} disabled={ocupado||(!tenant.asaas_subscription_id&&tenant.workspace_mode!=="ready")}>
           {ocupado && <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />}
           {tenant.asaas_subscription_id ? "Ver link da cobrança" : "Gerar assinatura"}
         </Button>

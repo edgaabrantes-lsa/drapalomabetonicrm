@@ -1,4 +1,5 @@
 import {demo} from '@/lib/svDemo'
+import ClinicWorkspace from '@/pages/ClinicWorkspace'
 import {clearPrivateSession} from '@/lib/sessionPrivacy'
 import {ClipboardList} from 'lucide-react'
 import {Navigate,useNavigate} from 'react-router-dom'
@@ -164,7 +165,7 @@ function reflect(e){
   })
 }
 if(loading)return <p role="status">Carregando…</p>
-if(perfil==='visualizacao')return <div className="svPlate svTools"><h2>Acesso da equipe</h2>Peça à administração que confira seu vínculo e perfil. <a href="/privacidade">Privacidade e conta</a><button onClick={()=>{clearPrivateSession();base44.auth.logout()}}>Sair</button></div>
+if(perfil==='visualizacao')return <ClinicWorkspace/>
 if(!hasMenu(currentPageName))return <Navigate replace to={createPageUrl(navigation.find(n=>hasMenu(n.href))?.href||'login')}/>
 function transition(e){
  const a=e.target instanceof Element?e.target.closest('a[href^="/"]'):null

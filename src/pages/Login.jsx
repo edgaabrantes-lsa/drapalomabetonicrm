@@ -52,7 +52,7 @@ export default function Login() {
     <AuthLayout
       icon={LogIn}
       title="Entrar no HEALTHIVO"
-      subtitle={returnTo.includes("portal-paciente")||returnTo.includes("primeira-consulta")?"Use seu e-mail cadastrado.":"Área profissional e clínica"}
+      subtitle={(returnTo.includes("portal-paciente")||returnTo.includes("paciente-seguro"))||returnTo.includes("primeira-consulta")?"Use seu e-mail cadastrado.":"Área profissional e clínica"}
       footer={
         <>
           Ainda não tem conta?{" "}
@@ -65,7 +65,7 @@ export default function Login() {
         </>
       }
     >
-      {!returnTo.includes("portal-paciente")&&!returnTo.includes("primeira-consulta")&&<Link to="/portal-paciente" className="block text-center mb-5 p-3 rounded-xl border border-[#536684] text-[#98A9C4]">Sou paciente · acesso gratuito</Link>}
+      {!(returnTo.includes("portal-paciente")||returnTo.includes("paciente-seguro"))&&!returnTo.includes("primeira-consulta")&&<Link to="/portal-paciente" className="block text-center mb-5 p-3 rounded-xl border border-[#536684] text-[#98A9C4]">Sou paciente · acesso gratuito</Link>}
       <Button
         variant="outline"
         className="w-full h-12 text-sm font-medium mb-6"
