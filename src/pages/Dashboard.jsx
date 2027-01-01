@@ -211,7 +211,7 @@ export default function Dashboard() {
 
           {/* Procedimentos */}
           <div className="svPlate hv-liquid-card w-full min-w-0" style={S.card}>
-    <OpticalLayer />
+            <OpticalLayer />
             <p style={S.sectionTitle}>Procedimentos</p>
             <p style={{ ...S.pageSubtitle, marginBottom: 12 }}>Recebimentos do mês</p>
             <div className="h-[160px]">
@@ -317,7 +317,7 @@ export default function Dashboard() {
       {/* ── Indicadores ── */}
       {podeVerFinanceiro && (
         <div className="svPlate hv-liquid-card w-full min-w-0" style={S.card}>
-    <OpticalLayer />
+          <OpticalLayer />
           <p style={{ ...S.sectionTitle, marginBottom: 20 }}>Indicadores de Performance</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {indicators.map(item => (

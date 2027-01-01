@@ -116,8 +116,8 @@ export function OpticalLayer({ radius = 24 }) {
         engine = createWebGLSurface(surface, output, source, {
           optics: 'liquidgl', map: '', scale: 0, dispersion: 0, specular: 0,
           classic: false, radius, blur: 0, saturation: 110, shadow: false, maxScale: 1.25,
-          liquidGL: { refraction: .013, bevelDepth: .032, bevelWidth: .18, frost: 0,
-            aberration: .24, specular: false },
+          liquidGL: { refraction: .012, bevelDepth: .024, bevelWidth: .18, frost: 0,
+            aberration: .06, specular: false },
         }, value => {
           if (!disposed && attempt === serial) status(value === 'active' ? 'active' :
             value === 'pending' ? 'pending' : 'fallback');
