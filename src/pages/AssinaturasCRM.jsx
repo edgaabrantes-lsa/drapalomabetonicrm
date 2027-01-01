@@ -17,6 +17,11 @@ export default function AssinaturasCRM() {
     queryFn: async () => (await base44.functions.invoke("healthivoBilling", { action: "listar" })).data,
   });
 
+  const { data: eventosAsaas = [] } = useQuery({
+    queryKey: ["asaas-eventos"],
+    queryFn: () => base44.entities.AsaasEvento.list("-recebido_em", 30),
+  });
+
   async function testarConexao() {
     setConexao("verificando");
     try {
@@ -31,7 +36,7 @@ export default function AssinaturasCRM() {
   useEffect(() => { testarConexao(); }, []);
 
   const tenants = data?.tenants || [];
-  const eventos = data?.eventos || [];
+  const eventos = eventosAsaas;
 
   return (
     <div className="mobile-safe p-4 md:p-6 space-y-6">
@@ -79,13 +84,13 @@ export default function AssinaturasCRM() {
 
       {eventos.length > 0 && (
         <div className="corp-card">
-          <h2 className="mb-3">Últimos eventos de cobrança</h2>
+          <h2 className="mb-3">Últimos eventos recebidos do Asaas</h2>
           <div className="space-y-1 text-xs">
             {eventos.map((ev) => (
               <div key={ev.id} className="flex justify-between gap-3 border-b border-border py-1 last:border-0">
-                <span>{ev.event_type || "evento"}</span>
+                <span>{ev.tipo || "evento"}{ev.clinica_status ? ` · clínica ${ev.clinica_status}` : ""}</span>
                 <span className="text-muted-foreground">
-                  {ev.processed_at ? new Date(ev.processed_at).toLocaleString("pt-BR") : "—"}
+                  {ev.recebido_em ? new Date(ev.recebido_em).toLocaleString("pt-BR") : "—"}
                 </span>
               </div>
             ))}
