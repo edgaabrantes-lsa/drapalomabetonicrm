@@ -1,6 +1,7 @@
 import React,{useState,useEffect} from "react";
 import {Link} from "react-router-dom";
 import {base44} from "@/api/base44Client";
+import {clearPrivateSession} from "@/lib/sessionPrivacy";
 import {portalApi} from "./portalConfig";
 import {Loader2,Lock,UserPlus} from "lucide-react";
 export default function PortalAccess({onAuthenticated,initialToken=""}) {
@@ -19,7 +20,7 @@ export default function PortalAccess({onAuthenticated,initialToken=""}) {
  {user&&<p className="text-sm text-[#98A9C4]">Conta: {user.email}</p>}
  <button type="submit" disabled={loading} className="rounded-xl p-3 bg-[#B8FF36] text-[#111522] font-semibold flex justify-center gap-2">{loading?<Loader2 className="animate-spin" size={18}/>:<Lock size={18}/>} {user?"Resgatar convite":"Já tenho conta · Entrar"}</button>
  {!user&&<Link to="/register?returnTo=%2Fportal-paciente" onClick={()=>sessionStorage.setItem("healthivo_invite",code(token))} className="rounded-xl p-3 text-center border border-[#536684]"><UserPlus className="inline mr-2" size={18}/>Criar conta gratuita</Link>}
- {user&&<button type="button" onClick={()=>{sessionStorage.removeItem("portal_token");base44.auth.logout("/portal-paciente")}} className="underline text-sm">Trocar de conta</button>}
+ {user&&<button type="button" onClick={()=>{clearPrivateSession();base44.auth.logout("/portal-paciente")}} className="underline text-sm">Trocar de conta</button>}
  </form>}
  <Link to="/primeira-consulta" className="rounded-xl text-center border border-[#536684] p-3">Ainda não sou paciente · Solicitar consulta</Link><Link to="/login" className="text-sm text-center underline text-[#98A9C4]">Área da clínica</Link>
  </div></div>

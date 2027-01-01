@@ -240,53 +240,10 @@ export default async function(req) {
         const clinica = configArr[0] || null;
         const DESTINATARIO = String(clinica?.email || '').trim().toLowerCase();
         if (!DESTINATARIO || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(DESTINATARIO)) throw new Error('Notificação clínica desativada');
-        const nomePaciente = paciente?.full_name || c.patient_name || 'Paciente';
-
-        const fmtArr = (arr) => Array.isArray(arr) && arr.length > 0 ? arr.join(', ') : '—';
-        const fmtBool = (v) => v ? 'Sim' : 'Não';
-
-        const linhas = [
-          { label: 'Nome', value: nomePaciente },
-          { label: 'Telefone/WhatsApp', value: paciente?.phone || '—' },
-          { label: 'E-mail', value: paciente?.email || '—' },
-          { label: 'Bebida', value: fmtArr(perfil.beverage_preferences) + (perfil.beverage_other ? ' (' + perfil.beverage_other + ')' : '') },
-          { label: 'Estilo musical', value: fmtArr(perfil.music_preferences) + (perfil.music_other ? ' (' + perfil.music_other + ')' : '') },
-          { label: 'Música escolhida', value: perfil.music_choice_song || '—' },
-          { label: 'Cantor/Artista', value: perfil.music_choice_artist || '—' },
-          { label: 'Temperatura do ar-condicionado', value: perfil.temperature_preference || '—' },
-          ...(!simplificado ? [
-            { label: 'Períodos de Atendimento', value: fmtArr(perfil.appointment_periods) },
-            { label: 'Preferência de Alimentos', value: fmtArr(perfil.food_preferences) + (perfil.food_other ? ' (' + perfil.food_other + ')' : '') },
-            { label: 'Restrições Alimentares', value: fmtArr(perfil.dietary_restrictions) + (perfil.dietary_restrictions_detail ? ' (' + perfil.dietary_restrictions_detail + ')' : '') },
-            { label: 'Gosta de Aromas', value: fmtBool(perfil.likes_aromas) },
-            { label: 'Preferência de Aromas', value: fmtArr(perfil.aroma_preferences) + (perfil.aroma_other ? ' (' + perfil.aroma_other + ')' : '') },
-            { label: 'Estilo de Atendimento', value: perfil.service_style || '—' },
-          ] : []),
-          { label: 'Consentimento LGPD', value: fmtBool(perfil.lgpd_consent) },
-          { label: 'Dispositivo', value: perfil.dispositivo || '—' },
-          { label: 'Navegador', value: (perfil.navegador || '—').substring(0, 80) },
-          { label: 'Origem', value: perfil.url_origem || '—' },
-        ];
-
-        const dataHora = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-        const subject = `[Sensor Flow] Novo preenchimento — ${nomePaciente}`;
-
-        const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-        const htmlBody = [
-          '<div style="font-family: Arial, Helvetica, sans-serif; max-width: 640px; margin: 0 auto; background: #f9f9f7; padding: 24px;">',
-          '  <div style="background: #ffffff; border: 1px solid #eeeeee; border-radius: 8px; padding: 32px;">',
-          '    <h1 style="font-size: 22px; color: #121212; margin: 0 0 8px;">Novo Preenchimento do Sensor Flow</h1>',
-          `    <p style="font-size: 13px; color: #757575; margin: 0 0 24px;">Recebido em ${dataHora}</p>`,
-          '    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">',
-          ...linhas.map(l => `      <tr style="border-bottom: 1px solid #f0f0f0;"><td style="padding: 10px 0; width: 40%; color: #757575; font-weight: 500; vertical-align: top;">${escapeHtml(l.label)}</td><td style="padding: 10px 0; color: #121212; vertical-align: top;">${escapeHtml(l.value)}</td></tr>`),
-          '    </table>',
-          '    <p style="font-size: 11px; color: #999; margin-top: 24px;">Notificação automática HEALTHIVO. Consulte o dossiê no ambiente seguro da clínica.</p>',
-          '  </div>',
-          '</div>',
-        ].join('\r\n');
-
-        const textBody = `Novo Preenchimento do Sensor Flow\nRecebido em ${dataHora}\n\n` +
-          linhas.map(l => `${l.label}: ${l.value}`).join('\n');
+        // Dados de saúde e contato não devem sair do dossiê por e-mail.
+        const subject = 'HEALTHIVO — Novo preenchimento SensorFlow';
+        const textBody = 'Novo perfil recebido. Entre no ambiente autenticado da clínica para consultar o dossiê.';
+        const htmlBody = '<p>Novo perfil recebido. Entre no ambiente autenticado da clínica para consultar o dossiê.</p>';
 
         const { accessToken } = await svc.connectors.getConnection('gmail');
 
@@ -322,11 +279,10 @@ export default async function(req) {
         });
 
         if (!sendRes.ok) {
-          const errText = await sendRes.text();
-          console.warn('[SENSORFLOW] Gmail send error:', sendRes.status, errText);
+          console.warn('[SENSORFLOW] Falha na notificação.', sendRes.status);
         }
-      } catch (emailError) {
-        console.warn('[SENSORFLOW] Falha no envio de e-mail:', emailError.message);
+      } catch {
+        console.warn('[SENSORFLOW] Notificação indisponível.');
       }
 
       return Response.json({ success: true, perfil_id: perfil.id }, { headers: CORS });
@@ -346,7 +302,7 @@ export default async function(req) {
 
     return Response.json({ error: 'Ação desconhecida' }, { status: 400, headers: CORS });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500, headers: CORS });
+    return Response.json({ error: 'Não foi possível concluir a operação.' }, { status: 500, headers: CORS });
   }
 }
 

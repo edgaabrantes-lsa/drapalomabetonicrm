@@ -23,6 +23,6 @@ Deno.serve(async (req) => {
       message: 'Credenciais protegidas no servidor. Configure e atualize os valores nas variáveis secretas do Base44.',
     });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json({ error: 'Não foi possível consultar a configuração.' }, { status: 500 });
   }
 });

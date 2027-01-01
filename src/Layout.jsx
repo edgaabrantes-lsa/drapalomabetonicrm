@@ -1,4 +1,5 @@
 import {demo} from '@/lib/svDemo'
+import {clearPrivateSession} from '@/lib/sessionPrivacy'
 import {ClipboardList} from 'lucide-react'
 import {Navigate,useNavigate} from 'react-router-dom'
 import {flushSync} from "react-dom"
@@ -163,7 +164,7 @@ function reflect(e){
   })
 }
 if(loading)return <p role="status">Carregando…</p>
-if(perfil==='visualizacao')return <div className="svPlate svTools"><h2>Acesso da equipe</h2>Peça à administração que confira seu vínculo e perfil. <a href="/privacidade">Privacidade e conta</a><button onClick={()=>base44.auth.logout()}>Sair</button></div>
+if(perfil==='visualizacao')return <div className="svPlate svTools"><h2>Acesso da equipe</h2>Peça à administração que confira seu vínculo e perfil. <a href="/privacidade">Privacidade e conta</a><button onClick={()=>{clearPrivateSession();base44.auth.logout()}}>Sair</button></div>
 if(!hasMenu(currentPageName))return <Navigate replace to={createPageUrl(navigation.find(n=>hasMenu(n.href))?.href||'login')}/>
 function transition(e){
  const a=e.target instanceof Element?e.target.closest('a[href^="/"]'):null
@@ -202,6 +203,6 @@ return <div onClickCapture={transition} className="svShell" onPointerDown={refle
 {search&&<div className="svPlate svLookup"><BuscaPacientes variant="mobile"/></div>}
 <dialog ref={dialog} className="svDrawer" aria-label="Menu de navegação" onCancel={e=>{e.preventDefault();set(false)}} onClose={()=>set(false)} onClick={e=>{if(e.target===dialog.current)set(false)}}><div><button onClick={()=>set(false)} aria-label="Fechar menu"><X/></button><b>Menu</b><input type="search" className="svFind" placeholder="Buscar no menu" aria-label="Buscar no menu" value={term} onChange={e=>filter(e.target.value)}/>
 {['clinico','comercial','admin'].map((g,i)=><section key={g}><h3>{['Clínica','Comercial','Administração'][i]}</h3>{navigation.filter(n=>n.group===g&&hasMenu(n.href)&&clean(n.name).includes(clean(term))).map(n=><Link key={n.href} aria-current={n.href===currentPageName?'page':undefined} onClick={()=>set(false)} to={createPageUrl(n.href)}>{n.name}</Link>)}</section>)}
-<Link to="/termos">Termos de uso</Link><Link to="/privacidade">Privacidade e conta</Link><button onClick={()=>base44.auth.logout()}><LogOut size={18}/> Sair</button></div></dialog>
+<Link to="/termos">Termos de uso</Link><Link to="/privacidade">Privacidade e conta</Link><button onClick={()=>{clearPrivateSession();base44.auth.logout()}}><LogOut size={18}/> Sair</button></div></dialog>
 <main ref={pageRef} key={currentPageName} className="svPage" data-module={currentPageName}>{children}</main></div>
 }

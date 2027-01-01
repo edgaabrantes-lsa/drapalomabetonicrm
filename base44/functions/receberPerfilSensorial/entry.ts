@@ -2,16 +2,18 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-SensorlyFlow-Secret, X-SensorFlow-Secret, X-Submission-ID',
 };
 
 Deno.serve(async (req) => {
-  const log = { timestamp: new Date().toISOString(), method: req.method, url: req.url, steps: [] };
+  // Não registrar payload, identificadores, tokens, URL ou erros de terceiros.
 
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: CORS_HEADERS });
   }
+
+  if (req.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405, headers: CORS_HEADERS });
 
   try {
     // ── AUTH: aceita header X-SensorlyFlow-Secret, X-SensorFlow-Secret, Authorization, ou query param api_key ──
@@ -26,40 +28,13 @@ Deno.serve(async (req) => {
       req.headers.get('Authorization')?.replace('Bearer ', '') ||
       null; // Segredos nunca devem ser aceitos em parâmetros de URL.
 
-    // Capturar headers para log (sem expor a chave)
-    log.headers_received = {
-      'content-type': req.headers.get('content-type'),
-      'x-sensorlyflow-secret': receivedKey ? '***presente***' : 'AUSENTE',
-      'x-submission-id': req.headers.get('X-Submission-ID'),
-    };
-
-    // Debug: verificar quais variáveis estão disponíveis
-    const crmSecret = Deno.env.get('CRM_WEBHOOK_SECRET');
-    const sensorSecret = Deno.env.get('SENSORFLOW_API_KEY');
-    log.env_vars_available = {
-      CRM_WEBHOOK_SECRET: crmSecret ? 'presente' : 'AUSENTE',
-      SENSORFLOW_API_KEY: sensorSecret ? 'presente' : 'AUSENTE',
-    };
-
     if (!expectedKey) {
-      log.steps.push('ERRO: CRM_WEBHOOK_SECRET e SENSORFLOW_API_KEY não configuradas');
-      console.error('[SENSORFLOW] ERRO CRÍTICO: variáveis de ambiente não definidas', JSON.stringify(log));
-      return Response.json({ error: 'Server configuration error', log }, { status: 500, headers: CORS_HEADERS });
+      console.error('[SENSORFLOW] Configuração indisponível.');
+      return Response.json({ error: 'Server configuration error' }, { status: 503, headers: CORS_HEADERS });
     }
-
-    if (!receivedKey) {
-      log.steps.push('AUTH: chave ausente → 401');
-      console.warn('[SENSORFLOW] 401 - Chave ausente', JSON.stringify(log));
-      return Response.json({ error: 'Unauthorized: missing X-SensorlyFlow-Secret header', log }, { status: 401, headers: CORS_HEADERS });
+    if (!receivedKey || receivedKey !== expectedKey) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: CORS_HEADERS });
     }
-
-    if (receivedKey !== expectedKey) {
-      log.steps.push(`AUTH: chave inválida → 401`);
-      console.warn('[SENSORFLOW] 401 - Chave inválida', JSON.stringify(log));
-      return Response.json({ error: 'Unauthorized: invalid key', log }, { status: 401, headers: CORS_HEADERS });
-    }
-
-    log.steps.push('AUTH: ok');
 
     // ── PARSE BODY ──
     let body;
@@ -74,8 +49,8 @@ Deno.serve(async (req) => {
       try { body = JSON.parse(text); } catch { body = {}; }
     }
 
-    log.payload_received = body;
-    log.steps.push('BODY: parseado com sucesso');
+    if (!body || typeof body !== "object" || Array.isArray(body)) return Response.json({error:"Invalid payload"},{status:400,headers:CORS_HEADERS});
+
 
     // ── VALIDAÇÃO MÍNIMA ──
     const nome      = body.client_name     || body.nome     || body.name     || body.full_name     || body.paciente?.nome_completo || '';
@@ -87,12 +62,10 @@ Deno.serve(async (req) => {
     const interesse = body.interesse       || body.procedimento_interesse || body.interest || body.paciente?.interesse || '';
 
     if (!nome && !telefone && !email) {
-      log.steps.push('VALIDAÇÃO: payload inválido - nome, telefone e email ausentes');
-      console.warn('[SENSORFLOW] 400 - Payload sem dados de identificação', JSON.stringify(log));
-      return Response.json({ error: 'Bad Request: payload must contain at least name, phone or email', log }, { status: 400, headers: CORS_HEADERS });
+
+      return Response.json({ error: 'Bad Request: payload must contain at least name, phone or email' }, { status: 400, headers: CORS_HEADERS });
     }
 
-    log.steps.push(`IDENTIFICAÇÃO: nome="${nome}" tel="${telefone}" email="${email}"`);
 
     const base44 = createClientFromRequest(req);
     const svc = base44.asServiceRole;
@@ -109,13 +82,13 @@ Deno.serve(async (req) => {
       const r1 = await svc.entities.Patient.filter({ document_number: cpf });
       const r2 = r1.length === 0 ? await svc.entities.Patient.filter({ document_number: cleanCpf(cpf) }) : r1;
       existing = r2;
-      if (existing.length > 0) log.steps.push(`BUSCA: encontrado por CPF`);
+
     }
 
     // 2. Por e-mail
     if (existing.length === 0 && email) {
       existing = await svc.entities.Patient.filter({ email });
-      if (existing.length > 0) log.steps.push(`BUSCA: encontrado por email`);
+
     }
 
     // 3. Por telefone (formato original e normalizado)
@@ -125,7 +98,7 @@ Deno.serve(async (req) => {
       const byWa1    = byPhone2.length === 0 ? await svc.entities.Patient.filter({ whatsapp: telefone }) : byPhone2;
       const byWa2    = byWa1.length === 0 && telClean ? await svc.entities.Patient.filter({ whatsapp: telClean }) : byWa1;
       existing = byWa2;
-      if (existing.length > 0) log.steps.push(`BUSCA: encontrado por telefone`);
+
     }
 
     let patientId;
@@ -133,7 +106,7 @@ Deno.serve(async (req) => {
 
     if (existing.length > 0) {
       patientId = existing[0].id;
-      log.steps.push(`PACIENTE: existente ID=${patientId} nome="${existing[0].full_name}"`);
+
 
       // Atualizar campos vazios
       const updates = {};
@@ -146,9 +119,9 @@ Deno.serve(async (req) => {
       if (cidade    && !existing[0].address?.city)     updates.address        = { ...(existing[0].address || {}), city: cidade };
       if (Object.keys(updates).length > 0) {
         await svc.entities.Patient.update(patientId, updates);
-        log.steps.push(`PACIENTE: atualizado campos=${Object.keys(updates).join(',')}`);
+
       } else {
-        log.steps.push('PACIENTE: nenhum campo novo para atualizar');
+
       }
     } else {
       // Criar novo paciente
@@ -168,7 +141,7 @@ Deno.serve(async (req) => {
       if (cidade) novoPatient.address = { city: cidade };
       const created = await svc.entities.Patient.create(novoPatient);
       patientId = created.id;
-      log.steps.push(`PACIENTE: criado ID=${patientId}`);
+
     }
 
     // ── PERFIL SENSORIAL ──
@@ -224,10 +197,10 @@ Deno.serve(async (req) => {
     const existingPerfil = await svc.entities.PerfilSensorial.filter({ patient_id: patientId });
     if (existingPerfil.length > 0) {
       await svc.entities.PerfilSensorial.update(existingPerfil[0].id, perfilData);
-      log.steps.push(`PERFIL_SENSORIAL: atualizado ID=${existingPerfil[0].id}`);
+
     } else {
       const criado = await svc.entities.PerfilSensorial.create(perfilData);
-      log.steps.push(`PERFIL_SENSORIAL: criado ID=${criado.id}`);
+
     }
 
     // ── ENVIO DE E-MAIL AUTOMÁTICO VIA GMAIL ──
@@ -238,51 +211,10 @@ Deno.serve(async (req) => {
       const DESTINATARIO = String(configuracoes?.[0]?.email || '').trim().toLowerCase();
         if (!DESTINATARIO || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(DESTINATARIO)) throw new Error('Notificação clínica desativada');
 
-      const fmtArr = (arr) => Array.isArray(arr) && arr.length > 0 ? arr.join(', ') : (arr || '—');
-      const fmtBool = (v) => v ? 'Sim' : 'Não';
-
-      const linhas = [
-        { label: 'Nome', value: nome || '—' },
-        { label: 'CPF', value: cpf || '—' },
-        { label: 'Telefone/WhatsApp', value: telefone || '—' },
-        { label: 'E-mail', value: email || '—' },
-        { label: 'Data de Nascimento', value: nascimento || '—' },
-        { label: 'Cidade', value: cidade || '—' },
-        { label: 'Interesse', value: interesse || '—' },
-        { label: 'Períodos de Atendimento', value: fmtArr(perfilData.appointment_periods) },
-        { label: 'Preferência de Bebidas', value: fmtArr(perfilData.beverage_preferences) },
-        { label: 'Preferência de Alimentos', value: fmtArr(perfilData.food_preferences) },
-        { label: 'Restrições Alimentares', value: fmtArr(perfilData.dietary_restrictions) },
-        { label: 'Preferência de Ambiente', value: fmtArr(perfilData.environment_preferences) },
-        { label: 'Temperatura', value: perfilData.temperature_preference || '—' },
-        { label: 'Gosta de Aromas', value: fmtBool(perfilData.likes_aromas) },
-        { label: 'Preferência de Aromas', value: fmtArr(perfilData.aroma_preferences) },
-        { label: 'Estilo de Atendimento', value: perfilData.service_style || '—' },
-        { label: 'Resumo de Hospitalidade', value: perfilData.hospitality_summary || '—' },
-        { label: 'Consentimento LGPD', value: fmtBool(perfilData.lgpd_consent) },
-        { label: 'Dispositivo', value: perfilData.dispositivo || '—' },
-        { label: 'Navegador', value: perfilData.navegador || '—' },
-        { label: 'Origem', value: perfilData.url_origem || '—' },
-      ];
-
-      const dataHora = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-      const subject = `[Sensor Flow] Novo preenchimento — ${nome || 'Paciente'}`;
-
-      const htmlBody = [
-        '<div style="font-family: Arial, Helvetica, sans-serif; max-width: 640px; margin: 0 auto; background: #f9f9f7; padding: 24px;">',
-        '  <div style="background: #ffffff; border: 1px solid #eeeeee; border-radius: 8px; padding: 32px;">',
-        '    <h1 style="font-size: 22px; color: #121212; margin: 0 0 8px;">Novo Preenchimento do Sensor Flow</h1>',
-        `    <p style="font-size: 13px; color: #757575; margin: 0 0 24px;">Recebido em ${dataHora}</p>`,
-        '    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">',
-        ...linhas.map(l => `      <tr style="border-bottom: 1px solid #f0f0f0;"><td style="padding: 10px 0; width: 40%; color: #757575; font-weight: 500; vertical-align: top;">${l.label}</td><td style="padding: 10px 0; color: #121212; vertical-align: top;">${l.value}</td></tr>`),
-        '    </table>',
-        '    <p style="font-size: 11px; color: #999; margin-top: 24px;">Notificação automática HEALTHIVO. Consulte o prontuário no ambiente seguro da clínica.</p>',
-        '  </div>',
-        '</div>',
-      ].join('\r\n');
-
-      const textBody = `Novo Preenchimento do Sensor Flow\nRecebido em ${dataHora}\n\n` +
-        linhas.map(l => `${l.label}: ${l.value}`).join('\n');
+      // Notificação mínima: o perfil e os dados do paciente ficam no dossiê.
+      const subject = 'HEALTHIVO — Novo preenchimento SensorFlow';
+      const textBody = 'Novo perfil recebido. Entre no ambiente autenticado da clínica para consultar o dossiê.';
+      const htmlBody = '<p>Novo perfil recebido. Entre no ambiente autenticado da clínica para consultar o dossiê.</p>';
 
       // Obter token do Gmail (conector compartilhado)
       const { accessToken } = await svc.connectors.getConnection('gmail');
@@ -321,37 +253,20 @@ Deno.serve(async (req) => {
         body: JSON.stringify({ raw: rawMessage }),
       });
 
-      if (!sendRes.ok) {
-        const errText = await sendRes.text();
-        log.steps.push(`E-MAIL GMAIL: erro ${sendRes.status} — ${errText.substring(0, 200)}`);
-        console.warn('[SENSORFLOW] Gmail send error:', sendRes.status, errText);
-      } else {
-        const sendResult = await sendRes.json();
-        log.steps.push(`E-MAIL GMAIL: enviado (id=${sendResult.id})`);
-      }
-    } catch (emailError) {
-      log.steps.push(`E-MAIL: falha — ${emailError.message}`);
-      console.warn('[SENSORFLOW] Falha no envio de e-mail:', emailError.message);
+      if (!sendRes.ok) console.warn('[SENSORFLOW] Falha na notificação.', sendRes.status);
+    } catch {
+      console.warn('[SENSORFLOW] Notificação indisponível.');
     }
 
-    log.steps.push('SUCESSO');
-    const responseBody = {
+    return Response.json({
       success: true,
-      patient_id: patientId,
-      patient_name: nome || existing?.[0]?.full_name,
       action: isNew ? 'patient_created' : 'patient_updated',
       perfil_sensorial: existingPerfil?.length > 0 ? 'updated' : 'created',
-      log,
-    };
+    }, { status: isNew ? 201 : 200, headers: CORS_HEADERS });
 
-    console.log('[SENSORFLOW] Sucesso:', JSON.stringify(responseBody));
-    return Response.json(responseBody, { status: isNew ? 201 : 200, headers: CORS_HEADERS });
-
-  } catch (error) {
-    log.steps.push(`ERRO: ${error.message}`);
-    log.error_stack = error.stack;
-    console.error('[SENSORFLOW] Erro interno:', error.message, JSON.stringify(log));
-    return Response.json({ error: error.message, log }, { status: 500, headers: CORS_HEADERS });
+  } catch {
+    console.error('[SENSORFLOW] Falha no processamento.');
+    return Response.json({ error: 'Processing failed' }, { status: 500, headers: CORS_HEADERS });
   }
 });
 

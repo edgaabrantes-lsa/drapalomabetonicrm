@@ -1,3 +1,4 @@
+import {clearPrivateSession} from './sessionPrivacy';
 import {demo} from '@/lib/svDemo'
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
@@ -52,7 +53,7 @@ export const AuthProvider = ({ children }) => {
         }
         setIsLoadingPublicSettings(false);
       } catch (appError) {
-        console.error('App state check failed:', appError);
+        console.error('Falha ao consultar configurações públicas.');
         
         // Handle app-level errors
         if (appError.status === 403 && appError.data?.extra_data?.reason) {
@@ -83,7 +84,7 @@ export const AuthProvider = ({ children }) => {
         setIsLoadingAuth(false);
       }
     } catch (error) {
-      console.error('Unexpected error:', error);
+      console.error('Falha de inicialização da sessão.');
       setAuthError({
         type: 'unknown',
         message: error.message || 'An unexpected error occurred'
@@ -102,7 +103,9 @@ export const AuthProvider = ({ children }) => {
       setIsAuthenticated(true);
       setIsLoadingAuth(false);
     } catch (error) {
-      console.error('User auth check failed:', error);
+      console.error('Falha de autenticação.');
+      clearPrivateSession();
+      setUser(null);
       setIsLoadingAuth(false);
       setIsAuthenticated(false);
       
@@ -117,6 +120,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = (shouldRedirect = true) => {
+    clearPrivateSession();
     setUser(null);
     setIsAuthenticated(false);
     

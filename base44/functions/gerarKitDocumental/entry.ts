@@ -464,13 +464,13 @@ Deno.serve(async function(req) {
       return Response.json({ error: 'kit_id e patient_id são obrigatórios' }, { status: 400 });
     }
 
-    console.log('[gerarKit] START', { kit_id, patient_id });
+    console.log('[gerarKit] Início da geração.');
 
     // 1. Kit
     const kArr = await base44.asServiceRole.entities.DossieKitDocumental.filter({ id: kit_id }, '-created_date', 1);
     const kit = kArr[0];
     if (!kit) return Response.json({ error: 'Kit não encontrado para o ID: ' + kit_id }, { status: 404 });
-    console.log('[gerarKit] kit:', kit.procedimento_nome, 'status:', kit.status);
+    console.log('[gerarKit] Kit localizado.');
 
     // 2. Paciente
     let patient = null;
@@ -509,7 +509,7 @@ Deno.serve(async function(req) {
         assinatura = sArr[0] || null;
       }
     } catch (e) { console.warn('[gerarKit] assinatura:', e.message); }
-    console.log('[gerarKit] assinatura:', assinatura ? assinatura.assinante_nome : 'sem assinatura');
+    console.log('[gerarKit] Assinatura conferida.');
 
     // 6. Construir PDF
     let pdfDoc;
