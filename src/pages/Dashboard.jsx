@@ -1,5 +1,6 @@
 import {Gestor} from "@/components/SanTools";
 import React from "react";
+import { OpticalPilot, OpticalLayer } from "@/components/healthivo/OpticalPilot";
 import { useReducedMotion } from "framer-motion";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -18,11 +19,12 @@ import { usePermissions } from "@/lib/PermissionsContext";
 
 /* ── KPI Card ── */
 const KpiCard = ({ title, value, subtitle, accent = false }) => (
-  <div className="svPlate w-full min-w-0" style={{
+  <div className="svPlate hv-liquid-card w-full min-w-0" style={{
     ...S.card,
     borderLeft: accent ? `2px solid ${T.gold}` : `1px solid ${T.border}`,
     borderRadius: 8,
   }}>
+    <OpticalLayer />
     <p className="text-[11px]" style={S.label}>{title}</p>
     <p className="text-[20px] md:text-[24px] font-semibold text-[var(--color-text-primary)] mt-2">{value}</p>
     {subtitle && <p style={{ ...S.pageSubtitle, marginTop: 4 }}>{subtitle}</p>}
@@ -31,7 +33,8 @@ const KpiCard = ({ title, value, subtitle, accent = false }) => (
 
 /* ── Section block ── */
 const Section = ({ title, children, action }) => (
-  <div className="svPlate w-full min-w-0" style={S.card}>
+  <div className="svPlate hv-liquid-card w-full min-w-0" style={S.card}>
+    <OpticalLayer />
     <div className="flex justify-between items-center mb-4">
       <p style={S.sectionTitle}>{title}</p>
       {action}
@@ -124,6 +127,7 @@ export default function Dashboard() {
   ] : [{label:"Taxa de Conversão",value:taxaConversao}];
 
   return (
+    <OpticalPilot>
     <div className="w-full min-w-0" style={S.pageWrapper}>
 <Gestor agenda={todayApts} leads={leads} low={lowStock.length}/>
 
@@ -134,11 +138,11 @@ export default function Dashboard() {
           <p style={{ ...S.pageSubtitle, marginTop: 4 }}>Visão geral de desempenho clínico e financeiro</p>
         </div>
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
-          <Link to={createPageUrl("Agenda")} className="flex-1 md:flex-none" style={{ textDecoration: "none" }}>
-            <button className="w-full md:w-auto text-[12px] md:text-[13px] px-3 md:px-4 py-2 h-[34px] md:h-[36px]" style={S.btnPrimary}>Nova Consulta</button>
+          <Link to={createPageUrl("Agenda")} className="healthivo-material-button hv-liquid-action hv-liquid-primary flex-1 md:flex-none" style={{ ...S.btnPrimary, textDecoration: "none" }}>
+            <OpticalLayer radius={15} /><span>Nova Consulta</span>
           </Link>
-          <Link to={createPageUrl("Patients")} className="flex-1 md:flex-none" style={{ textDecoration: "none" }}>
-            <button className="w-full md:w-auto text-[12px] md:text-[13px] px-3 md:px-4 py-2 h-[34px] md:h-[36px]" style={S.btnGhost}>Novo Paciente</button>
+          <Link to={createPageUrl("Patients")} className="healthivo-material-button hv-liquid-action flex-1 md:flex-none" style={{ ...S.btnGhost, textDecoration: "none" }}>
+            <OpticalLayer radius={15} /><span>Novo Paciente</span>
           </Link>
         </div>
       </div>
@@ -177,7 +181,8 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 md:gap-4 mb-6">
 
           {/* Receita vs Despesas */}
-          <div className="healthivo-surface lg:col-span-2" style={S.card}>
+          <div className="healthivo-surface hv-liquid-card lg:col-span-2" style={S.card}>
+            <OpticalLayer />
             <p style={S.sectionTitle}>Receita vs Despesas</p>
             <p style={{ ...S.pageSubtitle, marginBottom: 16 }}>Últimos 6 meses</p>
             <div className="h-[200px] md:h-[240px]">
@@ -205,7 +210,8 @@ export default function Dashboard() {
           </div>
 
           {/* Procedimentos */}
-          <div className="svPlate w-full min-w-0" style={S.card}>
+          <div className="svPlate hv-liquid-card w-full min-w-0" style={S.card}>
+    <OpticalLayer />
             <p style={S.sectionTitle}>Procedimentos</p>
             <p style={{ ...S.pageSubtitle, marginBottom: 12 }}>Recebimentos do mês</p>
             <div className="h-[160px]">
@@ -310,7 +316,8 @@ export default function Dashboard() {
 
       {/* ── Indicadores ── */}
       {podeVerFinanceiro && (
-        <div className="svPlate w-full min-w-0" style={S.card}>
+        <div className="svPlate hv-liquid-card w-full min-w-0" style={S.card}>
+    <OpticalLayer />
           <p style={{ ...S.sectionTitle, marginBottom: 20 }}>Indicadores de Performance</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {indicators.map(item => (
@@ -332,5 +339,6 @@ export default function Dashboard() {
       )}
 
     </div>
+    </OpticalPilot>
   );
 }
