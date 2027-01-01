@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { exigirAdmin } from '../../shared/acessoEquipe.js';
 import { secrets } from 'base44:runtime';
+import {validWebhookToken,safeProviderId} from '../../shared/webhookSecurity.js';
 
 // Cobrança das clínicas assinantes do CRM via Asaas.
 // O status da clínica só muda depois de confirmar o pagamento na API do Asaas —
@@ -40,9 +41,9 @@ const soDigitos = (v) => String(v || '').replace(/\D/g, '');
 
 async function processarWebhook(base44, body) {
   const svc = base44.asServiceRole;
-  const idEvento = String(body.id || '');
-  const idPagamento = String(body.payment?.id || '');
-  if (!idEvento || !idPagamento) return { ignorado: true };
+  const idEvento = body.id;
+  const idPagamento = body.payment?.id;
+  if (!safeProviderId(idEvento) || !safeProviderId(idPagamento)) return { ignorado: true };
 
   const jaVisto = await svc.entities.HealthivoBillingEvent.filter({ provider_event_id: idEvento });
   if (jaVisto.length > 0) return { duplicado: true };
@@ -95,8 +96,16 @@ export default async function (req) {
     const svc = base44.asServiceRole;
     const action = String(body.action || new URL(req.url).searchParams.get('action') || (body.event ? 'webhook' : ''));
 
-    // ── WEBHOOK (público, validado consultando o Asaas) ──
+    // Webhook: autenticar remetente antes de consultar a API do Asaas.
+    // Configurar ASAAS_WEBHOOK_TOKEN no Base44 com o mesmo token do webhook Asaas.
     if (action === 'webhook') {
+      if (req.method !== 'POST') return Response.json({error:'Method not allowed'},{status:405});
+      let expected;
+      try { expected=secrets.get('ASAAS_WEBHOOK_TOKEN'); } catch { expected=null; }
+      if (!expected) return Response.json({error:'Webhook not configured'},{status:503});
+      if (!(await validWebhookToken(expected,req.headers.get('asaas-access-token')))) {
+        return Response.json({error:'Unauthorized'},{status:401});
+      }
       const resultado = await processarWebhook(base44, body);
       return Response.json({ ok: true, ...resultado });
     }
@@ -106,7 +115,9 @@ export default async function (req) {
 
     if (action === 'testar_conexao') {
       const clientes = await asaas('/customers?limit=1');
-      return Response.json({ ok: true, clientes: clientes?.totalCount ?? 0 });
+      let webhook_configurado=false;
+      try{webhook_configurado=Boolean(secrets.get('ASAAS_WEBHOOK_TOKEN'))}catch{}
+      return Response.json({ ok: true, clientes: clientes?.totalCount ?? 0, webhook_configurado });
     }
 
     if (action === 'listar') {
@@ -242,10 +253,10 @@ export default async function (req) {
 
     return Response.json({ error: 'Ação desconhecida' }, { status: 400 });
   } catch (error) {
-    console.error('healthivoBilling', error?.message);
+    console.error('healthivoBilling: falha na operação.');
     if (error.status === 429) {
-      return Response.json({ error: error.message }, { status: 429, headers: { 'Retry-After': '60' } });
+      return Response.json({ error: 'Limite de requisições do provedor atingido.' }, { status: 429, headers: { 'Retry-After': '60' } });
     }
-    return Response.json({ error: error.message || 'Falha na cobrança' }, { status: 500 });
+    return Response.json({ error: 'Falha na operação de cobrança' }, { status: 500 });
   }
 }

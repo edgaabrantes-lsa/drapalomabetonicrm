@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import {validWebhookToken} from '../../shared/webhookSecurity.js';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -31,7 +32,7 @@ Deno.serve(async (req) => {
       console.error('[SENSORFLOW] Configuração indisponível.');
       return Response.json({ error: 'Server configuration error' }, { status: 503, headers: CORS_HEADERS });
     }
-    if (!receivedKey || receivedKey !== expectedKey) {
+    if (!(await validWebhookToken(expectedKey,receivedKey))) {
       return Response.json({ error: 'Unauthorized' }, { status: 401, headers: CORS_HEADERS });
     }
 
