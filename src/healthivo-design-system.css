@@ -93,7 +93,7 @@
 
 /* Botões verdadeiros e links que são ações. Mantém o preenchimento semântico de cada ação.
    Swiches, checkbox, rádio, mapa de marcação e células de calendário têm estilos próprios. */
-:root :is(.svShell,.healthivo-glass-modal,.healthivo-glass-sheet) button:not(.svSwitch):not([role=switch]):not([role=checkbox]):not([role=radio]):not(.healthivo-catalog-action):not(.healthivo-lime-button):not(.healthivo-neutral-button):not(.svCalendar *):not(.healthivo-map-panel svg *){
+:root :is(.svShell,.healthivo-glass-modal,.healthivo-glass-sheet) button:not(.svSwitch):not([role=switch]):not([role=checkbox]):not([role=radio]):not(.healthivo-catalog-action):not(.healthivo-lime-button):not(.healthivo-neutral-button):not(.healthivo-anamnese-new):not(.svCalendar *):not(.healthivo-map-panel svg *){
   background-image:var(--hv-control-optic)!important;
   box-shadow:var(--hv-control-shadow)!important;
   transition:transform .24s var(--hv-material-ease),filter .2s,box-shadow .25s,background-color .2s;
@@ -128,6 +128,12 @@
   background:var(--hv-control-optic),var(--action-bg)!important;
   box-shadow:var(--hv-control-shadow)!important;
   -webkit-backdrop-filter:blur(6px) saturate(145%);backdrop-filter:blur(6px) saturate(145%);
+}
+/* Controles de fechar devem exibir o X, apesar do ocultamento global de ícones decorativos. */
+:root .healthivo-dialog-close svg.healthivo-dialog-close-icon{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:20px!important;height:20px!important;min-width:20px;min-height:20px;
+  color:var(--color-text-primary)!important;stroke:currentColor!important;flex-shrink:0
 }
 /* Portais Radix ficam fora do shell. O material continua presente em todos os diálogos,
    preservando layout, rolagem, largura máxima e comportamento específicos do formulário. */

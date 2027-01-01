@@ -110,8 +110,8 @@
   box-sizing:border-box;
   width:calc(100% - 24px);max-width:960px;min-width:0;
   max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);
-  grid-template-columns:minmax(0,1fr);align-content:start;
-  gap:14px;padding:clamp(14px,3.2vw,25px);
+  grid-template-columns:minmax(0,1fr) 44px;align-content:start;
+  gap:14px 12px;padding:clamp(14px,3.2vw,25px);
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   color:var(--color-text-primary);
   border:1px solid var(--healthivo-glass-edge)!important;border-radius:26px!important;
@@ -122,10 +122,20 @@
 :root.light .healthivo-anamnese-dialog[role="dialog"]{background:radial-gradient(ellipse 100% 60% at 0% 0%,rgba(255,255,255,.8),transparent 78%),rgba(221,231,246,.88)!important}
 .healthivo-anamnese-dialog.healthivo-anamnese-editor-dialog{max-width:880px}
 .healthivo-anamnese-dialog>*{min-width:0;max-width:100%}
-.healthivo-anamnese-dialog-header{box-sizing:border-box;width:100%;padding-right:44px;text-align:left!important}
+/* O fechar ocupa uma célula real no cabeçalho: nunca se sobrepõe às autorizações. */
+:root .healthivo-anamnese-dialog[role="dialog"]>.healthivo-anamnese-dialog-header{
+  grid-column:1;grid-row:1;align-self:center;box-sizing:border-box;width:100%;padding-right:0;
+  min-width:0;min-height:44px;justify-content:center;text-align:left!important
+}
+:root .healthivo-anamnese-dialog[role="dialog"]>:not(.healthivo-anamnese-dialog-header):not(.healthivo-dialog-close){grid-column:1/-1}
 .healthivo-anamnese-dialog-title{font-weight:600;font-size:clamp(16px,4.6vw,20px);line-height:1.3;color:var(--color-text-primary);overflow-wrap:anywhere;white-space:normal}
-.healthivo-anamnese-dialog>button:last-child{top:8px;right:8px;min-width:40px;min-height:40px;display:grid;place-items:center;border-radius:14px;background:var(--healthivo-glass-sheen);color:var(--color-text-primary);opacity:1}
-.healthivo-anamnese-dialog>button:last-child:focus-visible{outline:2px solid #B8FF36;outline-offset:2px}
+:root .healthivo-anamnese-dialog[role="dialog"]>.healthivo-dialog-close{
+  position:static;grid-column:2;grid-row:1;align-self:center;justify-self:end;
+  box-sizing:border-box;width:44px;height:44px;min-width:44px;min-height:44px;
+  padding:0;margin:0;display:grid;place-items:center;border:1px solid var(--healthivo-glass-edge);
+  border-radius:14px;background:var(--healthivo-glass-sheen);color:var(--color-text-primary)!important;opacity:1
+}
+.healthivo-anamnese-dialog>.healthivo-dialog-close:focus-visible{outline:2px solid #B8FF36;outline-offset:2px}
 .healthivo-anamnese-history{width:100%;max-width:100%;min-width:0;container-type:inline-size;container-name:hv-anamnese}
 .healthivo-anamnese-history-heading{min-width:0;max-width:100%}
 .healthivo-anamnese-count{font-size:13px;line-height:1.5;color:var(--color-text-secondary);min-width:0;overflow-wrap:anywhere}
@@ -155,7 +165,17 @@
   font-size:13px;font-weight:600;line-height:1.3;cursor:pointer;
   transition:transform .25s var(--hv-material-ease),filter .25s;
 }
-.healthivo-anamnese-new{background:linear-gradient(150deg,rgba(224,255,177,.96),#B8FF36 60%,#90ca26)!important;color:#111522!important;border:1px solid #B8FF36;box-shadow:inset 0 1px 1px #fff9,0 4px 12px -6px #11152280!important}
+/* A ação usa texto limão sobre vidro escuro; no tema claro, verde escuro sobre vidro claro. */
+:root .healthivo-anamnese-history .healthivo-anamnese-new{
+  background:radial-gradient(ellipse 95% 85% at var(--mx,25%) var(--my,0%),rgba(220,239,255,.18),transparent 65%),linear-gradient(166deg,#303D59,#1E263B 52%,#111522)!important;
+  color:#B8FF36!important;border:1px solid #B8FF36!important;
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  box-shadow:inset 0 1.5px 1px #f5ffffa0,inset 0 -1px 3px #98A9C460,0 4px 12px -6px #11152280!important
+}
+:root.light .healthivo-anamnese-history .healthivo-anamnese-new{
+  background:linear-gradient(160deg,#F4F8FD,#DCE3EF 52%,#B7C6DA)!important;
+  color:#365500!important;border-color:#537C12!important
+}
 .healthivo-anamnese-open{background:linear-gradient(150deg,var(--healthivo-glass-top),var(--healthivo-glass-sheen)),var(--healthivo-glass-base)!important;border:1px solid var(--healthivo-glass-edge);color:var(--color-text-primary);box-shadow:inset 0 1px 1px var(--hv-silver),0 4px 10px -6px var(--hv-deep)!important}
 .healthivo-anamnese-history :is(.healthivo-anamnese-new,.healthivo-anamnese-open):active{transform:scale(.97)}
 .healthivo-anamnese-history :is(.healthivo-anamnese-new,.healthivo-anamnese-open):focus-visible{outline:2px solid #B8FF36;outline-offset:2px}
