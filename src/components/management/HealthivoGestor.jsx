@@ -4,7 +4,7 @@ import {base44} from "@/api/base44Client";
 import {usePermissions} from "@/lib/PermissionsContext";
 function encode(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=reject;r.onload=()=>resolve(String(r.result).split(",")[1]);r.readAsDataURL(blob)})}
 export default function HealthivoGestor(){
- const {user,perfil}=usePermissions(),allowed=perfil==="super_admin"&&user?.email?.toLowerCase()==="edga.abrantes@gmail.com";
+ const {perfil}=usePermissions(),allowed=perfil==="super_admin";
  const [status,setStatus]=useState(null),[question,setQuestion]=useState(""),[answer,setAnswer]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false),[recording,setRecording]=useState(false),[confirm,setConfirm]=useState(false),[limit,setLimit]=useState("");
  const stream=useRef(),rec=useRef(),parts=useRef([]);
  async function refresh(){try{const r=await base44.functions.invoke("healthivoAI",{action:"status"});setStatus(r.data)}catch(e){setError(e.response?.data?.error||"Cota indisponível.")}}

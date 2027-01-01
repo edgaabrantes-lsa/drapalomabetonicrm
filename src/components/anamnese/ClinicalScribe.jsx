@@ -4,7 +4,7 @@ import {base44} from "@/api/base44Client";
 import {usePermissions} from "@/lib/PermissionsContext";
 
 export default function ClinicalScribe({value,onChange,readOnly}) {
- const {user}=usePermissions(); const pilot=user?.role==="admin"&&user.email?.toLowerCase()==="edga.abrantes@gmail.com";
+ const {user}=usePermissions(); const pilot=user?.role==="admin";
  const [test,setTest]=useState(false),[processing,setProcessing]=useState(false),[transcript,setTranscript]=useState("");
  const recorded=useRef(null);
  const [consent,setConsent]=useState(false),[status,setStatus]=useState("idle"),[url,setUrl]=useState(""),[error,setError]=useState(""),[seconds,setSeconds]=useState(0),[draft,setDraft]=useState(value);

@@ -29,7 +29,7 @@ export default async function(req){
  let reservation=null,ledger=null,spent=0,measured=true;
  try{
   const sdk=createClientFromRequest(req),user=await sdk.auth.me().catch(e=>e.status===401?null:Promise.reject(e));
-  if(!user||user.role!=="admin"||String(user.email).toLowerCase()!=="edga.abrantes@gmail.com")return fail("Piloto restrito à conta-mãe.",403);
+  if(!user||user.role!=="admin")return fail("Piloto restrito à administração.",403);
   const body=await req.json().catch(()=>({})),month=monthId(),db=sdk.asServiceRole.entities;ledger=db.HealthivoAIUsage;
   const quotas=await db.HealthivoAIQuota.filter({month},"-created_date",2);
   if(quotas.length>1)return fail("Configuração duplicada. Corrija antes de ativar.",409);

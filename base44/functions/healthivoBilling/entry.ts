@@ -103,7 +103,6 @@ export default async function (req) {
 
     const acesso = await exigirAdmin(base44);
     if (acesso.erro) return acesso.erro;
-    if (String(acesso.user.email || "").trim().toLowerCase() !== "edga.abrantes@gmail.com") return Response.json({error:"Apenas a administração central da HEALTHIVO pode gerenciar assinaturas."},{status:403});
 
     if (action === 'testar_conexao') {
       const clientes = await asaas('/customers?limit=1');
