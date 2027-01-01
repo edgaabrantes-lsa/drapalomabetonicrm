@@ -1,0 +1,189 @@
+/* HEALTHIVO • superfície óptica unificada, com cores e movimento próprios.
+   Não aplica opacidade ao conteúdo: somente às camadas do material.
+   Nenhuma regra modifica as cores de segurança ou as marcações clínicas. */
+:root{
+  --hv-surface-base:rgba(20,29,47,.40);
+  --hv-surface-top:rgba(220,239,255,.15);
+  --hv-surface-side:rgba(129,174,228,.15);
+  --hv-surface-low:rgba(3,8,18,.21);
+  --hv-surface-edge:rgba(203,225,251,.35);
+  --hv-surface:
+    radial-gradient(ellipse 100% 70% at 10% -8%,var(--hv-surface-top),transparent 76%),
+    radial-gradient(ellipse 92% 90% at 100% 102%,var(--hv-surface-side),transparent 72%),
+    radial-gradient(ellipse 260px 180px at var(--mx,24%) var(--my,3%),rgba(219,239,255,.12),transparent 80%),
+    linear-gradient(154deg,transparent 15%,var(--hv-surface-low) 58%,transparent 95%),
+    var(--hv-surface-base);
+  --hv-surface-shadow:inset 0 1.6px 1px rgba(240,249,255,.64),inset 1.5px 0 3px rgba(199,226,255,.22),inset -1.5px -2px 3px rgba(141,189,244,.25),inset 0 -7px 21px -12px rgba(0,8,24,.63),0 13px 28px -12px rgba(1,6,18,.66);
+  --hv-control-optic:radial-gradient(ellipse 120% 80% at var(--mx,30%) var(--my,0%),rgba(249,253,255,.32),transparent 64%),linear-gradient(166deg,rgba(247,252,255,.21),rgba(255,255,255,.05) 27%,rgba(7,17,34,.08) 55%,rgba(193,225,255,.18));
+  --hv-control-shadow:inset 0 1.4px 1px rgba(240,249,255,.70),inset 1px 0 2px rgba(214,236,255,.24),inset -1px -1.5px 2px var(--hv-refract),inset 0 -4px 9px -4px rgba(5,15,35,.35),0 4px 10px -6px var(--hv-deep);
+  --hv-modal-base:rgba(20,29,47,.77);
+  --hv-chart-accent:#B8FF36;
+  --hv-chart-edge:rgba(234,248,255,.44);
+}
+:root.light{
+  --hv-surface-base:rgba(222,232,246,.55);
+  --hv-surface-top:rgba(255,255,255,.69);
+  --hv-surface-side:rgba(179,202,232,.35);
+  --hv-surface-low:rgba(60,87,126,.10);
+  --hv-surface-edge:rgba(255,255,255,.80);
+  --hv-surface-shadow:inset 0 1.6px 1px rgba(255,255,255,.95),inset 1.5px 0 3px rgba(255,255,255,.68),inset -1.5px -2px 3px rgba(107,149,199,.25),0 13px 27px -12px rgba(29,43,65,.31);
+  --hv-modal-base:rgba(221,232,246,.87);
+  --hv-chart-accent:#538600;
+  --hv-chart-edge:rgba(48,61,89,.32);
+}
+/* Fundo profundo azul-noturno; sem grandes manchas brancas de blur. */
+:root.dark .svShell:before,.svShell:before{
+  background:
+    radial-gradient(ellipse 52% 30% at 95% 19%,#42577965,transparent 85%),
+    radial-gradient(ellipse 64% 34% at 9% 76%,#354d735e,transparent 85%),
+    radial-gradient(ellipse 75% 32% at 60% 110%,#30476d6b,transparent 84%),
+    linear-gradient(155deg,#0b101c 0%,#151e31 38%,#0b101b 67%,#1d2c47 100%);
+}
+:root.light .svShell:before{
+  background:radial-gradient(ellipse 85% 42% at 98% 28%,#53668466,transparent 85%),radial-gradient(ellipse 65% 47% at 4% 93%,#5366846b,transparent 90%),linear-gradient(150deg,#b5c3d7,#dce3ef 48%,#91a4be);
+}
+/* Superfícies declaradas e componentes compartilhados. */
+:root .svShell .svPage :is(.healthivo-surface,.healthivo-glass-card,.healthivo-catalog-card,.svPlate,.bg-card,[style*="var(--hv-surface)"]):not(.svCalendar *):not(.healthivo-map-panel *),
+:root .healthivo-glass-modal .healthivo-surface,
+:root .healthivo-glass-sheet .healthivo-surface{
+  min-width:0;
+  background:var(--hv-surface)!important;
+  border-color:var(--hv-surface-edge)!important;
+  border-style:solid!important;
+  border-width:1px!important;
+  border-radius:24px!important;
+  box-shadow:var(--hv-surface-shadow)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(145%);backdrop-filter:blur(16px) saturate(145%);
+}
+:root .svShell .svPage .healthivo-catalog-card[data-premium=true]{border-color:rgba(184,255,54,.36)!important}
+:root .svShell .svPage .healthivo-catalog-card::before,
+:root .svShell .svPage .healthivo-glass-card::before{background:linear-gradient(128deg,rgba(249,253,255,.085),transparent 30%,transparent 75%,rgba(173,209,255,.10))}
+/* Compatibilidade com os cartões antigos antes da migração ao componente Card.
+   Somente blocos neutros com fundo, borda e arredondamento; não imagens, tabelas,
+   células do calendário, mapa facial, chips, status ou elementos SVG. */
+:root .svShell .svPage :is(div,article,section):is(
+  [style*="background-color: rgb(26, 26, 26)"][style*="border:"][style*="border-radius:"],
+  [style*="background: rgb(26, 26, 26)"][style*="border:"][style*="border-radius:"],
+  [style*="background-color: rgb(18, 18, 18)"][style*="border:"][style*="border-radius:"],
+  [style*="background: rgb(18, 18, 18)"][style*="border:"][style*="border-radius:"],
+  [style*="background: var(--color-card)"][style*="border:"],
+  [style*="background-color: var(--color-card)"][style*="border:"][style*="border-radius:"],
+  [class~="bg-[#12121a]"].border:is(.rounded,.rounded-md,.rounded-lg,.rounded-xl,.rounded-2xl,.rounded-3xl),
+  [class~="bg-[#121212]"].border:is(.rounded,.rounded-md,.rounded-lg,.rounded-xl,.rounded-2xl,.rounded-3xl),
+  [class~="bg-[#1a1a25]"].border:is(.rounded,.rounded-md,.rounded-lg,.rounded-xl,.rounded-2xl,.rounded-3xl),
+  [class~="bg-[#1A1A1A]"].border:is(.rounded,.rounded-md,.rounded-lg,.rounded-xl,.rounded-2xl,.rounded-3xl)
+):not(.svCalendar *):not(.healthivo-map-panel *):not([style*="position: fixed"]):not([style*="border-radius: 50%"]):not([style*="border-radius: 999"]):not([style*="width: 30px"]):not([style*="width: 38px"]):not([style*="width: 36px"]):not([style*="width: 44px"]){
+  background:var(--hv-surface)!important;border-color:var(--hv-surface-edge)!important;border-radius:22px!important;box-shadow:var(--hv-surface-shadow)!important;
+}
+/* Os elementos de lista ficam sobre a mesma lente grande, sem centenas de blurs caros. */
+.healthivo-anamnese-patient-list{overflow:hidden;min-width:0;max-width:100%}
+.healthivo-patient-mobile-list{padding:8px}
+.healthivo-anamnese-patient-row{
+  min-width:0;padding:13px 12px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(221,239,255,.075),transparent 45%,rgba(129,174,228,.05)),rgba(33,49,78,.10);
+  border:1px solid var(--hv-surface-edge);
+  box-shadow:inset 0 1px 1px rgba(238,248,255,.23);
+}
+.healthivo-anamnese-patient-row+.healthivo-anamnese-patient-row{margin-top:8px}
+.healthivo-patient-kpi p:first-child{color:var(--color-text-muted)!important;overflow-wrap:anywhere}
+.healthivo-patient-kpi p:last-child{font-variant-numeric:tabular-nums}
+.healthivo-patient-card{overflow-wrap:anywhere}
+.healthivo-patient-card .healthivo-start-visit{flex:1 1 auto}
+.healthivo-patient-card .healthivo-start-visit,.healthivo-patient-card .healthivo-row-action{min-width:0;white-space:normal}
+
+/* Botões verdadeiros e links que são ações. Mantém o preenchimento semântico de cada ação.
+   Swiches, checkbox, rádio, mapa de marcação e células de calendário têm estilos próprios. */
+:root :is(.svShell,.healthivo-glass-modal,.healthivo-glass-sheet) button:not(.svSwitch):not([role=switch]):not([role=checkbox]):not([role=radio]):not(.healthivo-catalog-action):not(.svCalendar *):not(.healthivo-map-panel svg *){
+  background-image:var(--hv-control-optic)!important;
+  box-shadow:var(--hv-control-shadow)!important;
+  transition:transform .24s var(--hv-material-ease),filter .2s,box-shadow .25s,background-color .2s;
+}
+:root :is(.svShell,.healthivo-glass-modal,.healthivo-glass-sheet) button:not(.svSwitch):not([role=switch]):not([role=checkbox]):not([role=radio]):not(.rounded-full):not(.svCalendar *):not(.healthivo-map-panel svg *):not(.healthivo-catalog-action){border-radius:15px!important}
+:root :is(.svShell,.healthivo-glass-modal,.healthivo-glass-sheet) button:not(:disabled):not([aria-disabled=true]):not(.svSwitch):not([role=switch]):not([role=checkbox]):not([role=radio]):not(.svCalendar *):not(.healthivo-map-panel svg *):active{transform:scale(.965,.945)}
+.healthivo-lime-button,.healthivo-neutral-button{
+  box-sizing:border-box;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:8px;min-height:44px;padding:10px 14px;border-radius:17px!important;line-height:1.22!important;
+  text-align:center!important;font-weight:600;font-size:13px;text-decoration:none!important;
+  overflow-wrap:anywhere;white-space:normal;transition:transform .3s var(--hv-material-ease),filter .25s;
+}
+:root .healthivo-lime-button{
+  background:radial-gradient(ellipse 95% 95% at var(--mx,20%) var(--my,0%),rgba(250,255,229,.62),transparent 62%),linear-gradient(166deg,rgba(248,255,238,.26),transparent 34%,rgba(49,97,0,.08) 61%,rgba(239,255,165,.24)),#B8FF36!important;
+  border:1px solid #D9FF8D!important;color:#111522!important;
+  box-shadow:inset 0 1.5px 1px #faffdcae,inset 1px 0 2px #e5ff9b8c,inset -1px -2px 3px #6c9d284f,0 5px 15px -7px #92c33170!important;
+}
+:root .healthivo-neutral-button{
+  color:var(--color-text-primary)!important;border:1px solid var(--hv-surface-edge)!important;
+  background:var(--hv-control-optic),var(--hv-surface-base)!important;
+  box-shadow:var(--hv-control-shadow)!important;
+}
+.healthivo-row-action{min-height:38px;font-size:12px;padding:8px 12px}
+.healthivo-lime-button:focus-visible,.healthivo-neutral-button:focus-visible{outline:2px solid #B8FF36;outline-offset:3px}
+@media(hover:hover){
+  .healthivo-lime-button:hover,.healthivo-neutral-button:hover{filter:brightness(1.08)}
+}
+.healthivo-lime-button:active,.healthivo-neutral-button:active{transform:scale(.96,.945)}
+/* Portais Radix ficam fora do shell. O material continua presente em todos os diálogos,
+   preservando layout, rolagem, largura máxima e comportamento específicos do formulário. */
+:root :is(.healthivo-glass-modal,.healthivo-glass-sheet,.healthivo-glass-popover):not(.healthivo-anamnese-dialog){
+  background:radial-gradient(ellipse 95% 70% at 6% -8%,var(--hv-surface-top),transparent 80%),radial-gradient(ellipse 90% 85% at 100% 100%,var(--hv-surface-side),transparent 70%),var(--hv-modal-base)!important;
+  border:1px solid var(--hv-surface-edge)!important;border-radius:24px!important;color:var(--color-text-primary)!important;
+  -webkit-backdrop-filter:blur(23px) saturate(155%);backdrop-filter:blur(23px) saturate(155%);
+  box-shadow:var(--hv-surface-shadow),0 24px 64px -9px rgba(1,6,18,.55)!important;
+}
+:root .healthivo-glass-modal:not(.healthivo-anamnese-dialog){box-sizing:border-box;width:calc(100% - 24px);min-width:0;grid-template-columns:minmax(0,1fr);max-height:calc(100dvh - 28px)}
+.healthivo-glass-modal>*{min-width:0;max-width:100%}
+:root .healthivo-glass-modal .healthivo-appointment-field{border-radius:18px!important;overflow-wrap:anywhere}
+.healthivo-appointment-dialog{grid-template-columns:minmax(0,1fr)!important}
+.healthivo-appointment-dialog h2{padding-right:30px;overflow-wrap:anywhere;line-height:1.25}
+.healthivo-appointment-detail{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.healthivo-appointment-actions{display:flex;gap:8px;flex-wrap:wrap;max-width:100%}
+.healthivo-appointment-actions button{min-height:40px}
+.healthivo-dossie-link{width:100%;margin-bottom:18px;justify-content:center;color:var(--color-text-primary)!important}
+.healthivo-appointment-detail button{min-height:40px;white-space:normal}
+.healthivo-appointment-detail .healthivo-appointment-field{padding:12px 14px}
+@media(max-width:640px){
+  :root .healthivo-glass-modal:not(.healthivo-anamnese-dialog){width:calc(100% - 20px);max-height:calc(100dvh - 24px);padding:16px}
+  :root .svShell .svPage :is(.healthivo-glass-card,.healthivo-catalog-card,.healthivo-surface,.svPlate){border-radius:22px!important;-webkit-backdrop-filter:blur(12px) saturate(138%);backdrop-filter:blur(12px) saturate(138%)}
+  .healthivo-patient-card,.healthivo-patient-kpi{padding:14px!important}
+  .healthivo-patient-kpi p:first-child{font-size:10px!important}
+}
+/* Menu abre a partir do canto superior esquerdo e se recolhe para a origem. */
+.svShell .svDrawer{
+  transform-origin:0 0;
+  background:var(--hv-surface),var(--hv-modal-base)!important;
+  border-radius:29px!important;box-shadow:var(--hv-surface-shadow),0 24px 46px -9px var(--hv-deep)!important;
+}
+@keyframes hvMenuExpand{
+  from{opacity:0;transform:translate(-5px,-5px) scale(.92,.88);clip-path:inset(0 78% 88% 0 round 24px)}
+  58%{opacity:1;clip-path:inset(0 0 0 0 round 29px)}
+  to{opacity:1;transform:translate(0,0) scale(1);clip-path:inset(0 round 29px)}
+}
+@keyframes hvMenuCollapse{
+  from{opacity:1;transform:scale(1);clip-path:inset(0 round 29px)}
+  to{opacity:0;transform:translate(-5px,-5px) scale(.92,.88);clip-path:inset(0 77% 88% 0 round 24px)}
+}
+@keyframes hvMenuContents{from{opacity:0;translate:0 -8px}to{opacity:1;translate:0}}
+/* Entrada das páginas e cartões: opacidade + deslocamento pequeno, sem saltos;
+   stagger limitado aos primeiros cartões para listas grandes. */
+@keyframes hvPageEnter{from{opacity:0;translate:0 8px}to{opacity:1;translate:0}}
+@keyframes hvPageExit{to{opacity:0;translate:0 -4px}}
+@keyframes hvCardEnter{from{opacity:0;translate:0 12px;scale:.99}to{opacity:1;translate:0;scale:1}}
+@media(prefers-reduced-motion:no-preference){
+  .svShell .svDrawer[open]{animation:hvMenuExpand .52s cubic-bezier(.22,1,.36,1) both!important}
+  .svShell .svDrawer[open]:not([data-closing])>div{animation:hvMenuContents .38s .08s both!important}
+  .svShell .svDrawer[open][data-closing=true]{animation:hvMenuCollapse .27s cubic-bezier(.45,.05,.55,.95) both!important;pointer-events:none}
+  .svShell .svPage{animation:hvPageEnter .33s var(--hv-material-ease) both!important}
+  .svShell .svPage[data-leaving=true]{animation:hvPageExit .14s ease-in both!important;pointer-events:none}
+  .svPage :is(.healthivo-surface,.healthivo-glass-card,.healthivo-catalog-card,.svPlate,.bg-card,[style*="var(--hv-surface)"]):not(.svCalendar *):not(.healthivo-map-panel *):nth-child(-n+8){
+    animation:hvCardEnter .53s var(--hv-material-ease) backwards!important;
+  }
+  .svPage :is(.healthivo-surface,.healthivo-glass-card,.healthivo-catalog-card,.svPlate,.bg-card):nth-child(2){animation-delay:.04s!important}
+  .svPage :is(.healthivo-surface,.healthivo-glass-card,.healthivo-catalog-card,.svPlate,.bg-card):nth-child(3){animation-delay:.075s!important}
+  .svPage :is(.healthivo-surface,.healthivo-glass-card,.healthivo-catalog-card,.svPlate,.bg-card):nth-child(n+4):nth-child(-n+8){animation-delay:.1s!important}
+  ::view-transition-old(root){animation:hvPageExit .16s ease-in both!important}
+  ::view-transition-new(root){animation:hvPageEnter .28s .055s var(--hv-material-ease) both!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .svShell .svDrawer,.svShell .svPage,.svPage :is(.healthivo-surface,.healthivo-glass-card,.healthivo-catalog-card,.svPlate,.bg-card),.healthivo-lime-button,.healthivo-neutral-button{animation:none!important;transition:none!important}
+  .healthivo-lime-button:active,.healthivo-neutral-button:active{transform:none!important}
+}

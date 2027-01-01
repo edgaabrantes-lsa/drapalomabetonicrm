@@ -1,6 +1,7 @@
 import {demo} from '@/lib/svDemo'
 import {ClipboardList} from 'lucide-react'
 import {Navigate,useNavigate} from 'react-router-dom'
+import {flushSync} from "react-dom"
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -52,6 +53,7 @@ import {House,CalendarDays,Users,Wallet,ChartNoAxesCombined,Menu,X,LogOut,Search
 import {useTheme} from '@/lib/theme'
 import './sanvirel.css'
 import './healthivo-material.css'
+import './healthivo-design-system.css'
 function lens(ctx,v){
 let c=ctx,x=27+64*v,pi=Math.PI,stretch=Math.sin(pi*v)*5
 c.save()
@@ -86,24 +88,40 @@ export default function Layout({children,currentPageName}){
 const navigate=useNavigate()
 const [term,filter]=useState('')
 const clean=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-const {hasMenu,loading,perfil}=usePermissions(),[open,set]=useState(false),[search,find]=useState(false),dialog=React.useRef(),vt=React.useRef(null),reflectionFrame=React.useRef(null),reflectionPoint=React.useRef(null)
+const {hasMenu,loading,perfil}=usePermissions(),[open,set]=useState(false),[search,find]=useState(false),dialog=React.useRef(),vt=React.useRef(null),reflectionFrame=React.useRef(null),reflectionPoint=React.useRef(null),pageRef=React.useRef(null),routeTimer=React.useRef(null)
 const links=shortcuts.filter(([k])=>hasMenu(k)),index=links.findIndex(([k])=>k===currentPageName)
 useEffect(() => {
   const element = dialog.current;
   // Durante a checagem de permissões o <dialog> ainda não existe.
   // Não chamar close() em ref nula nem fechar um diálogo que já está fechado.
   if (!element) return;
-  if (open && !element.open) element.showModal();
-  if (!open && element.open) element.close();
+  if (open) {
+    delete element.dataset.closing;
+    if (!element.open) element.showModal();
+    return;
+  }
+  if (element.open) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      delete element.dataset.closing;
+      element.close();
+      return;
+    }
+    element.dataset.closing = "true";
+    const timer = window.setTimeout(() => {
+      if (element.open) element.close();
+      delete element.dataset.closing;
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }
 }, [open, loading, perfil, currentPageName])
 useEffect(()=>{set(false);find(false);filter("")},[currentPageName])
-useEffect(()=>()=>{if(reflectionFrame.current!==null)cancelAnimationFrame(reflectionFrame.current)},[])
+useEffect(()=>()=>{if(reflectionFrame.current!==null)cancelAnimationFrame(reflectionFrame.current);if(routeTimer.current!==null)clearTimeout(routeTimer.current)},[])
 function reflect(e){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches || (e.pointerType==='touch' && e.type==='pointermove'))return
   const target=e.target
   if(!(target instanceof Element))return
-  const control=target.closest('button:not(:disabled):not(.svSwitch),.svDock a,.svRibbon a,[role="tab"],.healthivo-glass-thumb')
-  const surface=target.closest('.healthivo-catalog-card,.healthivo-glass-card,.svPlate,.svDock,.svRibbon,.bg-card,[data-sv],.rounded-xl.border,.rounded-2xl.border')
+  const control=target.closest('button:not(:disabled):not(.svSwitch),.svDock a,.svRibbon a,.healthivo-lime-button,.healthivo-neutral-button,[role="tab"],.healthivo-glass-thumb')
+  const surface=target.closest('.healthivo-surface,.healthivo-glass-modal,.healthivo-glass-sheet,.healthivo-catalog-card,.healthivo-glass-card,.svPlate,.svDock,.svRibbon,.bg-card,[data-sv],.rounded-xl.border,.rounded-2xl.border')
   reflectionPoint.current={targets:[...new Set([control,surface].filter(Boolean))],x:e.clientX,y:e.clientY}
   if(reflectionFrame.current!==null)return
   reflectionFrame.current=requestAnimationFrame(()=>{
@@ -125,14 +143,32 @@ if(loading)return <p role="status">Carregando…</p>
 if(perfil==='visualizacao')return <div className="svPlate svTools"><h2>Acesso da equipe</h2>Peça à administração que confira seu vínculo e perfil. <a href="/privacidade">Privacidade e conta</a><button onClick={()=>base44.auth.logout()}>Sair</button></div>
 if(!hasMenu(currentPageName))return <Navigate replace to={createPageUrl(navigation.find(n=>hasMenu(n.href))?.href||'login')}/>
 function transition(e){
- const a=e.target.closest('a[href^="/"]')
- if(!a||a.target||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!document.startViewTransition||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
- e.preventDefault();if(dialog.current?.open)dialog.current.close()
+ const a=e.target instanceof Element?e.target.closest('a[href^="/"]'):null
+ if(!a||e.defaultPrevented||a.target||a.hasAttribute('download')||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
  const destino=a.getAttribute('href')
- if(vt.current){navigate(destino);return}
- const t=document.startViewTransition(()=>navigate(destino))
- vt.current=t
- t.finished.catch(()=>{}).finally(()=>{if(vt.current===t)vt.current=null})
+ if(!destino||destino.startsWith('//'))return
+ if(dialog.current?.open)set(false)
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ // Deixar navegação para a própria Link quando a rota não muda (ex.: âncora).
+ if(destino===location.pathname+location.search+location.hash)return
+ e.preventDefault()
+ if(routeTimer.current!==null){clearTimeout(routeTimer.current);routeTimer.current=null}
+ // O menu se recolhe usando sua própria animação de saída, sem congelar o top-layer.
+ if(dialog.current?.open||!document.startViewTransition){
+   if(pageRef.current)pageRef.current.dataset.leaving="true"
+   routeTimer.current=setTimeout(()=>{
+     routeTimer.current=null
+     if(pageRef.current)delete pageRef.current.dataset.leaving
+     navigate(destino)
+   },dialog.current?.open?280:145)
+   return
+ }
+ if(vt.current){vt.current.skipTransition?.();vt.current=null}
+ try{
+   const t=document.startViewTransition(()=>flushSync(()=>navigate(destino)))
+   vt.current=t
+   t.finished.catch(()=>{}).finally(()=>{if(vt.current===t)vt.current=null})
+ }catch{navigate(destino)}
 }
 return <div onClickCapture={transition} className="svShell" onPointerDown={reflect} onPointerMove={reflect}>
 <header className="svTop"><button aria-label="Abrir menu" onClick={()=>set(true)}><Menu size={19}/><span className="svMenuLabel">Menu</span></button><div className="svBrand"><Image src="https://media.base44.com/images/public/699dbefdfbf6a591f90b6e3b/1126383ba408fc4db4bd4001e05a1d03_IMG_2027.png" alt="HEALTHIVO" fittingType="fit" className="svLogo"/></div>
@@ -141,8 +177,8 @@ return <div onClickCapture={transition} className="svShell" onPointerDown={refle
 {demo&&<p className="svDemo">Demonstração · Use apenas dados fictícios. Recarregar limpa as alterações.</p>}
 <nav aria-label="Acesso clínico" className="svRibbon">{navigation.filter(n=>['AnamnesePacientes','DossiePatient','MedicalRecords','FacialAnalysis','BeforeAfterIA','Protocols','ProtocolosPremium','Inventory','DREClinica','AnalyticsAgenda'].includes(n.href)&&hasMenu(n.href)).map(n=><Link key={n.href} aria-current={n.href===currentPageName?'page':undefined} to={createPageUrl(n.href)}>{n.name.replace(' de Pacientes','').replace(' da Paciente','')}</Link>)}</nav>
 {search&&<div className="svPlate svLookup"><BuscaPacientes variant="mobile"/></div>}
-<dialog ref={dialog} className="svDrawer" onClose={()=>set(false)} onClick={e=>{if(e.target===dialog.current)set(false)}}><div><button onClick={()=>set(false)} aria-label="Fechar menu"><X/></button><b>Menu</b><input type="search" className="svFind" placeholder="Buscar no menu" aria-label="Buscar no menu" value={term} onChange={e=>filter(e.target.value)}/>
+<dialog ref={dialog} className="svDrawer" aria-label="Menu de navegação" onCancel={e=>{e.preventDefault();set(false)}} onClose={()=>set(false)} onClick={e=>{if(e.target===dialog.current)set(false)}}><div><button onClick={()=>set(false)} aria-label="Fechar menu"><X/></button><b>Menu</b><input type="search" className="svFind" placeholder="Buscar no menu" aria-label="Buscar no menu" value={term} onChange={e=>filter(e.target.value)}/>
 {['clinico','comercial','admin'].map((g,i)=><section key={g}><h3>{['Clínica','Comercial','Administração'][i]}</h3>{navigation.filter(n=>n.group===g&&hasMenu(n.href)&&clean(n.name).includes(clean(term))).map(n=><Link key={n.href} aria-current={n.href===currentPageName?'page':undefined} onClick={()=>set(false)} to={createPageUrl(n.href)}>{n.name}</Link>)}</section>)}
 <Link to="/termos">Termos de uso</Link><Link to="/privacidade">Privacidade e conta</Link><button onClick={()=>base44.auth.logout()}><LogOut size={18}/> Sair</button></div></dialog>
-<main key={currentPageName} className="svPage" data-module={currentPageName}>{children}</main></div>
+<main ref={pageRef} key={currentPageName} className="svPage" data-module={currentPageName}>{children}</main></div>
 }
