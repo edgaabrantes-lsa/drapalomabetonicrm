@@ -6,6 +6,8 @@ Atualizado em 31/12/2026. Diretrizes aprovadas por Tiago Soares.
 - Paleta: #111522, #1E263B, #303D59, #536684, #98A9C4, #DCE3EF. Destaque visual funcional #B8FF36 (verde-limão); preservar cores semânticas de alertas, estados, exclusão e confirmações.
 - Inter 400/500/600/700. Textos legíveis, hierarquia, modo claro e escuro; responsividade iPhone/Android/desktop.
 - Design System **Liquid Glass + Liquid Metal**: superfícies translúcidas reais sobre fundo azul-noturno com luz discreta, brilho especular nas bordas, profundidade, arredondamento suave e contraste suficiente. Não utilizar cores chapadas para os cartões e diálogos. Não colocar camada decorativa sobre o texto ou controles.
+- Fundo oficial: degradê vertical contínuo da paleta, azul-prata #536684 → #303D59 → #1E263B → #111522, mais claro no alto e escuro na base, sem manchas radiais ou branco difuso. Modo claro: #DCE3EF → #98A9C4. Fixo na rolagem; adaptação original da referência visual, sem reproduzir marca externa.
+- Liquid Glass refinado: menos tinta opaca, fundo visível, bordas polidas e reflexo curvo que acompanha a interação. Desfoque moderado e efeito óptico CSS, sem distorção WebGL, com desempenho e legibilidade preservados como objetivo.
 - Botões de ação com vidro/reflexo metálico, cores preservadas (Iniciar em verde-limão, Editar azul-claro, Excluir vermelho-claro); texto centralizado verticalmente e horizontalmente, toque confortável.
 - Navegação: fade-out/fade-in entre páginas, entradas dos cartões com leve deslocamento e stagger curto; menu lateral abre/fecha diagonalmente a partir do canto superior esquerdo. Respeitar a preferência de movimento reduzido.
 - Gráficos animados com destaque verde-limão e demais cores de contraste, legenda consistente e leitura acessível.

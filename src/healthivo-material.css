@@ -41,8 +41,8 @@
 }
 @supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
   .svShell :is(.healthivo-catalog-card,.healthivo-glass-card,.svDock)::after{
-    position:absolute;content:"";pointer-events:none;inset:1px;border-radius:inherit;padding:2px;
-    background:radial-gradient(ellipse at var(--mx,18%) var(--my,1%),rgba(255,255,255,.94),rgba(222,240,255,.54) 17%,transparent 53%),linear-gradient(148deg,rgba(240,249,255,.7),transparent 24%,rgba(159,195,240,.16) 48%,rgba(210,231,255,.46) 79%,rgba(108,142,193,.20));
+    position:absolute;content:"";pointer-events:none;inset:1px;border-radius:inherit;padding:2.5px;
+    background:radial-gradient(ellipse at var(--mx,18%) var(--my,1%),rgba(255,255,255,.97),rgba(222,240,255,.62) 17%,transparent 53%),linear-gradient(148deg,rgba(240,249,255,.7),transparent 24%,rgba(159,195,240,.16) 48%,rgba(210,231,255,.46) 79%,rgba(108,142,193,.20));
     -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
     -webkit-mask-composite:xor;
     mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
