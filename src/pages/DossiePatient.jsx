@@ -54,7 +54,14 @@ export default function DossiePatient() {
     queryFn: () => base44.entities.Patient.list("-created_date", 1000),
   });
 
-  const selectedPatient  = patients.find(p => p.id === selectedPatientId);
+  const listedPatient = patients.find(p => p.id === selectedPatientId);
+  const {data: linkedPatient} = useQuery({
+    queryKey: ["patient", selectedPatientId],
+    enabled: !!selectedPatientId && !listedPatient,
+    queryFn: () => base44.entities.Patient.get(selectedPatientId),
+    retry: false,
+  });
+  const selectedPatient = listedPatient || (linkedPatient?.id === selectedPatientId ? linkedPatient : null);
   const filteredPatients = patients.filter(p =>
     p.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     p.phone?.includes(searchTerm)

@@ -316,19 +316,12 @@ const PatientForm = ({ patient, onSave, onClose, isSaving }) => {
 
 // ─── Card de Paciente ────────────────────────────────────────────────────────
 const PatientCard = ({ patient, onStartTreatment, onViewTreatments }) => {
-  const {hasAction}=usePermissions();
+  const {hasAction,hasMenu}=usePermissions();
   const age = patient.birth_date ? differenceInYears(new Date(), parseISO(patient.birth_date)) : null;
   const st = statusConfig[patient.status] || statusConfig.active;
 
   return (
-    <div style={{
-      backgroundColor: "#1A1A1A", border: "1px solid #2B2B2B", borderRadius: 8,
-      padding: "16px 20px",
-      fontFamily: "'Inter', system-ui, sans-serif", transition: "border-color 0.15s",
-    }}
-      onMouseEnter={e => e.currentTarget.style.borderColor = "#3A3A3A"}
-      onMouseLeave={e => e.currentTarget.style.borderColor = "#2B2B2B"}
-    >
+    <article className="healthivo-surface healthivo-patient-card" style={{padding:"16px 20px",fontFamily:"Inter, system-ui, sans-serif"}}>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <div style={{
           width: 36, height: 36, borderRadius: 6, flexShrink: 0,
@@ -365,19 +358,15 @@ const PatientCard = ({ patient, onStartTreatment, onViewTreatments }) => {
           style={{ flex: "1 1 auto", background: "#C8A96A", color: "#000", border: "none", borderRadius: 5, fontSize: 12, fontWeight: 600, padding: "6px 12px", cursor: "pointer" }}>
           Procedimento
         </button>
-        {hasAction("ver_anamnese")&&<Link to={`/AnamnesePacientes?patient_id=${patient.id}`} onClick={e=>e.stopPropagation()} className="bg-[#B8FF36] text-[#111522] rounded-xl px-3 py-2 font-semibold text-sm">Iniciar atendimento</Link>}
-        <Link to={`/DossiePatient?patient_id=${patient.id}`} onClick={e => e.stopPropagation()} style={{ textDecoration: "none", flex: "1 1 auto" }}>
-          <button style={{ width: "100%", background: "transparent", color: "#C8A96A", border: "1px solid rgba(200,169,106,0.3)", borderRadius: 5, fontSize: 12, fontWeight: 500, padding: "6px 12px", cursor: "pointer" }}>
-            Dossiê
-          </button>
-        </Link>
+        {hasAction("ver_anamnese")&&<Link to={`/AnamnesePacientes?patient_id=${patient.id}`} onClick={e=>e.stopPropagation()} className="healthivo-lime-button healthivo-start-visit">Iniciar atendimento</Link>}
+        {hasMenu("DossiePatient") && <Link to={`/DossiePatient?patient_id=${encodeURIComponent(patient.id)}`} onClick={e => e.stopPropagation()} className="healthivo-neutral-button healthivo-row-action" style={{flex:"1 1 auto",textDecoration:"none"}}>Dossiê</Link>}
         <button onClick={e => { e.stopPropagation(); onViewTreatments(patient); }}
           style={{ flex: "1 1 auto", background: "transparent", color: "#666666", border: "1px solid #2B2B2B", borderRadius: 5, fontSize: 12, padding: "6px 12px", cursor: "pointer" }}>
           Histórico
         </button>
         <PortalInviteButton patient={patient}/>
       </div>
-    </div>
+    </article>
   );
 };
 
@@ -548,7 +537,7 @@ export default function Patients() {
           { label: "Pacientes VIP",      value: stats.vip,       accent: "#C8A96A" },
           { label: "Novos Este Mês",     value: stats.thisMonth, accent: "#FFFFFF" },
         ].map((s, i) => (
-          <div key={i} style={{ backgroundColor: "#1A1A1A", border: "1px solid #2B2B2B", borderRadius: 8, padding: "16px 20px" }}>
+          <div key={i} className="healthivo-surface healthivo-patient-kpi" style={{padding:"16px 20px"}}>
             <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", color: "#666666", marginBottom: 8 }}>{s.label}</p>
             <p style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em", color: s.accent, lineHeight: 1.1 }}>{s.value}</p>
           </div>

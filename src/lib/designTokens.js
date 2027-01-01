@@ -1,6 +1,6 @@
 /**
  * Design System — Corporativo Premium
- * Paloma Betoni Clínica
+ * HEALTHIVO
  *
  * Tokens centralizados para uso em todas as páginas e componentes.
  * NUNCA usar cores hardcoded fora deste arquivo.
@@ -95,16 +95,18 @@ export const S = {
   },
 
   card: {
-    background: T.card,
-    border: `1px solid ${T.border}`,
-    borderRadius: 8,
+    background: "var(--hv-surface)",
+    border: "1px solid var(--healthivo-glass-edge)",
+    borderRadius: 24,
+    boxShadow: "var(--hv-surface-shadow)",
     padding: "max(16px, 1.5vw)",
   },
 
   cardCompact: {
-    background: T.card,
-    border: `1px solid ${T.border}`,
-    borderRadius: 8,
+    background: "var(--hv-surface)",
+    border: "1px solid var(--healthivo-glass-edge)",
+    borderRadius: 24,
+    boxShadow: "var(--hv-surface-shadow)",
     padding: 16,
   },
 

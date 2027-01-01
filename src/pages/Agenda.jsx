@@ -10,11 +10,12 @@ import {
   startOfMonth, endOfMonth, startOfDay, endOfDay
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { Link } from "react-router-dom";
 import {
   Plus, ChevronLeft, ChevronRight, Clock, User,
-  Calendar as CalendarIcon, List, Grid3X3, LayoutGrid
+  Calendar as CalendarIcon, List, Grid3X3, LayoutGrid, ClipboardList
 } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -759,18 +760,18 @@ const ListView = ({ appointments, onClickAppointment, onDelete }) => {
 };
 
 // ── Appointment Detail ────────────────────────────────────────
-const AppointmentDetail = ({ appointment, onClose, onStatusChange, onEdit, onDelete, canDelete = false }) => {
+const AppointmentDetail = ({ appointment, onClose, onStatusChange, onEdit, onDelete, canDelete = false, canOpenDossie = false }) => {
   const isMobile = useIsMobile();
   if (!appointment) return null;
   const cfg = statusDot[appointment.status] || statusDot.scheduled;
 
   return (
-    <div>
+    <div className="healthivo-appointment-detail">
       <div style={{ display: "flex", alignItems: "flex-start", flexWrap: isMobile ? "wrap" : "nowrap", gap: 16, marginBottom: 24 }}>
         <div style={{ width: 44, height: 44, borderRadius: 16, background: T.pearl, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <User size={18} color={T.charcoal} />
         </div>
-        <div style={{ flex: 1 }}>
+        <div style={{ flex: "1 1 160px", minWidth: 0, overflowWrap: "anywhere" }}>
           <p style={{ fontFamily: "Inter", fontWeight: 500, fontSize: 20, color: T.onyx, margin: 0 }}>
             {appointment.patient_name}
           </p>
@@ -784,7 +785,7 @@ const AppointmentDetail = ({ appointment, onClose, onStatusChange, onEdit, onDel
             </span>
           </div>
         </div>
-        <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+        <div className="healthivo-appointment-actions">
           <button onClick={onEdit} style={{
             background: "none", border: `1px solid ${T.subtle}`, borderRadius: 16,
             fontFamily: "Inter", fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase",
@@ -800,15 +801,21 @@ const AppointmentDetail = ({ appointment, onClose, onStatusChange, onEdit, onDel
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 10, marginBottom: 20 }}>
+      {canOpenDossie && appointment.patient_id && <Link
+        to={`/DossiePatient?patient_id=${encodeURIComponent(appointment.patient_id)}`}
+        onClick={onClose}
+        className="healthivo-neutral-button healthivo-dossie-link"
+      ><ClipboardList size={18} aria-hidden="true"/> Abrir dossiê do paciente</Link>}
+
+      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))", gap: 10, marginBottom: 20 }}>
         {[
           { label: "Horário", value: appointment.start_time && format(parseISO(appointment.start_time), "dd/MM/yyyy HH:mm") },
           { label: "Duração", value: `${appointment.duration_minutes} min` },
           appointment.professional_name && { label: "Profissional", value: appointment.professional_name },
           appointment.price > 0 && { label: "Valor", value: `R$ ${appointment.price?.toLocaleString("pt-BR")}`, gold: true },
         ].filter(Boolean).map(item => (
-          <div key={item.label} style={{
-            background: T.pearl, borderRadius: 16, padding: "12px 14px",
+          <div key={item.label} className="healthivo-surface healthivo-appointment-field" style={{
+            padding: "12px 14px",
             borderBottom: item.gold ? `2px solid ${T.gold}` : `1px solid ${T.subtle}`,
           }}>
             <p style={{ fontFamily: "Inter", fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: T.charcoal, marginBottom: 6 }}>
@@ -822,7 +829,7 @@ const AppointmentDetail = ({ appointment, onClose, onStatusChange, onEdit, onDel
       </div>
 
       {appointment.notes && (
-        <div style={{ background: T.pearl, borderRadius: 16, padding: "12px 14px", marginBottom: 20 }}>
+        <div className="healthivo-surface healthivo-appointment-field" style={{padding:"12px 14px",marginBottom:20}}>
           <p style={{ fontFamily: "Inter", fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: T.charcoal, marginBottom: 6 }}>Observações</p>
           <p style={{ fontFamily: "Inter", fontSize: 12, color: T.onyx }}>{appointment.notes}</p>
         </div>
@@ -832,7 +839,7 @@ const AppointmentDetail = ({ appointment, onClose, onStatusChange, onEdit, onDel
         <p style={{ fontFamily: "Inter", fontSize: 9, letterSpacing: "0.15em", textTransform: "uppercase", color: T.charcoal, marginBottom: 10 }}>
           Atualizar Status
         </p>
-        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "repeat(2, 1fr)" : "repeat(3, 1fr)", gap: 6 }}>
+        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "repeat(2, minmax(0,1fr))" : "repeat(3, minmax(0,1fr))", gap: 6 }}>
           {["confirmed", "in_progress", "completed", "no_show", "cancelled"].map(status => {
             const s = statusDot[status];
             const isActive = appointment.status === status;
@@ -862,7 +869,7 @@ const AppointmentDetail = ({ appointment, onClose, onStatusChange, onEdit, onDel
 export default function Agenda() {
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
-  const { user, hasAction } = usePermissions();
+  const { user, hasAction, hasMenu } = usePermissions();
   const podeExcluir = hasAction("excluir");
   const [erroTela, setErroTela] = useState("");
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -1243,13 +1250,14 @@ export default function Agenda() {
       {/* ── Detail Dialog ─────────────────────────────── */}
       <Dialog open={!!selectedAppointment} onOpenChange={() => setSelectedAppointment(null)}>
         <DialogContent
-          className="w-[calc(100vw-16px)] sm:w-full"
-          style={{ maxWidth: 440, maxHeight: "90vh", overflowY: "auto", overflowX: "hidden", WebkitOverflowScrolling: "touch" }}
+          className="healthivo-appointment-dialog w-[calc(100vw-20px)] sm:w-full"
+          style={{ maxWidth: 480, maxHeight: "90vh", overflowY: "auto", overflowX: "hidden", WebkitOverflowScrolling: "touch" }}
         >
           <DialogHeader>
             <DialogTitle style={{ fontFamily: "Inter", fontSize: 22, fontWeight: 600, color: T.onyx }}>
               Detalhes da Consulta
             </DialogTitle>
+            <DialogDescription className="sr-only">Horário, paciente, profissional e situação do atendimento.</DialogDescription>
           </DialogHeader>
           <AppointmentDetail
             appointment={selectedAppointment}
@@ -1265,6 +1273,7 @@ export default function Agenda() {
             }}
             onDelete={(id) => deleteMutation.mutate(id)}
             canDelete={podeExcluir}
+            canOpenDossie={hasMenu("DossiePatient") && hasAction("ver_anamnese")}
           />
         </DialogContent>
       </Dialog>

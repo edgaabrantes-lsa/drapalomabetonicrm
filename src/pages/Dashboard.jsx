@@ -1,5 +1,6 @@
 import {Gestor} from "@/components/SanTools";
 import React from "react";
+import { useReducedMotion } from "framer-motion";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -82,9 +83,12 @@ const ChartTooltip = ({ active, payload, label }) => {
   );
 };
 
-const PIE_COLORS = [T.gold, "#4A4A4A", "#666666", "#888888", "#AAAAAA"];
+const PIE_COLORS = ["#B8FF36", "#83C9FA", "#536684", "#BEBAFF", "#54D8BA"];
+const PIE_LIGHTS = ["#EBFFB5", "#D4EBFF", "#99B6DE", "#E0DAFF", "#B8F7E8"];
+const PIE_DEEPS = ["#75AB12", "#3985B5", "#303D59", "#7467BD", "#198B79"];
 
 export default function Dashboard() {
+  const reduzirMovimento = useReducedMotion();
   const today      = new Date();
   const monthStart = startOfMonth(today);
   const monthEnd   = endOfMonth(today);
@@ -173,7 +177,7 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 md:gap-4 mb-6">
 
           {/* Receita vs Despesas */}
-          <div className="lg:col-span-2" style={S.card}>
+          <div className="healthivo-surface lg:col-span-2" style={S.card}>
             <p style={S.sectionTitle}>Receita vs Despesas</p>
             <p style={{ ...S.pageSubtitle, marginBottom: 16 }}>Últimos 6 meses</p>
             <div className="h-[200px] md:h-[240px]">
@@ -181,8 +185,8 @@ export default function Dashboard() {
                 <AreaChart data={serie} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
                   <defs>
                     <linearGradient id="gR" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%"  stopColor={T.chartAccent} stopOpacity={0.25} />
-                      <stop offset="95%" stopColor={T.chartAccent} stopOpacity={0} />
+                      <stop offset="5%"  stopColor="var(--hv-chart-accent)" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="var(--hv-chart-accent)" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="gD" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%"  stopColor={T.textMuted} stopOpacity={0.1} />
@@ -193,8 +197,8 @@ export default function Dashboard() {
                   <XAxis dataKey="mes" tick={{ fontFamily: T.font, fontSize: 11, fill: T.textMuted }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontFamily: T.font, fontSize: 11, fill: T.textMuted }} axisLine={false} tickLine={false} tickFormatter={v => `${v/1000}k`} />
                   <Tooltip content={<ChartTooltip />} />
-                  <Area type="monotone" dataKey="receita" name="Receita"  stroke={T.chartAccent} strokeWidth={1.5} fill="url(#gR)" />
-                  <Area type="monotone" dataKey="despesas" name="Despesas" stroke={T.textMuted} strokeWidth={1}   fill="url(#gD)" />
+                  <Area type="monotone" dataKey="receita" name="Receita"  stroke="var(--hv-chart-accent)" strokeWidth={2.2} fill="url(#gR)" isAnimationActive={!reduzirMovimento} />
+                  <Area type="monotone" dataKey="despesas" name="Despesas" stroke={T.textMuted} strokeWidth={1}   fill="url(#gD)" isAnimationActive={!reduzirMovimento} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -207,8 +211,15 @@ export default function Dashboard() {
             <div className="h-[160px]">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={procedimentos} cx="50%" cy="50%" innerRadius={44} outerRadius={68} paddingAngle={2} dataKey="value">
-                    {procedimentos.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                  <defs>
+                    {PIE_COLORS.map((color,i)=><linearGradient key={i} id={`hvPie${i}`} x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor={PIE_LIGHTS[i]}/>
+                      <stop offset="42%" stopColor={color}/>
+                      <stop offset="100%" stopColor={PIE_DEEPS[i]}/>
+                    </linearGradient>)}
+                  </defs>
+                  <Pie data={procedimentos} cx="50%" cy="50%" innerRadius={43} outerRadius={70} paddingAngle={3} cornerRadius={5} dataKey="value" stroke="var(--hv-chart-edge)" strokeWidth={1} isAnimationActive={!reduzirMovimento} animationDuration={700}>
+                    {procedimentos.map((_, i) => <Cell key={i} fill={`url(#hvPie${i % PIE_COLORS.length})`} />)}
                   </Pie>
                   <Tooltip
                     contentStyle={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, fontFamily: T.font, fontSize: 12 }}
@@ -224,7 +235,7 @@ export default function Dashboard() {
               {procedimentos.map((item, i) => (
                 <div key={item.name} className="flex justify-between items-center">
                   <div className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: PIE_COLORS[i] }} />
+                    <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: PIE_COLORS[i % PIE_COLORS.length] }} />
                     <span className="text-[12px] text-[#B0B0B0]">{item.name}</span>
                   </div>
                   <span className="text-[12px] font-medium text-[var(--color-text-primary)] whitespace-nowrap">

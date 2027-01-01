@@ -30,14 +30,14 @@ function Acoes({ paciente, onAbrir, iniciando, disabled }) {
       <button
         type="button"
         onClick={() => onAbrir(paciente)}
-        style={{ background: "#C8A96A", color: "#000", border: "none", borderRadius: 5, fontSize: 11, fontWeight: 600, padding: "6px 12px", cursor: "pointer" }}
+        className="healthivo-lime-button healthivo-row-action"
       >
         Nova anamnese
       </button>
       <button
         type="button"
         onClick={() => onAbrir(paciente)}
-        style={{ background: "transparent", color: "#B0B0B0", border: "1px solid #2B2B2B", borderRadius: 5, fontSize: 11, padding: "6px 12px", cursor: "pointer" }}
+        className="healthivo-neutral-button healthivo-row-action"
       >
         Histórico
       </button>
@@ -48,11 +48,11 @@ function Acoes({ paciente, onAbrir, iniciando, disabled }) {
 /* ── Cartões — celular: todos os dados visíveis sem rolagem lateral ── */
 function Cartoes({ pacientes, ultimaPorPaciente, onAbrir, iniciando, disabled }) {
   return (
-    <div className="md:hidden">
+    <div className="md:hidden healthivo-patient-mobile-list">
       {pacientes.map((p) => {
         const ultima = ultimaPorPaciente[p.id];
         return (
-          <div key={p.id} style={{ padding: "12px 14px", borderBottom: "1px solid #1E1E1E" }}>
+          <div key={p.id} className="healthivo-anamnese-patient-row">
             <div className="flex items-start justify-between gap-2 min-w-0">
               <p className="min-w-0 break-words" style={{ fontSize: 13, color: "#FFFFFF", fontWeight: 500 }}>
                 {p.full_name}
@@ -69,7 +69,7 @@ function Cartoes({ pacientes, ultimaPorPaciente, onAbrir, iniciando, disabled })
                 {ultima?.profissional_nome || "—"}
               </p>
             </div>
-            <div className="flex gap-2 mt-2.5">
+            <div className="flex gap-2 flex-wrap mt-2.5">
               <Acoes paciente={p} onAbrir={onAbrir} iniciando={iniciando} disabled={disabled} />
             </div>
           </div>
@@ -82,7 +82,7 @@ function Cartoes({ pacientes, ultimaPorPaciente, onAbrir, iniciando, disabled })
 /* ── Tabela — tablet/desktop ── */
 function Tabela({ pacientes, ultimaPorPaciente, onAbrir, iniciando, disabled }) {
   return (
-    <div className="hidden md:block">
+    <div className="hidden md:block overflow-x-auto min-w-0">
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr style={{ borderBottom: "1px solid #2B2B2B" }}>

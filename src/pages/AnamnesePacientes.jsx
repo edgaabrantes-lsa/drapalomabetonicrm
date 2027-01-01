@@ -97,7 +97,7 @@ export default function AnamnesePacientes() {
         style={{ height: 38, fontSize: 13, maxWidth: 380 }}
       />
 
-      <div style={{ backgroundColor: "#1A1A1A", border: "1px solid #2B2B2B", borderRadius: 8, overflow: "hidden" }}>
+      <section className="healthivo-surface healthivo-anamnese-patient-list" aria-label="Pacientes cadastrados">
         {isLoading ? (
           <div style={{ padding: 40, textAlign: "center" }}>
             <div className="inline-block w-6 h-6 border-2 border-[#2B2B2B] border-t-[#C8A96A] rounded-full animate-spin" />
@@ -115,7 +115,7 @@ export default function AnamnesePacientes() {
             disabled={starting&&!initialCatalog}
           />
         )}
-      </div>
+      </section>
 
       <Dialog open={!!paciente} onOpenChange={(o) => { if (!o) setPaciente(null); }}>
         <DialogContent className="svClinical healthivo-anamnese-dialog">
